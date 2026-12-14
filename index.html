@@ -185,6 +185,43 @@
         defaultOpen: true,
         items: [
           {
+            id: "sig-20261214-gold-ing",
+            status: "verified",
+            badgeText: "✅ 现价与央行购金已核实",
+            tag: "黄金 · ING 展望",
+            title: "金价回调至 3,680 美元下方，前三季央行净购 675 吨托底",
+            summary: "12 月 14 日现货金价约 3,680.64 美元/盎司（较 1 月高点跌约 30%）；世界黄金协会核实 2026 前三季全球央行净购金 675 吨（高于去年 640 吨），ETF 年内净流入近 400 亿美元。ING 预计 2027 全年均价 4,200 美元（Q4 看 4,500 美元），模型公允价值比现价高约 11%。",
+            logic: "底层逻辑：黄金不生息，美联储加息让美元高息更有吸引力，所以上半年先横盘磨底（等利率见顶），真正复苏看下半年降息预期；下方靠央行 675 吨买盘托底。红线：降息推迟至 2027Q4 后或 ETF 转大额流出。",
+            links: [
+              { label: "ING 官网原文 PDF", url: "https://think.ing.com/downloads/pdf/article/hold-commodities-outlook-gold-recovery-to-build-through-2027" },
+              { label: "WGC 央行购金核实", url: "https://www.wealthprofessional.ca/investments/alternative-investments/gold-price-outlook-2027-upside-potential-outweighs-downside-risks-world-gold-council-says/394238" }
+            ]
+          },
+          {
+            id: "sig-20261214-china-ai-capex",
+            status: "clue",
+            badgeText: "🟡 长期周期逻辑 · 8.0/10",
+            tag: "国产算力 · 伯恩斯坦",
+            title: "专项债托底中国 AI 基建：5% 专项债+杠杆可撑每年超 1 万亿",
+            summary: "伯恩斯坦指出中国 AI 数据中心正变成类似电网/光伏的新型公用事业：专项债平均期限拉长至 17.6 年、利率降至 2.02%，哪怕 5% 投向 AI 基建（约 2300 亿/年）按 20% 资本金撬动即可撑起超 1 万亿/年投资，预计 2030 年中国 AI 资本开支达 5,470 亿美元（复合 +46%）。",
+            logic: "底层逻辑：美国怕巨头季度 ROI 算不过账而砍单，中国靠超长期低息专项债按五年规划投，短期未必刹车，利好国产芯片/代工/设备扩产；但冷静看局限——2025 年国产代工仅满足国内先进制程约 32%（全球份额 3.5%），HBM 供给与商业变现利用率仍待验证。",
+            links: [
+              { label: "伯恩斯坦报告解读", url: "https://hao.cnyes.com/post/282083" }
+            ]
+          },
+          {
+            id: "sig-20261214-nomura-robot",
+            status: "clue",
+            badgeText: "🟡 调研转述 · 防口径混淆",
+            tag: "机器人 · 野村 17 家调研",
+            title: "20 自由度灵巧手寿命不足半年；奥比中光 1 亿销售仅为调研转述",
+            summary: "野村走访深沪 17 家机器人企业：触觉让实验室抓取成功率从 20% 升至 90%，但 20 自由度以上灵巧手寿命普遍不到半年，工厂仍偏爱简单夹爪；关节占硬件成本超 50%，规格定型前整机厂多自研，零部件放量要等规格统一。",
+            logic: "核实提醒：文中「奥比中光 140 家数据采集企业订购、2026 销售预计近 1 亿」仅为野村调研转述，非公司官方公告（官方公告为 5000 万–1 亿回购，且 9 月大股东刚减持），切勿当已落袋业绩。",
+            links: [
+              { label: "野村调研详细转载", url: "https://longbridge.com/en/news/307915639" }
+            ]
+          },
+          {
             id: "sig-20261214-inovance",
             status: "verified",
             badgeText: "✅ 官方已核实 · 一手公告",
@@ -415,6 +452,42 @@
     ];
 
     const AI_CARDS = [
+      {
+        id: "ai-olson-superpowers",
+        decision: "adopt",
+        decisionBadge: "🟢 立即采用",
+        decisionClass: "badge-verified",
+        date: "2026-12-14",
+        title: "强模型别再绑固定流程：Superpowers 让最强模型解决率反跌 10.7%、成本涨近 3 倍",
+        problem: "很多人给强模型装写死的开发流程插件（先规格→计划→写码→测试→审查），以为能提质，结果反而挤掉写码预算、拖慢速度。",
+        solution: "Randal Olson 用 42 道真实编程题对照实测：最强模型 Sol 装插件后解决率从 65.5% 掉到 54.8%，每题成本从 $0.75 飙到 $2.19；仅最弱模型 Luna 受益（27.4%→34.5%）。结论：对强模型只写「要做什么、什么算合格」，不写死「每一步怎么做」。",
+        assessment: "直接命中我们的跨模型 PR 审核与提示词体系：强模型用硬验收标准，弱模型才需要固定清单托底，每次模型升级都应重测技能包。",
+        where: "在 ai-hub 的 GitHub Actions 跨模型 PR 审核中抽 15–20 个历史 PR 做对照（带旧流程 vs 只留结果检查），结果记 SQLite 择优保留。原文：randalolson.com"
+      },
+      {
+        id: "ai-chavda-gate",
+        decision: "adopt",
+        decisionBadge: "🟢 立即采用 · 小红书素材",
+        decisionClass: "badge-verified",
+        date: "2026-12-14",
+        title: "纸面提示词管不住 AI：用脚本硬闸门 7 周拦下 3,787 次违规调用",
+        problem: "提示词里写满禁令，AI 答应得好好的转头就忘（只读审查者改代码、调度者私自推分支），规则越写越长反占上下文。",
+        solution: "Ajay Chavda 用脚本闸门只看退出码（测试全绿、审核文件在、无高优未关项才放行）：7 周硬拦下 3,787 次模型违规，同时 869 次自动放行无需人工签字。",
+        assessment: "高度印证我们的架构方向：用 check_web_app.py、Gmail 主题前缀和 0-Token IMAP 脚本这类代码闸门做硬约束，远胜于在提示词里反复叮嘱。",
+        where: "① 个人贾维斯凡涉及合并、推送、发布一律用脚本退出码硬门禁；② 小红书直接用「3,787 次拦截 vs 869 次自动放行」做前后对比图。原文：ajaychavda.com"
+      },
+      {
+        id: "ai-echo-jarvis",
+        decision: "adopt",
+        decisionBadge: "🟡 架构同频 · 小红书素材",
+        decisionClass: "badge-clue",
+        date: "2026-12-14",
+        title: "10 年前旧 Echo Dot 搭个人贾维斯，三周做出 144 平方公里 3D 游戏（揭穿百美元真相）",
+        problem: "普通人误以为搭个人 AI 必须先买贵硬件，也容易被「100 美元做元宇宙」的标题党误导成本认知。",
+        solution: "Bartosz Kotrys 用旧音箱当语音入口连家里 Mac Studio，Markdown 记状态，重活派给 Codex，三周做出家乡开放世界。真实账单：订阅不到 $100，但两周实际烧 75.4 亿 token（多为缓存输入），按标准 API 价折合约 $2,791。",
+        assessment: "与我们「手机轻入口 + Gmail 总线 + 后台分工 + 固定文档记状态」完全同频，且再次证明订阅+缓存比裸调 API 省一个数量级。",
+        where: "直接转为小红书爆款选题：讲清「入口越寒酸、分工越清楚」及「$100 订阅 vs $2,791 API 估价」真实成本差。原文：quesma.com"
+      },
       {
         id: "ai-gmail-bus",
         decision: "adopt",
