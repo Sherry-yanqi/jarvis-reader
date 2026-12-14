@@ -1,0 +1,59 @@
+name: Update daily report
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: daily-report-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check Gmail and push report updates
+        id: report
+        env:
+          GMAIL_USER: fangxiacn@gmail.com
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 update_daily_report.py
+
+      - name: Prepare published report
+        if: ${{ !cancelled() && steps.report.outputs.published_sha != '' }}
+        id: artifact
+        env:
+          PUBLISHED_SHA: ${{ steps.report.outputs.published_sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/daily-report"
+          git show "$PUBLISHED_SHA:index.html" > "$RUNNER_TEMP/daily-report/index.html"
+
+      - name: Upload Pages artifact
+        if: ${{ !cancelled() && steps.artifact.outcome == 'success' }}
+        id: upload
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/daily-report
+
+      - name: Deploy Pages
+        if: ${{ !cancelled() && steps.upload.outcome == 'success' }}
+        id: deployment
+        uses: actions/deploy-pages@v4
