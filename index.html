@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>个人贾维斯｜私人投研与 AI 手机日报</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-page: #faf7f2;
+      --bg-card: #ffffff;
+      --bg-subtle: #f2ece1;
+      --bg-header: rgba(250, 247, 242, 0.92);
+      --text-main: #1f2421;
+      --text-muted: #5c635e;
+      --border-soft: #e6dfd3;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --font-scale: 1;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-header: rgba(248, 250, 252, 0.92);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #111315;
+      --bg-card: #1a1d21;
+      --bg-subtle: #24282e;
+      --bg-header: rgba(17, 19, 21, 0.92);
+      --text-main: #f1f5f9;
+      --text-muted: #9ca3af;
+      --border-soft: #2e333b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+    }
+
+    html[data-font="sm"] { --font-scale: 0.92; }
+    html[data-font="md"] { --font-scale: 1; }
+    html[data-font="lg"] { --font-scale: 1.12; }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-size: calc(15px * var(--font-scale));
+      line-height: 1.68;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .sticky-header {
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .text-muted { color: var(--text-muted); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .card-read {
+      opacity: 0.62;
+    }
+
+    .badge-verified {
+      background-color: rgba(22, 163, 74, 0.14);
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.28);
+    }
+    html[data-theme="dark"] .badge-verified { color: #4ade80; }
+
+    .badge-debunked {
+      background-color: rgba(220, 38, 38, 0.13);
+      color: #b91c1c;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+    }
+    html[data-theme="dark"] .badge-debunked { color: #f87171; }
+
+    .badge-clue {
+      background-color: rgba(217, 119, 6, 0.14);
+      color: #b45309;
+      border: 1px solid rgba(217, 119, 6, 0.28);
+    }
+    html[data-theme="dark"] .badge-clue { color: #fbbf24; }
+
+    .badge-neutral {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    .link-chip {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <!-- Sticky Top App Bar -->
+  <header class="sticky top-0 z-30 sticky-header">
+    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-sm font-bold text-white bg-slate-900 dark:bg-blue-600 shrink-0">J</span>
+            <h1 class="text-base font-bold tracking-tight truncate">个人贾维斯 · 纯只读日报</h1>
+          </div>
+          <p class="text-xs text-muted mt-0.5 truncate" id="statusSubtitle">2026-12-14 最新核实版 · 零误触编辑</p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="fontBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle hover:opacity-85 active:scale-95 transition" aria-label="切换字号">字号: 中</button>
+          <button type="button" id="themeBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium surface-subtle hover:opacity-85 active:scale-95 transition" aria-label="切换护眼主题">护眼</button>
+          <button type="button" id="deployBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition">部署</button>
+        </div>
+      </div>
+
+      <!-- Segmented Primary Tabs -->
+      <nav class="grid grid-cols-3 gap-1.5 p-1 rounded-xl surface-subtle mt-3" aria-label="主频道切换">
+        <button type="button" data-tab="feed" class="tab-btn py-2 px-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          <span>核心投研</span>
+          <span id="unreadBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-600 text-white leading-none"></span>
+        </button>
+        <button type="button" data-tab="watchlist" class="tab-btn py-2 px-2 rounded-lg text-sm font-semibold transition">底仓红线</button>
+        <button type="button" data-tab="ai" class="tab-btn py-2 px-2 rounded-lg text-sm font-semibold transition">海外 AI</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-2xl mx-auto px-4 pt-4">
+    <!-- Filter Bar (dynamic per tab) -->
+    <div id="filterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3"></div>
+
+    <!-- Dynamic Feed / Watchlist / AI Container -->
+    <div id="contentRoot" class="space-y-4"></div>
+  </main>
+
+  <!-- Deploy to GitHub Pages Modal -->
+  <div id="deployModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-3">
+    <div class="surface-card w-full max-w-lg rounded-2xl shadow-2xl p-5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-soft);">
+        <h2 class="text-base font-bold">🚀 一键部署到手机桌面（GitHub Pages）</h2>
+        <button type="button" id="closeModalBtn" class="w-8 h-8 rounded-full surface-subtle flex items-center justify-center text-sm font-bold" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="mt-3 space-y-3 text-sm">
+        <p class="text-muted">这个页面本身就是纯静态单文件，零服务器依赖。把下面这段指令发给 <strong>Grok Bot</strong>，让它在你的 GitHub 上开启免费 Pages 托管，生成网址后在手机浏览器点「添加到主屏幕」即可：</p>
+        <pre id="deployPromptText" class="surface-subtle rounded-xl p-3 text-xs whitespace-pre-wrap break-words font-mono leading-relaxed">请在我的 GitHub 上新建或复用一个专门用于手机阅读的静态站点仓库（例如 jarvis-reader），开启 GitHub Pages，把这份个人贾维斯手机日报 HTML 作为 index.html 推送上线，并把最终访问网址发给我。以后当我或 Gemini 提供新的日报 HTML 或数据更新时，直接更新仓库推送即可自动刷新网页。</pre>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="copyDeployBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition">复制给 Grok Bot 的指令</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
+
+  <script>
+    const FEED_GROUPS = [
+      {
+        date: "2026-12-14",
+        label: "2026-12-14 · 最新核实与底层逻辑",
+        defaultOpen: true,
+        items: [
+          {
+            id: "sig-20261214-inovance",
+            status: "verified",
+            badgeText: "✅ 官方已核实 · 一手公告",
+            tag: "汇川技术 300124",
+            title: "完成 73.99 万股注销式回购（偏中性微利好，红线未变）",
+            summary: "12 月 14 日公司公告完成回购股份注销，将原拟用于股权激励的 739,967 股（占总股本 0.0273%，金额 4,251.81 万元）变更为减资注销，总股本降至 27.12 亿股（12 月 11 日生效）。",
+            logic: "体量相对千亿市值极小，属于常规存量库存股清理而非大规模抄底。动手红线维持不变：继续等单季主业扣非增速重回 15% 以上，或市盈率跌破 25 倍。",
+            links: [
+              { label: "证券市场周刊公告快讯", url: "https://static.weeklyonstock.com/26/1214/AKX26121417560249196.html" },
+              { label: "搜狐财经公告汇总", url: "https://m.sohu.com/a/1114668767_114984?scm=10001.325_13-325_13.0.0-0-0-0-0.5_1334" }
+            ]
+          },
+          {
+            id: "sig-20261214-baofeng",
+            status: "verified",
+            badgeText: "✅ 实盘与官方已核实",
+            tag: "宝丰能源 600989",
+            title: "煤油价差现价核实 + 赚钱底层白话逻辑",
+            summary: "1–10 月全国原煤产量 38.3 亿吨（同比 -3.8%，10 月 -5.8%）；12 月初秦皇岛 5500 大卡煤价冲至 1,017 元/吨高位，新疆煤外运至港口落地成本确为 643–773 元/吨（750 元地板成立）。12 月 14 日布伦特原油现价约 85.5 美元/桶，美国 EIA 12/8 官方预测 2027 年均价 85 美元（Q4 可能滑向 77 美元）。",
+            logic: "底层逻辑极简：全球主流用石油做塑料，所以塑料卖价看油价；宝丰用煤做塑料，所以成本看煤价——油价高、煤价低就暴利。宝丰盈亏平衡约 45–50 美元油价，85.5 美元仍很赚钱；明年煤价若从 1,017 回落到 850 是成本减压利好，但 750 元有新疆煤运费托底。实操红线：守住油价 70 美元 + 煤价回落 + 宁东四期年底投产；若出现「油价破 70 + 煤价死扛 950 以上」才是逻辑恶化。",
+            links: [
+              { label: "国家统计局原煤数据", url: "https://www.stats.gov.cn/sj/zxfb/202611/t20261116_1965837.html" },
+              { label: "煤炭周报 1017 元报价", url: "http://stock.finance.sina.com.cn/stock/go.php/vReport_Show/kind/lastest/rptid/849945141937/index.phtml" },
+              { label: "EIA 2027 官方油价预测", url: "https://www.eia.gov/outlooks/steo/" },
+              { label: "Trading Economics 油价", url: "https://tradingeconomics.com/commodity/brent-crude-oil" }
+            ]
+          },
+          {
+            id: "sig-20261214-macro",
+            status: "verified",
+            badgeText: "✅ 官方已核实",
+            tag: "宏观双定调",
+            title: "中央经济工作会议 + 美联储加息至 4.00%–4.25%",
+            summary: "12 月 9–10 日中央经济工作会议定调「更加积极有效的财政政策」+「适度宽松的货币政策（降准降息）」，首次明确监测评估 AI 就业冲击，稳定资本市场纳入统筹发展和安全。12 月 9 日美联储 12:0 投票加息 25BP 至 4.00%–4.25%，2027 点阵图中值由 4.1% 上调至 4.6%（隐含明年再加息约两次）。",
+            logic: "国内政策以稳为主、不搞大水漫灌，消费靠供给出清与高股息定价；海外紧盯 2027Q1 出口与美联储实际加息节奏是否压制估值。",
+            links: [
+              { label: "人民日报通稿", url: "https://paper.people.com.cn/rmrb/pc/content/202612/11/content_30195800.html" },
+              { label: "美联储 FOMC 声明", url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm" },
+              { label: "FOMC 点阵图 SEP", url: "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm" }
+            ]
+          },
+          {
+            id: "sig-20261214-cpi",
+            status: "debunked",
+            badgeText: "❌ 查出重大误差",
+            tag: "B 站消费周会",
+            title: "视频误报 11 月 CPI 为 6%（实为 0.6%，差 10 倍）",
+            summary: "消费闭门会口述 11 月 CPI 同比 6% 且 11 月出口近 19%——核查官方原件：2026 年 11 月 CPI 同比实为 0.6%（食品 -3.7%），单月人民币出口同比 23.4%（前 11 月累计 18.1%，视频混淆了单月与累计）。同期 PPI 同比 +5.3%、环比 -0.3% 属实。",
+            logic: "再次验证 B 站二手口述极易出现小数点与口径错误，所有宏观数字必须经统计局/海关总署原件核对后才能采信。",
+            links: [
+              { label: "统计局 11 月 CPI/PPI", url: "https://www.stats.gov.cn/sj/sjjd/202612/t20261209_1966047.html" },
+              { label: "海关总署出口数据", url: "http://www.customs.gov.cn/customs/2026-12/08/article_2026120808513927532.html" },
+              { label: "原视频 BV1eiC2zjEcw", url: "https://www.bilibili.com/video/BV1eiC2zjEcw" }
+            ]
+          },
+          {
+            id: "sig-20261214-hengli",
+            status: "debunked",
+            badgeText: "✅ 业绩属实 · ❌ 定点未披露",
+            tag: "物理 AI 与 T 链",
+            title: "恒立液压 Q3 营收 +29.84% 属实，特斯拉定点官方未披露",
+            summary: "恒立液压（601100）2026 三季报核实：Q3 营收 34.00 亿（+29.84%）、前三季 102.33 亿（+31.36%）、经营现金流 +83.00%。但视频所称「拿到特斯拉新产品研发定点、单机 ASP 1.5–2.5 万、2000 亿目标市值」在三季报中完全未披露。",
+            logic: "把「已兑现的液压主业高增」和「未证实的机器人定点传闻」严格切开，切勿按二手传闻给估值。",
+            links: [
+              { label: "恒立液压 2026 三季报", url: "https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=601100&id=12662524" },
+              { label: "原视频 BV111Ckz9EGC", url: "https://www.bilibili.com/video/BV111Ckz9EGC" }
+            ]
+          },
+          {
+            id: "sig-20261214-compute",
+            status: "debunked",
+            badgeText: "✅ 合同属实 · ❌ 造价错乱",
+            tag: "AI 算力供需",
+            title: "Oracle–OpenAI 3000 亿美元合作属实，Rubin 1200 亿造价作废",
+            summary: "Oracle 与 OpenAI 确有 5 年超 3000 亿美元 / 4.5 GW Stargate 合作（风险在于 Oracle 前期巨额资本开支与现金流错配）。视频所称 72 卡 Rubin 机柜成本「1200 亿美金」属明显口误或转写错误，直接作废。",
+            logic: "线索提示 2027 年算力硬件供给（约 48 GW）可能高于需求（约 33 GW），重点观察新兴算力租赁商是否被先砍单以及 GPU 租金是否单季跌 8%–10%。",
+            links: [
+              { label: "Oracle-OpenAI 合同分析", url: "https://seekingalpha.com/article/4975080-oracle-the-openai-bet-is-getting-harder-to-defend" },
+              { label: "原视频 BV1UbCszrEPQ", url: "https://www.bilibili.com/video/BV1UbCszrEPQ" }
+            ]
+          },
+          {
+            id: "sig-20261214-muse4",
+            status: "clue",
+            badgeText: "🟡 4 大板块高分研报（Muse）",
+            tag: "A 股 / 半导体 / 机器人 / 纳指",
+            title: "摩根大通看沪深 300 至 4800 点；纳指买方已提前压低预期",
+            summary: "① 摩根大通（8.5/10）：外资最看多 A 股，目标 4800 点（前提 2027 盈利增速不低于 13%）；② 招银半导体（8.5/10）：2026 涨 108% 中 82% 靠存储，2027Q1 预计 NAND 环比跌 0–5% 而 DRAM/HBM 坚挺；③ 东吴机器人（8.5/10）：单步 98% 成功率连干 20 步仅 66.8%，先赚钱的是卖训练数据（4200 万小时）与零部件；④ 华泰+晨星纳指（8.5/10）：买方已把明年 EPS 预期压到 24.9%，美股整体折价 11% 但剔除 7 巨头后反而溢价 1%。",
+            logic: "四大板块失效红线集中在 2027Q1：看沪深 300 盈利能否守住 13%、NAND 与 DRAM 是否分化、以及美股云巨头 2027 资本开支能否兑现真利润。",
+            links: [
+              { label: "摩根大通展望", url: "https://unhidea.com/en/articles/j-p-morgan-chinese-equities-in-2027-should-first-look-573f6d77" },
+              { label: "招银半导体 PDF", url: "https://pdf.dfcfw.com/pdf/H3_AP202612101832565928_1.pdf?1796909079000.pdf" },
+              { label: "东吴机器人研报", url: "https://jinguxun.com/article/news/11221058" },
+              { label: "晨星 2027 美股原文", url: "https://www.morningstar.com/markets/2027-stock-market-outlook-how-position-your-portfolio-stock-selection-gets-trickier" }
+            ]
+          },
+          {
+            id: "sig-20261214-gate",
+            status: "debunked",
+            badgeText: "🛡️ 质检门禁隔离",
+            tag: "低置信度拦截",
+            title: "已拦截 16 条 whisper-tiny 机器人稿 + 2 条充电试看片段",
+            summary: "12 月 12 日 16 条机器人视频全为低精度 whisper-tiny 转写（同音错字和量级误差严重）；两条无字幕队列视频为 B 站充电专属试看片段，且转写吞掉「亿」字，已全部隔离不混入正式结论。",
+            logic: "云电脑已停止无字幕自动转写，未来只消化免费有字幕高质量闭门会。",
+            links: []
+          }
+        ]
+      },
+      {
+        date: "2026-12-13",
+        label: "2026-12-13 · 核心公告与 5 大板块研报",
+        defaultOpen: false,
+        items: [
+          {
+            id: "sig-20261213-hik",
+            status: "verified",
+            badgeText: "✅ 官方公告落地",
+            tag: "海康威视 002415",
+            title: "终止分拆海康机器人 + 20 亿可交债获深交所批复",
+            summary: "12 月 11 日正式终止分拆子公司海康机器人创业板上市；12 月 12 日控股股东一致行动人电科投资申请发行不超 20 亿元可交换债券获《无异议函》。",
+            logic: "短期偏压制（少分拆题材 + 潜在 20 亿换股卖压，但相对 3187 亿总市值不算大）、长期中性（高成长利润全留母公司）。继续盯「存货去化 + 经营现金流重新大于净利润」，未达标前不重仓。",
+            links: [
+              { label: "证券时报报道", url: "https://www.stcn.com/article/detail/4378307.html" },
+              { label: "深交所公告 PDF", url: "https://pdf.dfcfw.com/pdf/H2_AN202612111832636231_1.pdf" }
+            ]
+          },
+          {
+            id: "sig-20261213-bf",
+            status: "verified",
+            badgeText: "✅ 关键验证窗口",
+            tag: "宝丰能源 600989",
+            title: "205 亿宁东四期 12 月下旬投产倒计时 + Q4 价差修复 12%–16%",
+            summary: "总投资约 205 亿元的宁东四期 50 万吨/年煤制烯烃项目计划 12 月下旬产出合格乙烯和丙烯、年底建成；券商跟踪四季度初聚乙烯/聚丙烯与煤炭价差较三季度回升 12%–16%。",
+            logic: "一旦顺利出合格品，意味着「只花钱不赚钱」的建厂期结束、开始变成真金白银的新产能，是左侧观察池赔率最硬的标的之一。",
+            links: [
+              { label: "东方财富脱水研报", url: "https://emh5wap.eastmoney.com/info/detail/202610313917630071" },
+              { label: "国海证券研报", url: "https://stock.finance.sina.com.cn/stock/view/paper.php?symbol=sh000001&reportid=846164657902" }
+            ]
+          },
+          {
+            id: "sig-20261213-robot",
+            status: "debunked",
+            badgeText: "❌ 产业链硬证伪",
+            tag: "人形机器人板块",
+            title: "哈默纳科订单骤降 82% + 德银提示特斯拉自研与零件降价",
+            summary: "德银 12/4 研报披露特斯拉在德国申请收购机床厂 EMAG 意图自造减速器与丝杠，预计绿的谐波单价 2026/2027 年分别降 20%/15%；日本谐波龙头哈默纳科决算显示 AI 机器人单季订单从 12.52 亿日元骤降至 2.22 亿日元，明确放量要等到 2028 财年后。12/29 起我国实施特定足式机器人出口管制。",
+            logic: "一手产业链订单彻底戳破短期暴富神话，严守纪律，绝不参与纯概念炒作。",
+            links: [
+              { label: "德银研报摘要", url: "https://fr.tradingview.com/news/gelonghui:5ac4a6667e3f9:0/" },
+              { label: "哈默纳科决算 PDF", url: "https://www.release.tdnet.info/inbs/140120261118582977.pdf" }
+            ]
+          },
+          {
+            id: "sig-20261213-inovance",
+            status: "verified",
+            badgeText: "✅ 订单高位 · 管理层降温",
+            tag: "汇川技术 300124",
+            title: "11 月日本机床订单大涨 46.2% + 董秘官方调研原文",
+            summary: "2026 年 11 月日本机床订单同比大涨 46.2%（2,003.09 亿日元）。11 月底官方调研确认通用自动化订单增长健康，但管理层泼冷水：国内储能 PCS 内卷严重须转海外、工业智脑 iFG 尚未发布无收入、正筹备 H 股发股推动欧洲并购。",
+            logic: "底盘健康但利润拐点未到，继续耐心等扣非净利增速回 15% 或 PE 破 25 倍。",
+            links: [
+              { label: "Trading Economics 机床订单", url: "https://zh.tradingeconomics.com/japan/machine-tool-orders" },
+              { label: "新浪财经调研公告", url: "https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300124&id=12732336" }
+            ]
+          },
+          {
+            id: "sig-20261213-other5",
+            status: "clue",
+            badgeText: "🟡 其他 5 大板块研报",
+            tag: "宽基 / 创业板 / 碳化硅 / 港股 / 黄金",
+            title: "恒生科技一季度有 580 亿美元解禁潮；创业板科技仓位仍达 54.8%",
+            summary: "① 山西证券 A 股：2027 先按箱体震荡，若美联储加息超 2 次下沿下调；② 兴业创业板 50：公募科技持仓 54.8% 太挤；③ 国金碳化硅：衬底跌 65%–79% 后小厂出清，看 8 英寸龙头；④ 恒生银行+高盛恒生科技：大跌 38% 至 3417 点性价比高，基准看 4000 点但 Q1 有 580 亿美元解禁先蹲后跳；⑤ 世界黄金协会：金价回调 16% 跌破 3500 美元，若美债收益率下行弹性 10%–20%。",
+            logic: "港股恒生科技和黄金赔率正在变好，但分别要盯紧 3100 点/Q1 解禁消化，以及 10 年期美债收益率不冲破 6%。",
+            links: [
+              { label: "恒生银行 PDF", url: "https://www.hangseng.com/cms/ipd/eng/analyses/PDF/globalcmupen.pdf" },
+              { label: "世界黄金协会原文", url: "https://www.gold.org/goldhub/research/gold-outlook-2027" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const WATCHLIST = [
+      {
+        id: "wl-baofeng",
+        light: "🟢",
+        statusClass: "badge-verified",
+        statusLabel: "深度低估 · 重点盯投产",
+        name: "宝丰能源（600989）",
+        valuation: "收盘 21.10 元，市盈率（PE）仅 9.21 倍，处在过去 5 年最便宜的 0%–1% 地板区；股息率 3.98%，光分红回报就接近 4%。",
+        business: "把便宜煤炭变成高端化工塑料（烯烃）的绝对成本之王。前三季净利大涨 59.97%，扣掉建厂开支后仍净剩 125 亿自由现金流。股价低迷是因三季度单季利润环比降 24.36% 及全年约 200 亿建厂投入压力。",
+        indicator: "每周盯「布伦特油价（决定卖价）vs 秦皇岛动力煤价（决定成本）」剪刀差，以及 205 亿宁东四期 12 月下旬投产公告。",
+        redline: "油价守住 70 美元以上 + 煤价从 1,017 元回落 + 宁东四期顺利出合格品，即为强赔率窗口；若「油价破 70 + 煤价死扛 950 元以上」则警惕逻辑恶化。"
+      },
+      {
+        id: "wl-inovance",
+        light: "🟡",
+        statusClass: "badge-clue",
+        statusLabel: "观望等利润拐点",
+        name: "汇川技术（300124）",
+        valuation: "收盘 55.10 元，市盈率 28.9 倍，排在过去 3 年 10.6% 低位（近 90% 时间比现在贵）；股息率 0.70%，靠成长而非分红赚钱。",
+        business: "国内工厂自动化第一龙头，但今年前三季「干活变多、纯利没涨」：营收 +19.88%，扣非净利仅 +0.49%。新能源电机电控太卷拉低毛利，高利润传统工控与电梯仍在磨底。",
+        indicator: "每月盯日本机床/安川/发那科对华订单（领先汇川业绩一季度）、国内制造业 PMI 及巨潮资讯官方调研纪要。",
+        redline: "绝不因机器人概念追涨。满足任一条件再分批动手：① 单季主业扣非净利增速重回 15% 以上且毛利率止跌回升；② 恐慌砸破市盈率 25 倍。"
+      },
+      {
+        id: "wl-hikvision",
+        light: "🟡",
+        statusClass: "badge-clue",
+        statusLabel: "便宜但等回款改善",
+        name: "海康威视（002415）",
+        valuation: "收盘 34.78 元，市盈率 17.92 倍，排在过去 5 年最便宜前 9% 区间，股息率 3.74%。",
+        business: "三季度账面净利大涨 36.97%（毛利率 49.63%），但大隐患在于「账面赚 129 亿，真正收回口袋的现金只有 72 亿（腰斩）」，钱变成了从 204 亿暴增到 333 亿的仓库存货。近期刚终止分拆海康机器人并获批 20 亿可交债。",
+        indicator: "紧盯每季财报的存货去化进度、真实经营现金流净额，以及大股东可交债发行落地情况。",
+        redline: "在「经营现金流净额重新大于账面净利润」、证明 333 亿存货不是积压货之前，坚决不重仓。"
+      },
+      {
+        id: "wl-robotics",
+        light: "🔴",
+        statusClass: "badge-debunked",
+        statusLabel: "高估谨防证伪",
+        name: "人形机器人板块",
+        valuation: "二级市场提前按 2030 年 100 万台给 40–100 倍高估值，但产业一线口径已明显降温。",
+        business: "明年特斯拉量产中枢落回约 1 万台，哈默纳科单季机器人订单骤降至 2.22 亿日元（直言放量要到 2028 财年后），特斯拉还在德国收购 EMAG 意图自造核心件并压价。",
+        indicator: "不听国内二手小作文，只盯 Tesla 财报电话会原文、哈默纳科真实订单、NVIDIA / Figure 官方发布。",
+        redline: "绝不追纯讲故事题材股。已排雷：继峰股份（603997，负债率 76.77%、现金流 -93%、仅内部试用 2 台）；奥比中光（688322，净利 -31.6%、现金流 -83%、网传上亿订单官方未披露）。"
+      }
+    ];
+
+    const AI_CARDS = [
+      {
+        id: "ai-gmail-bus",
+        decision: "adopt",
+        decisionBadge: "🟢 立即采用",
+        decisionClass: "badge-verified",
+        date: "2026-12-14",
+        title: "Gmail 直连异步总线替代 ECS + GitHub 每日中转",
+        problem: "此前 Muse 和 Grok Bot 写入 GitHub → ECS 定时拉取 → Python 拼邮件（还曾因 1200 字截断丢数据）→ Gemini 接收，链路长达 4 跳、维护重且占着 1.8 GB 阿里云 ECS 内存。",
+        solution: "改用 Gmail 作为三方异步总线：Muse 和 Grok Bot 直接向个人邮箱发 `[Jarvis-Sync]` 邮件，Gemini 自动触发质检入库并归档；缺项时 Gemini 生成 `[Jarvis-Task-Muse/Grok]` 返工邮件卡片由人工一键拍板发出，防 AI 死循环。",
+        assessment: "对比原架构：零新增费用，直接淘汰 `jarvis_mail_sync.py` 与 ECS 上两条 B 站定时任务，B 站字幕抓取全部收拢至 15 GB 内存的 Grok Bot 云电脑，阿里云 ECS 彻底腾空。",
+        where: "① Gemini 邮件触发器已上线新规；② Grok Bot 云电脑接管 B 站有字幕抓取与 X 同步直发；③ Muse 每日成果直发 `[Jarvis-Sync]`；④ 本静态手机日报站承接最终纯只读体验。"
+      },
+      {
+        id: "ai-no-whisper",
+        decision: "reject",
+        decisionBadge: "🔴 明确不采用",
+        decisionClass: "badge-debunked",
+        date: "2026-12-14",
+        title: "云电脑自动化 Whisper 无字幕转写 & 小红书机房爬虫",
+        problem: "试图自动补齐 B 站无字幕闭门会视频，并在云电脑跑 MediaCrawler 批量抓小红书爆款结构。",
+        solution: "实测 B 站最新无字幕视频均为充电专属（Cookie 仅拉到试看片段），且 `large-v3-turbo float32` 峰值吃掉 7.5 GB 内存仍把「亿」字吞掉；小红书 `MediaCrawler` 仓库已归档，机房 IP 直接撞 `300012` 风控 0 条入库。",
+        assessment: "高算力消耗、高误差风险且触碰平台风控，性价比为负，强行自动化只会把错误数字（如 0.95 亿变 0.951）污染进投研红线。",
+        where: "直接止损砍掉这两条自动链路：B 站稳吃免费有字幕会议；小红书改用家用电脑浏览器插件导 CSV 或手机直接丢 5–10 条分享链接拆解。"
+      },
+      {
+        id: "ai-5block-gate",
+        decision: "adopt",
+        decisionBadge: "🟢 立即采用",
+        decisionClass: "badge-verified",
+        date: "2026-12-14",
+        title: "总编质检门禁：5 块深度卡片 + 现价主动核实",
+        problem: "此前抓取的海外 AI 简报偏摘要化（看不清怎么落到自己体系），投研线索里可核实的煤价/油价也被标成「待验证」且缺少底层大白话盈利逻辑。",
+        solution: "在 Muse、Grok Bot 与 Gemini 三端统一强制模板：AI 类必须拆清「解决什么问题 / 怎么解决 / 对照当前架构 / 是否采用 / 哪里采用」；投研类遇现价/官方预测立即查实，并翻译成卖价与成本的底层逻辑。",
+        assessment: "将个人贾维斯从「搬运工」升级为「总编把关 + 决策辅助」，显著降低手机端阅读筛选成本。",
+        where: "今晚 22:00 首轮 `[Jarvis-Sync]` 直连同步起，所有新入库的海外 AI 实操热帖都将按此 5 块结构自动渲染进本频道。"
+      }
+    ];
+
+    const THEMES = [
+      { key: "sepia", label: "护眼" },
+      { key: "light", label: "日间" },
+      { key: "dark", label: "夜间" }
+    ];
+
+    const FONTS = [
+      { key: "md", label: "字号: 中" },
+      { key: "lg", label: "字号: 大" },
+      { key: "sm", label: "字号: 小" }
+    ];
+
+    let state = {
+      tab: "feed",
+      feedFilter: "all",
+      aiFilter: "all",
+      themeIndex: 0,
+      fontIndex: 0,
+      openDates: { "2026-12-14": true, "2026-12-13": false },
+      readIds: {}
+    };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem("jarvis_reader_v1");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.themeIndex === "number") state.themeIndex = parsed.themeIndex % THEMES.length;
+        if (typeof parsed.fontIndex === "number") state.fontIndex = parsed.fontIndex % FONTS.length;
+        if (parsed.readIds && typeof parsed.readIds === "object") state.readIds = parsed.readIds;
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("jarvis_reader_v1", JSON.stringify({
+          themeIndex: state.themeIndex,
+          fontIndex: state.fontIndex,
+          readIds: state.readIds
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function applyThemeAndFont() {
+      const theme = THEMES[state.themeIndex];
+      const font = FONTS[state.fontIndex];
+      document.documentElement.setAttribute("data-theme", theme.key);
+      document.documentElement.setAttribute("data-font", font.key);
+      document.getElementById("themeBtn").textContent = theme.label;
+      document.getElementById("fontBtn").textContent = font.label;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2200);
+    }
+
+    function getStatusClass(status) {
+      if (status === "verified") return "badge-verified";
+      if (status === "debunked") return "badge-debunked";
+      return "badge-clue";
+    }
+
+    function updateUnreadBadge() {
+      const allIds = FEED_GROUPS.flatMap(g => g.items.map(i => i.id));
+      const unread = allIds.filter(id => !state.readIds[id]).length;
+      const badge = document.getElementById("unreadBadge");
+      if (unread > 0) {
+        badge.textContent = String(unread);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === state.tab;
+        if (isActive) {
+          btn.classList.add("surface-card", "shadow-sm");
+          btn.style.color = "var(--text-main)";
+        } else {
+          btn.classList.remove("surface-card", "shadow-sm");
+          btn.style.color = "var(--text-muted)";
+        }
+      });
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById("filterBar");
+      if (state.tab === "feed") {
+        const filters = [
+          { key: "all", label: "全部信号" },
+          { key: "verified", label: "✅ 官方已核实" },
+          { key: "debunked", label: "❌ 已证伪/错漏" },
+          { key: "clue", label: "🟡 逻辑线索" }
+        ];
+        bar.classList.remove("hidden");
+        bar.innerHTML = filters.map(f => `
+          <button type="button" data-filter="${f.key}" class="filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${
+            state.feedFilter === f.key
+              ? "bg-blue-600 text-white shadow-sm"
+              : "surface-card text-muted"
+          }">${f.label}</button>
+        `).join("");
+      } else if (state.tab === "ai") {
+        const filters = [
+          { key: "all", label: "全部 5 块卡片" },
+          { key: "adopt", label: "🟢 立即采用" },
+          { key: "reject", label: "🔴 明确不采用" }
+        ];
+        bar.classList.remove("hidden");
+        bar.innerHTML = filters.map(f => `
+          <button type="button" data-ai-filter="${f.key}" class="ai-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${
+            state.aiFilter === f.key
+              ? "bg-blue-600 text-white shadow-sm"
+              : "surface-card text-muted"
+          }">${f.label}</button>
+        `).join("");
+      } else {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+      }
+    }
+
+    function renderFeed() {
+      const root = document.getElementById("contentRoot");
+      const html = FEED_GROUPS.map(group => {
+        const filtered = group.items.filter(item =>
+          state.feedFilter === "all" ? true : item.status === state.feedFilter
+        );
+        if (filtered.length === 0) return "";
+
+        const isOpen = !!state.openDates[group.date];
+        const cardsHtml = filtered.map(item => {
+          const isRead = !!state.readIds[item.id];
+          const linksHtml = item.links.length
+            ? `<div class="flex flex-wrap gap-1.5 pt-2.5 mt-2.5 border-t" style="border-color: var(--border-soft);">
+                ${item.links.map(l => `
+                  <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="link-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium hover:opacity-80 transition">
+                    <span>🔗</span><span>${l.label}</span>
+                  </a>
+                `).join("")}
+              </div>`
+            : "";
+
+          return `
+            <article class="surface-card rounded-2xl p-4 shadow-sm transition ${isRead ? "card-read" : ""}">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-semibold ${getStatusClass(item.status)}">${item.badgeText}</span>
+                  <span class="px-2 py-0.5 rounded-md text-xs font-medium badge-neutral">${item.tag}</span>
+                </div>
+                <button type="button" data-read-id="${item.id}" class="read-toggle-btn px-2.5 py-1 rounded-lg text-xs font-medium surface-subtle hover:opacity-80 transition">
+                  ${isRead ? "✓ 已读" : "标为已读"}
+                </button>
+              </div>
+              <h3 class="text-base font-bold mt-2.5 leading-snug">${item.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed">${item.summary}</p>
+              <div class="surface-subtle rounded-xl p-3 mt-2.5 text-sm leading-relaxed">
+                <span class="font-semibold">💡 大白话与红线：</span>${item.logic}
+              </div>
+              ${linksHtml}
+            </article>
+          `;
+        }).join("");
+
+        return `
+          <section class="space-y-3">
+            <button type="button" data-date-toggle="${group.date}" class="date-toggle-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl surface-subtle text-left transition hover:opacity-90">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold">${group.label}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold surface-card text-muted">${filtered.length} 条</span>
+              </div>
+              <span class="text-xs font-semibold text-muted">${isOpen ? "收起 ▲" : "展开 ▼"}</span>
+            </button>
+            ${isOpen ? `<div class="space-y-3">${cardsHtml}</div>` : ""}
+          </section>
+        `;
+      }).join("");
+
+      root.innerHTML = html || `<div class="surface-card rounded-2xl p-8 text-center text-sm text-muted">当前筛选条件下暂无条目</div>`;
+    }
+
+    function renderWatchlist() {
+      const root = document.getElementById("contentRoot");
+      root.innerHTML = `
+        <div class="surface-subtle rounded-xl px-3.5 py-2.5 text-xs text-muted">
+          📌 固定底仓参考（2026-12-12 基线），随时对照每日一手信号检查是否触发动手或排雷红线。
+        </div>
+        ${WATCHLIST.map(w => `
+          <article class="surface-card rounded-2xl p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="text-base font-bold">${w.light} ${w.name}</h3>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold ${w.statusClass}">${w.statusLabel}</span>
+            </div>
+            <div class="text-sm space-y-2 pt-1">
+              <p><strong class="font-semibold">💰 现在贵不贵：</strong>${w.valuation}</p>
+              <p><strong class="font-semibold">🔍 公司现状：</strong>${w.business}</p>
+              <p><strong class="font-semibold">🔭 盯什么先行指标：</strong>${w.indicator}</p>
+              <div class="surface-subtle rounded-xl p-3">
+                <strong class="font-semibold">🚦 动手 / 排雷红线：</strong>${w.redline}
+              </div>
+            </div>
+          </article>
+        `).join("")}
+      `;
+    }
+
+    function renderAI() {
+      const root = document.getElementById("contentRoot");
+      const filtered = AI_CARDS.filter(c => state.aiFilter === "all" ? true : c.decision === state.aiFilter);
+      root.innerHTML = `
+        <div class="surface-subtle rounded-xl px-3.5 py-2.5 text-xs text-muted">
+          🧠 已切换至「5 块深度卡片」总编质检模板。今晚 22:00 首轮 Gmail 直连同步后，Muse 与 Grok X 新内容将自动按此结构展示。
+        </div>
+        ${filtered.map(c => `
+          <article class="surface-card rounded-2xl p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold ${c.decisionClass}">${c.decisionBadge}</span>
+              <span class="text-xs text-muted">${c.date}</span>
+            </div>
+            <h3 class="text-base font-bold leading-snug">${c.title}</h3>
+            <div class="text-sm space-y-2 pt-0.5">
+              <p><strong class="font-semibold">1. 解决什么问题：</strong>${c.problem}</p>
+              <p><strong class="font-semibold">2. 用什么方式解决：</strong>${c.solution}</p>
+              <p><strong class="font-semibold">3. 对照当前架构评估：</strong>${c.assessment}</p>
+              <div class="surface-subtle rounded-xl p-3">
+                <strong class="font-semibold">4. 哪里要采用 / 怎么落：</strong>${c.where}
+              </div>
+            </div>
+          </article>
+        `).join("")}
+      `;
+    }
+
+    function render() {
+      applyThemeAndFont();
+      updateUnreadBadge();
+      renderTabs();
+      renderFilterBar();
+      if (state.tab === "feed") renderFeed();
+      else if (state.tab === "watchlist") renderWatchlist();
+      else renderAI();
+    }
+
+    // Event bindings
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.tab = btn.dataset.tab;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("filterBar").addEventListener("click", (e) => {
+      const chip = e.target.closest(".filter-chip");
+      if (chip) {
+        state.feedFilter = chip.dataset.filter;
+        // Auto-open all dates when filtering so matches aren't hidden
+        if (state.feedFilter !== "all") {
+          FEED_GROUPS.forEach(g => { state.openDates[g.date] = true; });
+        }
+        render();
+        return;
+      }
+      const aiChip = e.target.closest(".ai-filter-chip");
+      if (aiChip) {
+        state.aiFilter = aiChip.dataset.aiFilter;
+        render();
+      }
+    });
+
+    document.getElementById("contentRoot").addEventListener("click", (e) => {
+      const dateBtn = e.target.closest(".date-toggle-btn");
+      if (dateBtn) {
+        const d = dateBtn.dataset.dateToggle;
+        state.openDates[d] = !state.openDates[d];
+        render();
+        return;
+      }
+      const readBtn = e.target.closest(".read-toggle-btn");
+      if (readBtn) {
+        const id = readBtn.dataset.readId;
+        state.readIds[id] = !state.readIds[id];
+        saveState();
+        render();
+        showToast(state.readIds[id] ? "已标记为已读" : "已恢复为未读");
+      }
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      state.themeIndex = (state.themeIndex + 1) % THEMES.length;
+      saveState();
+      applyThemeAndFont();
+      showToast("已切换至" + THEMES[state.themeIndex].label + "模式");
+    });
+
+    document.getElementById("fontBtn").addEventListener("click", () => {
+      state.fontIndex = (state.fontIndex + 1) % FONTS.length;
+      saveState();
+      applyThemeAndFont();
+      showToast("已切换" + FONTS[state.fontIndex].label);
+    });
+
+    const deployModal = document.getElementById("deployModal");
+    document.getElementById("deployBtn").addEventListener("click", () => {
+      deployModal.classList.remove("hidden");
+      deployModal.classList.add("flex");
+    });
+
+    function closeDeployModal() {
+      deployModal.classList.add("hidden");
+      deployModal.classList.remove("flex");
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeDeployModal);
+    deployModal.addEventListener("click", (e) => {
+      if (e.target === deployModal) closeDeployModal();
+    });
+
+    document.getElementById("copyDeployBtn").addEventListener("click", () => {
+      const text = document.getElementById("deployPromptText").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("已复制给 Grok Bot 的部署指令");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("已复制给 Grok Bot 的部署指令");
+      } catch (e) {
+        showToast("请长按上方文字手动复制");
+      }
+      document.body.removeChild(ta);
+    }
+
+    loadSavedState();
+    render();
+  </script>
+</body>
+</html>
