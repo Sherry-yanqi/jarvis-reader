@@ -126,7 +126,7 @@
             <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-sm font-bold text-white bg-slate-900 dark:bg-blue-600 shrink-0">J</span>
             <h1 class="text-base font-bold tracking-tight truncate">个人贾维斯 · 纯只读日报</h1>
           </div>
-          <p class="text-xs text-muted mt-0.5 truncate" id="statusSubtitle">2026-12-14 最新核实版 · 零误触编辑</p>
+          <p class="text-xs text-muted mt-0.5 truncate" id="statusSubtitle">2026-12-15 最新核实版 · 零误触编辑</p>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
@@ -504,6 +504,42 @@
     ];
 
     const AI_CARDS = [
+      {
+        id: "ai-deepseek-v41-flash-1214",
+        decision: "watch",
+        decisionBadge: "🟡 观察备用 · 0 新增 API 预算",
+        decisionClass: "badge-clue",
+        date: "2026-12-15",
+        title: "DeepSeek 便宜档换新 V4.1-Flash-1214：原生并行调工具，价格与接口不变",
+        problem: "常规 Agent 执行多步骤检索或分类任务时，串行逐个调用工具导致端到端等待时间长，而全程上强模型成本过高。",
+        solution: "DeepSeek 于 2026-12-14 将 deepseek-flash 原位升级为 V4.1-Flash-1214（网页/App/API 同价同接口切换），核心改进是支持并行工具调用。官方自测：Terminal Bench 4.1 61.1、Terminal Bench Science 0.1 46.5、SWE-sweep 13.1、OSWorld V2.1 83.3（官方 82 题离线子集，不可直接等同真实桌面成功率；且未提供旧版同口径对照）。",
+        assessment: "符合多模型分层路由思路（便宜档做分类/摘要，强模型做终审）；但对照当前 30 天商业收敛红线（0 新增付费 API 预算），现阶段不接入付费 API，也不让便宜档替代 Gemini/ChatGPT 终审。",
+        where: "暂列入备选池：待商业验证跑通并放开 API 预算后，可在 PR 审核或摘要管线中仅用于文件分类/变更摘要对照（若并行调用出现重复查、漏查或乱序立即退回）。原文：https://api-docs.deepseek.com/news/news261214/ ｜ https://api-docs.deepseek.com/updates/"
+      },
+      {
+        id: "ai-shot-scraper-video",
+        decision: "watch",
+        decisionBadge: "🟡 小红书素材 · 系统暂不部署",
+        decisionClass: "badge-clue",
+        date: "2026-12-15",
+        title: "Simon Willison 推出 shot-scraper video：让 Agent 交“操作录像”而不只是文字汇报",
+        problem: "普通人用 AI 干活最怕 AI 嘴上说“已完成”，却看不见中间有没有点错、漏看或幻觉，人工复核成本高。",
+        solution: "Simon Willison（2026-12-13）为 shot-scraper 增加视频模式，让 Agent 按 YAML 分镜自动操作网页并录制成带点击轨迹的视频交差，把过程可视化。",
+        assessment: "反乐观边界：大陆阿里云 ECS 仅 1.8GB 内存且严禁跑浏览器爬虫，当前 30 天收敛期也冻结新开发，绝不在服务器部署；但“干活的 AI 交过程录像、验收看得见”非常契合小红书「返璞归真、帮个人与企业搭可验收工作流」的内容传播。",
+        where: "仅收作小红书/企业工作流科普素材（左右对比图：文字自夸汇报 vs 带操作轨迹的视频验收），服务器零开发。原文：https://simonwillison.net/2026/Dec/13/shot-scraper-video/"
+      },
+      {
+        id: "ai-heygen-hyperframes",
+        decision: "skip",
+        decisionBadge: "⚪ 暂缓 · 当前 100% 聚焦小红书图文",
+        decisionClass: "badge-clue",
+        date: "2026-12-15",
+        title: "HeyGen 开源 HyperFrames：让 Agent 写 HTML 直接渲染为可版本管理的 MP4 视频",
+        problem: "传统 AI 生成视频难以反复精修标题、字幕与节奏，往往改一个字就要整条重生成。",
+        solution: "GitHub Trending 项目 HeyGen HyperFrames 将视频抽象为 HTML/工程代码，由 Agent 生成并修改 HTML 后再渲染为 MP4，实现代码级版本控制与复改。",
+        assessment: "方向与工程化思路不错，但当前账号已明确拍板暂停抖音视频制作、100% 聚焦小红书图文冷启动，现阶段投入精力折腾视频管线属于偏离主线。",
+        where: "暂不接入、零开发；留档备用，待未来重启短视频渠道时再评估。原文：https://github.com/heygen-com/hyperframes"
+      },
       {
         id: "ai-milan-2026",
         decision: "adopt",
