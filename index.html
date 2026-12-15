@@ -137,13 +137,14 @@
       </div>
 
       <!-- Segmented Primary Tabs -->
-      <nav class="grid grid-cols-3 gap-1.5 p-1 rounded-xl surface-subtle mt-3" aria-label="主频道切换">
-        <button type="button" data-tab="feed" class="tab-btn py-2 px-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5">
+      <nav class="grid grid-cols-4 gap-1 p-1 rounded-xl surface-subtle mt-3" aria-label="主频道切换">
+        <button type="button" data-tab="feed" class="tab-btn py-2 px-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1">
           <span>核心投研</span>
-          <span id="unreadBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-600 text-white leading-none"></span>
+          <span id="unreadBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-600 text-white leading-none"></span>
         </button>
-        <button type="button" data-tab="watchlist" class="tab-btn py-2 px-2 rounded-lg text-sm font-semibold transition">底仓红线</button>
-        <button type="button" data-tab="ai" class="tab-btn py-2 px-2 rounded-lg text-sm font-semibold transition">海外 AI</button>
+        <button type="button" data-tab="watchlist" class="tab-btn py-2 px-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">底仓红线</button>
+        <button type="button" data-tab="ai" class="tab-btn py-2 px-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">海外 AI</button>
+        <button type="button" data-tab="resale" class="tab-btn py-2 px-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">转卖雷达</button>
       </nav>
     </div>
   </header>
@@ -875,6 +876,89 @@
       }
     ];
 
+    const RESALE_GROUPS = [
+      {
+            "date": "2026-12-15",
+            "collectedAt": "2026-12-15 08:05（北京时间）",
+            "rawCount": 13,
+            "filteredNote": "已自动剔除 7 条噪音：高驰 APEX 4（已过期）、探拓羽绒服×5（非标尺码退货率高）、海尔 60L 电热水器（大件运费吃掉毛利）。",
+            "items": [
+                  {
+                        "id": "rs-20261215-ns2",
+                        "tier": "check",
+                        "badgeClass": "badge-verified",
+                        "badgeText": "🟢 优先核价 · 高流动主机",
+                        "platform": "天猫精选",
+                        "price": "2,869 元",
+                        "title": "任天堂 Switch 2 游戏主机（港版/韩版/新加坡版）",
+                        "note": "标准化游戏主机，闲鱼直接搜「Switch2 港版 全新未拆」5 秒出锚点价。排雷提醒：先确认下单版本（港版通常更易出）、店铺质保口径，并扣掉闲鱼手续费与顺丰保价运费后再算净利。",
+                        "sourceUrl": "https://www.smzdm.com/p/187815465/",
+                        "directUrl": "https://go.smzdm.com/666a828abb6a9228/ca_aa_fx_5716_187815465_0_1459_1537_0"
+                  },
+                  {
+                        "id": "rs-20261215-garmin165",
+                        "tier": "check",
+                        "badgeClass": "badge-verified",
+                        "badgeText": "🟢 优先核价 · 跑圈硬通货",
+                        "platform": "京东",
+                        "price": "1,376.24 元",
+                        "title": "佳明 Forerunner 165 音乐版（极光蓝）运动手表",
+                        "note": "京东渠道好验真、跑圈二手流转快。核价时注意区分「音乐版」与普通版差价，只有闲鱼近 7 天全新成交价高出至少 150 元（覆盖退换与时间成本）才值得出手。",
+                        "sourceUrl": "https://www.smzdm.com/p/187853522/",
+                        "directUrl": "https://go.smzdm.com/758b24f1e42661e5/ca_aa_fx_191_187853522_0_1417_195_0"
+                  },
+                  {
+                        "id": "rs-20261215-pace4",
+                        "tier": "check",
+                        "badgeClass": "badge-verified",
+                        "badgeText": "🟢 优先核价 · 新品跑表",
+                        "platform": "京东",
+                        "price": "1,299.74 元",
+                        "title": "高驰 PACE 4 双频全星座运动手表（白色硅胶表带）",
+                        "note": "跑圈关注度高、体积小运费低。先核对闲鱼全新未拆挂价与「我想要」热度，避免碰到官旗常驻活动价导致无差价。",
+                        "sourceUrl": "https://www.smzdm.com/p/187853288/",
+                        "directUrl": "https://go.smzdm.com/6a650d642a338c2a/ca_aa_fx_191_187853288_0_60800_195_0"
+                  },
+                  {
+                        "id": "rs-20261215-nsoled",
+                        "tier": "check",
+                        "badgeClass": "badge-verified",
+                        "badgeText": "🟢 优先核价 · 经典掌机",
+                        "platform": "拼多多",
+                        "price": "1,609 元（需用券）",
+                        "title": "任天堂 港版 Switch OLED 主机",
+                        "note": "经典标品但需防拼多多百亿补贴常驻低价压薄价差，且 Switch 2 已发售可能分流需求；闲鱼全新成交价若低于 1,750 元则直接跳过。",
+                        "sourceUrl": "https://www.smzdm.com/p/187844924/",
+                        "directUrl": "https://go.smzdm.com/550219fb0d668fc2/ca_aa_fx_5716_187844924_0_1459_1537_0"
+                  },
+                  {
+                        "id": "rs-20261215-rog9800",
+                        "tier": "caution",
+                        "badgeClass": "badge-clue",
+                        "badgeText": "🟡 高单价慎碰 · 仅同城参考",
+                        "platform": "天猫精选",
+                        "price": "6,328.41 元",
+                        "title": "ROG 9800X3D 无显卡 DIY 海景房组装主机",
+                        "note": "反乐观排雷：单价超 6,000 元压资金，海景房玻璃机箱快递易损、配件拆卖耗时且售后纠纷率高，非同城提前锁单不建议碰。",
+                        "sourceUrl": "https://www.smzdm.com/p/187824550/",
+                        "directUrl": "https://go.smzdm.com/bf01193a47ebe1e8/ca_aa_fx_163_187824550_0_41863_171_0"
+                  },
+                  {
+                        "id": "rs-20261215-hp11",
+                        "tier": "caution",
+                        "badgeClass": "badge-clue",
+                        "badgeText": "🟡 流动性弱 · 不建议压货",
+                        "platform": "天猫精选",
+                        "price": "7,394.15 元",
+                        "title": "惠普 暗影精灵 11 台式机（i7-14650HX / 16G+512G / RTX3050）",
+                        "note": "反乐观排雷：RTX3050 配 7,394 元总价性价比偏弱，品牌台式机二手折价快、流转慢，直接略过即可。",
+                        "sourceUrl": "https://www.smzdm.com/p/187837763/",
+                        "directUrl": "https://go.smzdm.com/30781e745dd9fbb7/ca_aa_fx_163_187837763_0_1673_179_0"
+                  }
+            ]
+      }
+];
+
     const THEMES = [
       { key: "sepia", label: "护眼" },
       { key: "light", label: "日间" },
@@ -891,6 +975,7 @@
       tab: "feed",
       feedFilter: "all",
       aiFilter: "all",
+      resaleFilter: "all",
       themeIndex: 0,
       fontIndex: 0,
       openDates: { "2026-12-15": true, "2026-12-14": false, "2026-12-13": false },
@@ -999,6 +1084,20 @@
         bar.innerHTML = filters.map(f => `
           <button type="button" data-ai-filter="${f.key}" class="ai-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${
             state.aiFilter === f.key
+              ? "bg-blue-600 text-white shadow-sm"
+              : "surface-card text-muted"
+          }">${f.label}</button>
+        `).join("");
+      } else if (state.tab === "resale") {
+        const filters = [
+          { key: "all", label: "全部精选" },
+          { key: "check", label: "🟢 优先核价" },
+          { key: "caution", label: "🟡 高价/慎碰" }
+        ];
+        bar.classList.remove("hidden");
+        bar.innerHTML = filters.map(f => `
+          <button type="button" data-resale-filter="${f.key}" class="resale-filter-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${
+            state.resaleFilter === f.key
               ? "bg-blue-600 text-white shadow-sm"
               : "surface-card text-muted"
           }">${f.label}</button>
@@ -1142,6 +1241,46 @@
       `;
     }
 
+    function renderResale() {
+      const root = document.getElementById("contentRoot");
+      root.innerHTML = `
+        <div class="surface-subtle rounded-xl px-3.5 py-2.5 text-xs text-muted">
+          🛒 什么值得买每日 08:05 自动扫描 → 手机去闲鱼人工 30 秒核价（先算运费/手续费与退货风险，只碰高流动标准件）。
+        </div>
+        ${RESALE_GROUPS.map(g => {
+          const items = g.items.filter(it => state.resaleFilter === "all" ? true : it.tier === state.resaleFilter);
+          return `
+            <section class="space-y-3">
+              <div class="flex items-center justify-between text-xs text-muted px-1">
+                <span class="font-semibold">${g.date} · 原始扫描 ${g.rawCount} 条 → 精选 ${g.items.length} 条</span>
+                <span>${g.collectedAt}</span>
+              </div>
+              ${items.map(it => `
+                <article class="surface-card rounded-2xl p-4 shadow-sm space-y-2">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold ${it.badgeClass}">${it.badgeText}</span>
+                    <span class="text-xs font-semibold text-muted">${it.platform}</span>
+                  </div>
+                  <div class="flex items-baseline justify-between gap-2 flex-wrap">
+                    <h3 class="text-base font-bold leading-snug">${it.title}</h3>
+                    <span class="text-base font-extrabold" style="color:#dc2626;">${it.price}</span>
+                  </div>
+                  <p class="text-sm leading-relaxed">${it.note}</p>
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <a href="${it.sourceUrl}" target="_blank" rel="noopener" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium surface-subtle hover:opacity-80 underline decoration-dotted">↗ 值得买原帖</a>
+                    <a href="${it.directUrl}" target="_blank" rel="noopener" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium surface-subtle hover:opacity-80 underline decoration-dotted">↗ 直达商品页</a>
+                  </div>
+                </article>
+              `).join("")}
+              <div class="surface-subtle rounded-xl px-3.5 py-2 text-xs text-muted">
+                🧹 ${g.filteredNote}
+              </div>
+            </section>
+          `;
+        }).join("")}
+      `;
+    }
+
     function render() {
       applyThemeAndFont();
       updateUnreadBadge();
@@ -1149,7 +1288,8 @@
       renderFilterBar();
       if (state.tab === "feed") renderFeed();
       else if (state.tab === "watchlist") renderWatchlist();
-      else renderAI();
+      else if (state.tab === "ai") renderAI();
+      else renderResale();
     }
 
     // Event bindings
@@ -1175,6 +1315,12 @@
       const aiChip = e.target.closest(".ai-filter-chip");
       if (aiChip) {
         state.aiFilter = aiChip.dataset.aiFilter;
+        render();
+        return;
+      }
+      const resaleChip = e.target.closest(".resale-filter-chip");
+      if (resaleChip) {
+        state.resaleFilter = resaleChip.dataset.resaleFilter;
         render();
       }
     });
