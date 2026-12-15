@@ -2,7 +2,7 @@ name: Update daily report
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 
 concurrency:
