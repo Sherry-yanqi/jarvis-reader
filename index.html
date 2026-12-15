@@ -505,6 +505,54 @@
 
     const AI_CARDS = [
       {
+        id: "ai-x-ghumare64-silent-fail",
+        decision: "adopt",
+        decisionBadge: "🟢 建议采用 · 防静默失效",
+        decisionClass: "badge-verified",
+        date: "2026-12-15",
+        title: "最危险的自动化：数据源挂了却汇报“今天无新内容”（@ghumare64）",
+        problem: "定时 Agent 常见三大坑：没事也唤醒模型白烧额度、没新东西也推送制造噪音，以及最隐蔽的——接口报错或登录过期时读不到数据，却汇报“一切正常/无新内容”，把故障伪装成空结果。",
+        solution: "Applied AI 架构师 @ghumare64（2026-12-11）提出主动型 Agent 四件套：能写成脚本的检查绝不唤醒大模型（变化由代码判定）、用游标只读增量、触发前去重、数据源读取失败时不推进书签并明确点名失败项（引 Deepnote 基准：该保持安静时模型仅 56% 忍住了）。",
+        assessment: "高度契合当前定时任务体系（手机日报已是 0 AI 额度纯脚本）；唯一短板是 X 与 B 站抓取若遇接口报错/空返回，目前回报口径未与“确实无新内容”强区分。",
+        where: "纯口径优化（零新爬虫开发）：要求每日 X 同步与 B 站抓取在接口报错/受限时明确写“卡在读取某源”，绝不报“无新增”；同时也极适合做小红书企业工作流避坑选题。原文：https://x.com/ghumare64/status/2131150404083703856"
+      },
+      {
+        id: "ai-x-pauliusztin-less-setup",
+        decision: "watch",
+        decisionBadge: "🟡 值得轻改 · 精简提示词",
+        decisionClass: "badge-clue",
+        date: "2026-12-15",
+        title: "花 $560 测了 90 次：给 Claude Code 堆 skills、MCP 和文档，原型阶段反而更差（@pauliusztin_）",
+        problem: "默认“给 Agent 塞的资料/规则越多越好”，结果上下文暴涨、费用翻倍，通过率反而下降。",
+        solution: "@pauliusztin_（2026-12-09）用 Claude Code（Opus 5.5）跑 90 次对照试验：裸配置下 Inngest 通过率 95.3%、LangChain 94.8%；加上厂商 skills/MCP/文档后 LangChain 反而掉到 82.1%（模型本来就会直接读 node_modules 源码）。换重度结构化流程虽能把测试覆盖率从 ~30% 提到 ~70%，但成本飙升 1.9–2.6 倍。",
+        assessment: "印证“返璞归真、做减法”原则：我们每天的定时任务提示词越积越长，却未做过精简对照；新增约束应先问能否写成固定检查，而非无脑堆长文规则。",
+        where: "后续新增定时任务规则时优先精简、能用脚本校验就不写长提示词；极佳的小红书反常识干货素材（“给 AI 塞资料越多可能越笨”）。原文：https://x.com/pauliusztin_/status/2130656209464181215"
+      },
+      {
+        id: "ai-x-voxyz-rules-to-checks",
+        decision: "watch",
+        decisionBadge: "🟡 值得轻改 · 清理废弃口径",
+        decisionClass: "badge-clue",
+        date: "2026-12-15",
+        title: "写在提示词里的规则会被跳过，写成检查才会每次拦住（@Voxyz_ai）",
+        problem: "Agent 每犯错就往规则文件里加一句，既占上下文又照样违规；更糟的是仓库里残留的废弃旧方案迟早会被 Agent 搜出来当成现行要求执行。",
+        solution: "@Voxyz_ai（2026-12-11）给出三步审计法：废弃计划直接删（靠 git 留史）、能机械执行的规则先改成类型/lint/CI/脚本检查再删文字、只把无法代码化的品味与运维边界留在薄路由文件里。",
+        assessment: "我们已出现过旧口径残留风险（如 B 站早期“只抓有字幕”后来改为“无字幕转写也要抓”）；盲测步骤偏重无需照搬，但“可程序判断的交脚本 + 定期清理废弃文档”非常实用。",
+        where: "收敛期暂不动代码，仅先梳理云电脑/记忆中的废弃旧口径清单，后续再按需把 7 天作者去重等机械规则交脚本校验。原文：https://x.com/Voxyz_ai/status/2131373441362067825"
+      },
+      {
+        id: "ai-x-yeemio-blind-review",
+        decision: "watch",
+        decisionBadge: "🟡 值得轻改 · 盲审 PR",
+        decisionClass: "badge-clue",
+        date: "2026-12-15",
+        title: "多模型盲审：审稿模型只看 diff 与测试退出码，删掉作者自我解释（@yeemio）",
+        problem: "把写代码模型的聊天记录与自我辩解一并交给审稿模型，审稿模型容易被“我已经测过了”说服而放行弱补丁。",
+        solution: "@yeemio（2026-12-14）提出四条硬规则，其中最核心的“盲审”要求：换异模型审稿时只喂三样原始材料——验收标准、git diff、测试命令 stdout/stderr 与退出码，彻底剥离作者自述；同时收走执行代理的推送与生产凭据。",
+        assessment: "我们的“人签字才合并部署”已满足权限隔离；盲审思路零代码成本即可落地，能直接提升 Gemini 异模型审 Codex PR 的客观度。",
+        where: "即刻调整回报习惯：后续汇报 Codex PR 时，把 PR 链接、改动文件、CI 原始退出码与 Codex“作者自述”严格分栏，不把自述当验收结论。原文：https://x.com/yeemio/status/2132462502973673834"
+      },
+      {
         id: "ai-deepseek-v41-flash-1214",
         decision: "watch",
         decisionBadge: "🟡 观察备用 · 0 新增 API 预算",
