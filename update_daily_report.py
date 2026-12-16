@@ -4,6 +4,7 @@ import imaplib
 import os
 from email import policy
 from email.parser import BytesParser
+from html.parser import HTMLParser
 from pathlib import Path
 import ssl
 import subprocess
@@ -54,12 +55,96 @@ def git(*args, capture_output=False):
     ).stdout
 
 
+class ReportParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.has_doctype = False
+        self.has_end = False
+        self.in_script = False
+        self.script_type = None
+        self._script_buf = []
+
+    def handle_decl(self, decl):
+        if " ".join(decl.lower().split()) == "doctype html":
+            self.has_doctype = True
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script":
+            self.in_script = True
+            self._script_buf.clear()
+            attributes = dict(attrs)
+            self.script_type = None
+            if "src" not in attributes:
+                kind = (attributes.get("type") or "").strip().lower()
+                if kind == "module":
+                    self.script_type = "module"
+                elif not kind or "javascript" in kind or "ecmascript" in kind:
+                    self.script_type = "commonjs"
+
+    def handle_data(self, data):
+        if self.in_script and self.script_type:
+            self._script_buf.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self.in_script:
+            self.in_script = False
+            if self.script_type:
+                try:
+                    subprocess.run(
+                        ["node", "--check", f"--input-type={self.script_type}"],
+                        input="".join(self._script_buf).encode("utf-8"),
+                        check=True,
+                        timeout=15,
+                        env={"PATH": os.environ.get("PATH", "")},
+                        stderr=subprocess.PIPE,
+                    )
+                except subprocess.CalledProcessError as error:
+                    # A broken checker must not consume unread reports.
+                    if error.returncode != 1 or b"SyntaxError:" not in (error.stderr or b""):
+                        raise
+                    raise ValueError("SyntaxError in inline JavaScript") from error
+        elif tag == "html":
+            self.has_end = True
+
+
+def validate_report(attachment):
+    if len(attachment) < 10 * 1024:
+        raise ValueError("Report is smaller than 10 KB")
+    parser = ReportParser()
+    parser.feed(attachment.decode("utf-8"))
+    parser.close()
+    if not parser.has_doctype or not parser.has_end or parser.in_script:
+        raise ValueError("Missing HTML doctype, closing </html> or </script>")
+
+
+def mark_seen(mailbox, uid):
+    imap_result(mailbox.uid("STORE", uid, "+FLAGS.SILENT", r"(\Seen)"))
+
+
 def publish_reports(mailbox):
-    for uid, attachment in unread_reports(mailbox):
-        apply_report(mailbox, uid, attachment)
+    # UIDs increase in mailbox arrival order. Try the newest report first.
+    reports = list(unread_reports(mailbox))
+    while reports:
+        uid, attachment = reports.pop()
+        try:
+            validate_report(attachment)
+        except ValueError as error:
+            print(
+                f"::warning::Skipping invalid report UID {uid.decode()}: {error}",
+                file=sys.stderr,
+            )
+            mark_seen(mailbox, uid)
+            continue
+
+        apply_report(attachment)
+        # Acknowledge the published UID last to prevent rollback on a STORE retry.
+        for older_uid, _ in reports:
+            mark_seen(mailbox, older_uid)
+        mark_seen(mailbox, uid)
+        return
 
 
-def apply_report(mailbox, uid, attachment):
+def apply_report(attachment):
     report = REPO / REPORT
     if report.is_symlink() or not report.is_file():
         raise ValueError(f"Expected a regular {REPORT} in the Pages branch")
@@ -74,8 +159,6 @@ def apply_report(mailbox, uid, attachment):
             published_sha = git("rev-parse", "HEAD", capture_output=True).strip()
             with Path(output).open("a", encoding="utf-8") as stream:
                 print(f"published_sha={published_sha}", file=stream)
-
-    imap_result(mailbox.uid("STORE", uid, "+FLAGS.SILENT", r"(\Seen)"))
 
 
 def main():
