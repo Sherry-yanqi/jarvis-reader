@@ -148,6 +148,10 @@
     "bili-backfill-20261216-01": {
       "hash": "29b8784f63178e63f7726df5c8da9a994f13597e17f161a3beebcbe357b73f67",
       "accepted_at": "2026-12-16T17:52:03Z"
+    },
+    "bili-robot-archive-20261216-02": {
+      "hash": "99a54e5b3e871453b71d78348a17439993b2a107a722ebf4bb62651d575fcddb",
+      "accepted_at": "2026-12-16T23:07:38Z"
     }
   },
   "receipts": [
@@ -179,13 +183,9 @@
       }
     }
   ],
-  "highlights": [
-    "sig-20261214-bili-ascend",
-    "sig-20261214-bili-chenguo",
-    "sig-20261213-bili-tchain"
-  ],
-  "as_of": "2026-12-16T17:45:00Z",
+  "highlights": [],
+  "as_of": "2026-12-16T17:52:00Z",
   "market_date": "2026-12-16",
-  "session": "交易日",
+  "session": null,
   "partial": false
 }
