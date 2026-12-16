@@ -955,6 +955,54 @@
 
     const AI_CARDS = [
 {
+      "id": "ai-x-20261216-suchitpuri-verifier",
+      "decision": "adopt",
+      "decisionBadge": "🟢 建议软融合 · 多Agent防传话游戏",
+      "decisionClass": "badge-verified",
+      "date": "2026-12-16",
+      "title": "【X 实战 · @suchitpuri】多个 Agent 意见一致 ≠ 真相：加一个不投票、只看原始数据的“声明核对员”",
+      "problem": "多 Agent 流程最隐蔽的错不是离谱幻觉，而是“传话游戏”：上游摘要出错（如把 9 次连贯记录数成 8 次、把 6 个月变化写成环比），下游多个 Agent 照抄，最后评审看“大家都这么说”直接放行。",
+      "solution": "Google Cloud AI FDE 总监分享其在 13-Agent 个人研究流跑 81 次的实践：加一个独立“声明核对员”——① 无投票权、不站队；② 只对照原始工具输出/原链核对 12–15 条关键声明，绝不轻信上游摘要；③ 发现核心矛盾由确定性代码直接熔断，不让模型自我说服放行。",
+      "assessment": "直击个人贾维斯多模型协同（Muse/Grok 抓→Gemini 审→ChatGPT 红队）的核心痛点！零代码、零 Grok 额度就能通过软规则落地，与我们现有的“反乐观排雷 + 财报原件核验”高度契合。",
+      "where": "软融合（零代码）：要求所有上游同步报告与投研核查把「原帖/公告原始数字」与「分析推论」严格分开列示，核对必须回查原链或原始工具输出，不以摘要互证。原文：https://x.com/suchitpuri/status/2131705630020817293"
+},
+{
+      "id": "ai-x-20261216-0xchien-lessons",
+      "decision": "watch",
+      "decisionBadge": "🟡 值得轻改 · 错题本+轻自检（周四后评估）",
+      "decisionClass": "badge-clue",
+      "date": "2026-12-16",
+      "title": "【X 实战 · @0x_chien】每次新会话都在纠正同一个错？让 Agent 维护“错题本”+ 定时任务自检防重发",
+      "problem": "同一类纠正在新会话反复出现；规则散落各家目录换模型要重写；且并行子 Agent 虽快但狂烧订阅额度（作者曾 2 天烧完一周 Claude Ultra 额度）。",
+      "solution": "把规则统一放在跨模型的 `~/.agents/` 公共目录，拆出 `LESSONS.md`（犯过的错和避坑法，同类合并防膨胀）与 `RESUME.md`，用会话启动 hook 强制读取（“hook 每次必跑，提示词只是希望它照做”）；并用轻量 L2 定时任务巡检 L1 定时任务是否跑歪或重复发。",
+      "assessment": "对我们有两点直接价值：一是把分散在对话里的抓取纠错收拢成一份极简 `LESSONS.md`；二是抓 X 发信前查一次当天是否已发同主题防重发。但整套七八个文件过重，绝不照搬并行子 Agent 烧额度做法。",
+      "where": "待周四中午 Grok 额度刷新后评估：在云电脑 `/workspace/jarvis-gmail-bus/` 建一份极简 `LESSONS.md` 供抓 X 开头必读，并加发信前当天同主题去重检查。原文：https://x.com/0x_chien/status/2131196838455947628"
+},
+{
+      "id": "ai-x-20261216-joedevon-deterministic",
+      "decision": "watch",
+      "decisionBadge": "🟡 值得轻改 · 机械活交脚本省额度",
+      "decisionClass": "badge-clue",
+      "date": "2026-12-16",
+      "title": "【X 实战 · @joedevon】一人公司自动化：重复机械活写死成确定性代码，大模型只负责判断",
+      "problem": "用提示词让 Agent 每次自己拉邮件、做筛选，既容易这次归档下次漏掉难以复现，又把昂贵的大模型额度浪费在规则固定的机械步骤上。",
+      "solution": "三条铁律：数据放结构化文件、能写死成确定性代码的重复动作就写代码、LLM 只做判断（例如邮件由命令行脚本固定拉取，模型只判归档/草稿/垃圾，人用回复码批量放行）。",
+      "assessment": "与我们把“收邮件刷新手机日报”改成 0 AI 额度 GitHub Actions 纯脚本完全同频！目前抓 X 第 0 步返工邮件过滤和 7 天作者去重仍由模型执行，属于纯机械步骤。",
+      "where": "待周四中午 Grok 额度刷新后评估：将抓 X 第 0 步未读邮件过滤与 7 天作者去重下沉为前置脚本，省出更多 Grok 额度给深度分析。原文：https://x.com/joedevon/status/2132252584601952608"
+},
+{
+      "id": "ai-x-20261216-kairobt-check-not-judge",
+      "decision": "info",
+      "decisionBadge": "⚪ 仅作视野 · 已在执行无需改动",
+      "decisionClass": "badge-info",
+      "date": "2026-12-16",
+      "title": "【X 实战 · @kairobt】多模型协作：第二个模型只能当“检查员”，不能当“裁判”",
+      "problem": "多模型互审听起来保险，但审稿模型未必分得清真问题与噪音，若让它直接拍板会导致无休止返工或放过真坑。",
+      "solution": "转述 Lauren Tan 实践：第二个模型只负责挑错（check），最终能否合入永远由自动化测试、代码 diff 和人的确认（human yes）决定；把修过的规矩沉淀成 lint/静态检查（代码库即记忆）。",
+      "assessment": "与你当前“Codex 提 PR + CI 验证 + 宪睿人工合并”及“ChatGPT 红队只提意见、你来最终拍板”的原则完全一致，无需额外改动。",
+      "where": "无需改动；可作小红书“多模型防过度返工”选题素材。原文：https://x.com/kairobt/status/2130683938523795522"
+},
+{
       "id": "yt-20261215-yc-igor-river",
       "decision": "adopt",
       "decisionBadge": "🟢 YouTube实测 · ★★★★★ 必留",
