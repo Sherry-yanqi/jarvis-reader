@@ -1,0 +1,150 @@
+{
+  "baseline": "490ef57381699df00cc30f200f785c0acec78adc",
+  "groups": [
+    {
+      "date": "2026-12-16",
+      "label": "2026-12-16 · 研报雷达 5 篇（中金 A股 / iFAST 恒科 / 黄金协会 / 伯恩斯坦芯片 / 国金灵巧手）",
+      "defaultOpen": true
+    },
+    {
+      "date": "2026-12-15",
+      "label": "2026-12-15 · 国际投行 2027 展望（渣打/道富/花旗）+ B站闭门会核实 + 恒生科技扩容50股与AI硬件/大模型建档",
+      "defaultOpen": false
+    },
+    {
+      "date": "2026-12-14",
+      "label": "2026-12-14 · 宏观 / 黄金 / 算力与外资展望",
+      "defaultOpen": false
+    },
+    {
+      "date": "2026-12-13",
+      "label": "2026-12-13 · 宽基 / 港股解禁与跨板块线索",
+      "defaultOpen": false
+    }
+  ],
+  "archive": [
+    {
+      "date": "2026-12-16",
+      "collectedAt": "2026-12-16 08:05（北京时间）",
+      "rawCount": 12,
+      "filteredNote": "今日整体质量偏淡，已自动剔除 10 条低效/高风险噪音：探拓软壳与羽绒服×4 + 杰克琼斯冲锋裤（大众服饰尺码退换率高、二手残值低）、创维剃须刀×2（¥37–41 客单过低不够运费）、利仁破壁机（¥96 运费吃穿毛利）、技嘉 DIY 整机×2（¥5,389–6,489 拼多多组装机高客单高运损、二手贬值极快）。",
+      "items": [
+        {
+          "id": "rs-20261216-arcteryx-vertex",
+          "tier": "check",
+          "badgeClass": "badge-verified",
+          "badgeText": "🟢 今日唯一优先核价 · 户外高溢价",
+          "platform": "别样海外购",
+          "price": "833.28 元",
+          "title": "始祖鸟 男款 Vertex Alpine 系列户外登山鞋",
+          "note": "反乐观排雷前置：① 别样海外购跨境直邮周期长（常需 2–3 周）且易遇断码/偏码；② 闲鱼始祖鸟高仿极多，买家验真戒心重，务必保留完整海淘下单/清关/物流截图。建议花 1 分钟在闲鱼/得物查 41–43 黄金码全新实成交价，确认扣掉国际运费与时间成本后净利 ≥ 200 元再考虑。",
+          "sourceUrl": "https://www.smzdm.com/p/187906445/",
+          "directUrl": "https://go.smzdm.com/2d18c654e3138538/ca_aa_fx_191_187906445_0_805_1521_0"
+        },
+        {
+          "id": "rs-20261216-bear-pot",
+          "tier": "watch",
+          "badgeClass": "badge-clue",
+          "badgeText": "🟡 备选轻核价 · 国补大件防运费",
+          "platform": "京东",
+          "price": "224.08 元",
+          "title": "国家补贴：小熊 紫砂电炖锅 6.5L DDZ-B45Z1",
+          "note": "排雷提醒：6.5L 紫砂锅体积大且陶瓷内胆易碎，跨省保价运费可能吃掉 25–40 元，且占用个人国补名额。除非闲鱼同款全新成交 ≥ 290 元（或支持同城自提），否则直接放弃。",
+          "sourceUrl": "https://www.smzdm.com/p/187896935/",
+          "directUrl": "https://go.smzdm.com/983fed2afb2fe5a0/ca_aa_fx_27_187896935_21084_2737_33_0"
+        }
+      ],
+      "is_legacy": true,
+      "migrated_from": "v1"
+    },
+    {
+      "date": "2026-12-15",
+      "collectedAt": "2026-12-15 08:05（北京时间）",
+      "rawCount": 13,
+      "filteredNote": "已自动剔除 7 条噪音：高驰 APEX 4（已过期）、探拓羽绒服×5（非标尺码退货率高）、海尔 60L 电热水器（大件运费吃掉毛利）。",
+      "items": [
+        {
+          "id": "rs-20261215-ns2",
+          "tier": "check",
+          "badgeClass": "badge-verified",
+          "badgeText": "🟢 优先核价 · 高流动主机",
+          "platform": "天猫精选",
+          "price": "2,869 元",
+          "title": "任天堂 Switch 2 游戏主机（港版/韩版/新加坡版）",
+          "note": "标准化游戏主机，闲鱼直接搜「Switch2 港版 全新未拆」5 秒出锚点价。排雷提醒：先确认下单版本（港版通常更易出）、店铺质保口径，并扣掉闲鱼手续费与顺丰保价运费后再算净利。",
+          "sourceUrl": "https://www.smzdm.com/p/187815465/",
+          "directUrl": "https://go.smzdm.com/666a828abb6a9228/ca_aa_fx_5716_187815465_0_1459_1537_0"
+        },
+        {
+          "id": "rs-20261215-garmin165",
+          "tier": "check",
+          "badgeClass": "badge-verified",
+          "badgeText": "🟢 优先核价 · 跑圈硬通货",
+          "platform": "京东",
+          "price": "1,376.24 元",
+          "title": "佳明 Forerunner 165 音乐版（极光蓝）运动手表",
+          "note": "京东渠道好验真、跑圈二手流转快。核价时注意区分「音乐版」与普通版差价，只有闲鱼近 7 天全新成交价高出至少 150 元（覆盖退换与时间成本）才值得出手。",
+          "sourceUrl": "https://www.smzdm.com/p/187853522/",
+          "directUrl": "https://go.smzdm.com/758b24f1e42661e5/ca_aa_fx_191_187853522_0_1417_195_0"
+        },
+        {
+          "id": "rs-20261215-pace4",
+          "tier": "check",
+          "badgeClass": "badge-verified",
+          "badgeText": "🟢 优先核价 · 新品跑表",
+          "platform": "京东",
+          "price": "1,299.74 元",
+          "title": "高驰 PACE 4 双频全星座运动手表（白色硅胶表带）",
+          "note": "跑圈关注度高、体积小运费低。先核对闲鱼全新未拆挂价与「我想要」热度，避免碰到官旗常驻活动价导致无差价。",
+          "sourceUrl": "https://www.smzdm.com/p/187853288/",
+          "directUrl": "https://go.smzdm.com/6a650d642a338c2a/ca_aa_fx_191_187853288_0_60800_195_0"
+        },
+        {
+          "id": "rs-20261215-nsoled",
+          "tier": "check",
+          "badgeClass": "badge-verified",
+          "badgeText": "🟢 优先核价 · 经典掌机",
+          "platform": "拼多多",
+          "price": "1,609 元（需用券）",
+          "title": "任天堂 港版 Switch OLED 主机",
+          "note": "经典标品但需防拼多多百亿补贴常驻低价压薄价差，且 Switch 2 已发售可能分流需求；闲鱼全新成交价若低于 1,750 元则直接跳过。",
+          "sourceUrl": "https://www.smzdm.com/p/187844924/",
+          "directUrl": "https://go.smzdm.com/550219fb0d668fc2/ca_aa_fx_5716_187844924_0_1459_1537_0"
+        },
+        {
+          "id": "rs-20261215-rog9800",
+          "tier": "caution",
+          "badgeClass": "badge-clue",
+          "badgeText": "🟡 高单价慎碰 · 仅同城参考",
+          "platform": "天猫精选",
+          "price": "6,328.41 元",
+          "title": "ROG 9800X3D 无显卡 DIY 海景房组装主机",
+          "note": "反乐观排雷：单价超 6,000 元压资金，海景房玻璃机箱快递易损、配件拆卖耗时且售后纠纷率高，非同城提前锁单不建议碰。",
+          "sourceUrl": "https://www.smzdm.com/p/187824550/",
+          "directUrl": "https://go.smzdm.com/bf01193a47ebe1e8/ca_aa_fx_163_187824550_0_41863_171_0"
+        },
+        {
+          "id": "rs-20261215-hp11",
+          "tier": "caution",
+          "badgeClass": "badge-clue",
+          "badgeText": "🟡 流动性弱 · 不建议压货",
+          "platform": "天猫精选",
+          "price": "7,394.15 元",
+          "title": "惠普 暗影精灵 11 台式机（i7-14650HX / 16G+512G / RTX3050）",
+          "note": "反乐观排雷：RTX3050 配 7,394 元总价性价比偏弱，品牌台式机二手折价快、流转慢，直接略过即可。",
+          "sourceUrl": "https://www.smzdm.com/p/187837763/",
+          "directUrl": "https://go.smzdm.com/30781e745dd9fbb7/ca_aa_fx_163_187837763_0_1673_179_0"
+        }
+      ],
+      "is_legacy": true,
+      "migrated_from": "v1"
+    }
+  ],
+  "batches": {},
+  "receipts": [],
+  "highlights": [],
+  "as_of": null,
+  "market_date": null,
+  "session": null,
+  "partial": null
+}

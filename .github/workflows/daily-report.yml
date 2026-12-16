@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
+    inputs:
+      replay:
+        description: Republish committed version without reading Gmail
+        type: boolean
+        default: false
 
 concurrency:
   group: daily-report-pages
@@ -16,7 +21,7 @@ permissions:
 
 jobs:
   publish:
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/main' && vars.READER_VERSION != 'v2' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -29,8 +34,9 @@ jobs:
 
       - name: Check Gmail and push report updates
         id: report
+        if: ${{ !inputs.replay }}
         env:
-          GMAIL_USER: fangxiacn@gmail.com
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: |
           git config user.name 'github-actions[bot]'
@@ -38,12 +44,13 @@ jobs:
           python3 update_daily_report.py
 
       - name: Prepare published report
-        if: ${{ !cancelled() && steps.report.outputs.published_sha != '' }}
+        if: ${{ !cancelled() && (inputs.replay || steps.report.outputs.published_sha != '') }}
         id: artifact
         env:
           PUBLISHED_SHA: ${{ steps.report.outputs.published_sha }}
         run: |
-          mkdir -p "$RUNNER_TEMP/daily-report"
+          if [ "${{ inputs.replay }}" = "true" ]; then PUBLISHED_SHA=$(git rev-parse HEAD); fi
+          mkdir "$RUNNER_TEMP/daily-report"
           git show "$PUBLISHED_SHA:index.html" > "$RUNNER_TEMP/daily-report/index.html"
 
       - name: Upload Pages artifact
@@ -53,7 +60,49 @@ jobs:
         with:
           path: ${{ runner.temp }}/daily-report
 
+      - name: Reject stale v1 release
+        if: steps.artifact.outcome == 'success'
+        run: |
+          git fetch origin refs/heads/main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+
       - name: Deploy Pages
-        if: ${{ !cancelled() && steps.upload.outcome == 'success' }}
+        if: ${{ success() && steps.upload.outcome == 'success' }}
         id: deployment
         uses: actions/deploy-pages@v4
+
+  publish-v2:
+    if: github.ref == 'refs/heads/main' && vars.READER_VERSION == 'v2'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Prepare reviewed data or replay committed state
+        id: prepare
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_SENDER: ${{ secrets.REPORT_SENDER }}
+          PUBLIC_REVIEW_KEY: ${{ secrets.PUBLIC_REVIEW_KEY }}
+          REPLAY: ${{ inputs.replay }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ "$REPLAY" = true ]; then
+            python3 -m scripts.publish replay
+          else
+            python3 -m scripts.publish receive
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.prepare.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/reader-pages
+      - if: steps.prepare.outputs.ready == 'true'
+        run: python3 -m scripts.publish guard
+      - uses: actions/deploy-pages@v4
+        if: steps.prepare.outputs.ready == 'true'
+      - if: success() && steps.prepare.outputs.ready == 'true'
+        run: python3 -m scripts.publish confirm
