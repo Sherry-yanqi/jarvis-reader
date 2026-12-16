@@ -146,7 +146,21 @@
       "accepted_at": "2026-12-16T17:43:05Z"
     }
   },
-  "receipts": [],
+  "receipts": [
+    {
+      "revision": "2c9ad2acceb6fbad4e40c2bed3400a4b454e67ca",
+      "visible": [],
+      "batches": [
+        "v21-smoke-20261216-01"
+      ],
+      "page_sha256": "d7852bbd52d986b3519529b0a22f4f61881a810f720567724b84a3e397a1bd00",
+      "published_at": "2026-12-16T17:43:16Z",
+      "run": "49862590075",
+      "commits": {
+        "v21-smoke-20261216-01": "2c9ad2acceb6fbad4e40c2bed3400a4b454e67ca"
+      }
+    }
+  ],
   "highlights": [],
   "as_of": "2026-12-16T17:30:00Z",
   "market_date": "2026-12-16",
