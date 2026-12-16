@@ -185,6 +185,23 @@
       "commits": {
         "bili-backfill-20261216-01": "b955882b2077b1e55cd6929bdd4fd6ae56a22b2b"
       }
+    },
+    {
+      "revision": "9847108567c977d8a5d167a42b067e64a1d2aec7",
+      "visible": [],
+      "batches": [
+        "v21-smoke-20261216-01",
+        "bili-backfill-20261216-01",
+        "bili-robot-archive-20261216-02",
+        "obs-fix-20261216-01"
+      ],
+      "page_sha256": "571a0279cac4e6e68f6dd663fa5f51f3d5704f7de74e63499658c1b613a2a98b",
+      "published_at": "2026-12-16T23:07:49Z",
+      "run": "49928155892",
+      "commits": {
+        "bili-robot-archive-20261216-02": "94f78b4f3b91d68feea821f4876886b54d36db03",
+        "obs-fix-20261216-01": "9847108567c977d8a5d167a42b067e64a1d2aec7"
+      }
     }
   ],
   "highlights": [],
