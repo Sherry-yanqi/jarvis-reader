@@ -1,0 +1,173 @@
+"""Closed inbound schema. Server-owned fields never enter this namespace."""
+import hashlib
+import json
+import math
+import re
+import subprocess
+from datetime import date, datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = ("companies", "research", "ai_feed", "observations", "predictions", "evaluations", "meta")
+FIELDS = {
+    "research": "id date title fact meaning condition source companies",
+    "ai_feed": "id date title category summary source",
+    "predictions": "prediction_id company original metric unit period operator threshold tolerance falsify_operator falsify_threshold deadline",
+    "observations": "id company metric unit period value stage disclosed_at source",
+}
+OPS = (">=", "<=", ">", "<", "==")
+CATEGORIES = ("系统优化", "商业模式", "内容选题")
+
+
+def require(ok, msg="invalid update"):
+    if not ok:
+        raise ValueError(msg)
+
+
+def unique(pairs):
+    require(len(pairs) == len(dict(pairs)), "duplicate key")
+    return dict(pairs)
+
+
+def decode(raw):
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=lambda _: require(False))
+
+
+def digest(obj):
+    body = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(body.encode()).hexdigest()
+
+
+def now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def timestamp(s):
+    require(type(s) is str and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", s))
+    datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
+    return s
+
+
+def url(s):
+    require(isinstance(s, str) and not re.search(r'[\s\\<>"\x00-\x1f\x7f]', s), "unsafe URL")
+    parts = urlsplit(s)
+    require(parts.scheme in ("https", "http") and parts.hostname and parts.username is None
+            and re.fullmatch(r"[a-zA-Z0-9.-]+", parts.hostname)
+            and parts.port != 0, "unsafe URL")
+    return s
+
+
+def shape(obj, required, optional=""):
+    require(type(obj) is dict and set(required.split()) <= obj.keys()
+            <= set((required + " " + optional).split()), "unexpected or missing field")
+
+
+def ident(s):
+    require(type(s) is str and re.fullmatch("[a-zA-Z0-9_-]{1,80}", s), "invalid ID")
+    return s
+
+
+def text(s):
+    require(type(s) is str and s.strip() and len(s) <= 1200 and s.isprintable())
+    require(not re.search(r"@|＠|持仓|仓位|成本价|交割单|我的交易|已落地|底仓红线", s), "not public")
+
+
+def ids(items):
+    require(type(items) is list and len(items) == len({ident(i) for i in items}))
+    return set(items)
+
+
+def check(batch, companies):
+    shape(batch, "batch_id as_of", " ".join(FIELDS) + " highlights market_date session partial")
+    ident(batch["batch_id"])
+    timestamp(batch["as_of"])
+    if "highlights" in batch:
+        ids(batch["highlights"])
+        require(len(batch["highlights"]) <= 3)
+    if "partial" in batch:
+        require(type(batch["partial"]) is bool)
+    if "session" in batch:
+        require(batch["session"] in ("交易日", "周末休市", "节假日休市") and "market_date" in batch)
+    if "market_date" in batch:
+        day(batch["market_date"])
+        require(batch["market_date"] <= batch["as_of"][:10])
+    for kind, fields in FIELDS.items():
+        rows = batch.get(kind, [])
+        require(type(rows) is list)
+        for row in rows:
+            require(type(row) is dict)
+            if kind == "predictions" and "withdrawal" in row:
+                shape(row, "prediction_id supersedes_id withdrawal")
+            else:
+                optional = {"predictions": "supersedes_id", "observations": "comment"}.get(kind, "")
+                shape(row, fields, optional)
+            for key, value in row.items():
+                if key in ("threshold", "tolerance", "falsify_threshold", "value"):
+                    require(type(value) in (int, float) and abs(value) <= 10**15 and math.isfinite(value))
+                    if key == "tolerance":
+                        require(value >= 0)
+                elif key == "companies":
+                    require(ids(value) <= companies)
+                else:
+                    text(value)
+                    if key in ("id", "prediction_id", "supersedes_id"):
+                        ident(value)
+                    elif key == "source":
+                        url(value)
+                    elif key == "company":
+                        require(value in companies)
+                    elif key == "date":
+                        day(value)
+                        require(value <= batch["as_of"][:10])
+                    elif key in ("deadline", "disclosed_at"):
+                        timestamp(value)
+                    elif key == "stage":
+                        require(value in ("interim", "final"))
+                    elif key == "category":
+                        require(value in CATEGORIES)
+                    elif key.endswith("operator"):
+                        require(value in OPS)
+
+
+def day(s):
+    require(type(s) is str and date.fromisoformat(s).isoformat() == s)
+
+
+def load(directory=ROOT / "data"):
+    return {k: decode((directory / (k + ".json")).read_bytes()) for k in FILES}
+
+
+def save(data, directory=ROOT / "data"):
+    for key in FILES:
+        path = directory / (key + ".json")
+        require(not path.is_symlink())
+        path.write_text(json.dumps(data[key], ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+
+
+def immutable(before, after):
+    for k in FILES[:-1]:
+        require(after[k][:len(before[k])] == before[k], "changed history: " + k)
+    require(before["companies"] == after["companies"])
+    a, b = before["meta"], after["meta"]
+    for key in ("archive", "baseline", "groups"):
+        require(a[key] == b[key])
+    require(a["receipts"] == b["receipts"][:len(a["receipts"])])
+    require(all(b["batches"].get(k) == v for k, v in a["batches"].items()))
+
+
+def audit():
+    # Check every data transition on the protected first-parent history, including HEAD.
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT)
+    before = None
+    for sha in git("log", "--first-parent", "--reverse", "--format=%H", "--", "data").split():
+        after = {k: decode(git("show", f"{sha.decode()}:data/{k}.json")) for k in FILES}
+        if before:
+            immutable(before, after)
+        before = after
+    require(before == load(), "uncommitted data")
+
+
+if __name__ == "__main__":
+    audit()
