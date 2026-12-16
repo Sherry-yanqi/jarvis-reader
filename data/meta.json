@@ -163,6 +163,20 @@
       "commits": {
         "v21-smoke-20261216-01": "2c9ad2acceb6fbad4e40c2bed3400a4b454e67ca"
       }
+    },
+    {
+      "revision": "b955882b2077b1e55cd6929bdd4fd6ae56a22b2b",
+      "visible": [],
+      "batches": [
+        "v21-smoke-20261216-01",
+        "bili-backfill-20261216-01"
+      ],
+      "page_sha256": "cf0e9bd5e378fa332c6f2b16d8ca4df335299d39fafdffb219afb9cf40970ac3",
+      "published_at": "2026-12-16T17:52:13Z",
+      "run": "49862590075",
+      "commits": {
+        "bili-backfill-20261216-01": "b955882b2077b1e55cd6929bdd4fd6ae56a22b2b"
+      }
     }
   ],
   "highlights": [
