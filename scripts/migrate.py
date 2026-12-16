@@ -52,6 +52,8 @@ def migrate(directory):
             if key == "meta":
                 if any(old[k] != value[k] for k in ("baseline", "groups", "archive")):
                     raise ValueError("changed archive")
+            elif key == "companies":
+                verify_pool(old, value)
             elif old[:len(value)] != value:
                 raise ValueError("changed baseline: " + key)
         else:
@@ -59,6 +61,16 @@ def migrate(directory):
                 json.dump(value, out, ensure_ascii=False, indent=2)
                 out.write("\n")
     verify(directory)
+
+
+def legacy_fields(company):
+    return {k: v for k, v in company.items() if k not in ("metrics", "active")}
+
+
+def verify_pool(rows, frozen):
+    by_id = {row["id"]: legacy_fields(row) for row in rows if row.get("is_legacy")}
+    if by_id != {row["id"]: row for row in frozen}:
+        raise ValueError("changed v1 companies")
 
 
 def verify(directory):
@@ -76,7 +88,9 @@ def verify(directory):
                         ("archive", resale)):
         dest = read("meta")["archive"] if key == "archive" else read(key)
         rows = [x for x in dest if x.get("is_legacy")]
-        if rows != list(map(legacy, source)):
+        if key == "companies":
+            verify_pool(rows, list(map(legacy, source)))
+        elif rows != list(map(legacy, source)):
             raise ValueError("missing or altered: " + key)
         nodes += sum(len(x.get("updates", [])) for x in source)
         links += json.dumps(source, ensure_ascii=False).count("http")

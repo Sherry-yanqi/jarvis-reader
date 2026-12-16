@@ -13,7 +13,12 @@
     "updates": [],
     "links": [],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "单季毛利率",
+      "经营现金流净额",
+      "全球份额"
+    ]
   },
   {
     "id": "wl-cmb",
@@ -29,7 +34,12 @@
     "updates": [],
     "links": [],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "净息差",
+      "信用成本",
+      "不良率"
+    ]
   },
   {
     "id": "wl-mindray",
@@ -45,7 +55,11 @@
     "updates": [],
     "links": [],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "海外营收增速",
+      "经营现金流净额"
+    ]
   },
   {
     "id": "wl-baofeng",
@@ -117,7 +131,11 @@
       }
     ],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "烯烃价差",
+      "气化煤采购价"
+    ]
   },
   {
     "id": "wl-inovance",
@@ -211,7 +229,11 @@
       }
     ],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "通用自动化收入",
+      "工控毛利率"
+    ]
   },
   {
     "id": "wl-hikvision",
@@ -243,7 +265,11 @@
       }
     ],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "应收周转天数",
+      "经营现金流净额"
+    ]
   },
   {
     "id": "wl-robotics",
@@ -343,7 +369,11 @@
       }
     ],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "整机出货量",
+      "单机成本"
+    ]
   },
   {
     "id": "wl-hstech",
@@ -377,7 +407,11 @@
       }
     ],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "市盈率",
+      "盈利增速"
+    ]
   },
   {
     "id": "wl-hk-gpu",
@@ -411,7 +445,11 @@
       }
     ],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "交付量",
+      "研发费用率"
+    ]
   },
   {
     "id": "wl-hk-robotics",
@@ -441,7 +479,11 @@
       }
     ],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "订单金额",
+      "量产交付量"
+    ]
   },
   {
     "id": "wl-hk-llm",
@@ -475,6 +517,10 @@
       }
     ],
     "is_legacy": true,
-    "migrated_from": "v1"
+    "migrated_from": "v1",
+    "metrics": [
+      "推理成本",
+      "付费客户数"
+    ]
   }
 ]

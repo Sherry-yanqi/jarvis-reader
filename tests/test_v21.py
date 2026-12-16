@@ -14,10 +14,10 @@ from unittest.mock import Mock, patch
 
 from scripts import inbox
 from scripts.build import bounded, render
-from scripts.evaluate import evaluate
+from scripts.evaluate import decide, evaluate
 from scripts.merge_update import merge
 from scripts.migrate import migrate
-from scripts.validate import ROOT, digest, immutable, load
+from scripts.validate import ROOT, digest, immutable, load, text
 
 T = "2027-01-02T12:00:00Z"
 P = dict(prediction_id="p", company="wl-cmb", original="预测净息差",
@@ -33,11 +33,12 @@ def batch(key="a", **kw):
     return dict({"batch_id": key, "as_of": "2026-01-01T00:00:00Z"}, **kw)
 
 
-def mail(body, name="jarvis_update.json"):
+def mail(body, name="jarvis_update.json", signed=True):
     msg = EmailMessage()
     msg["From"] = SENDER
     msg["Subject"] = inbox.SUBJECT
-    msg["X-Jarvis-Signature"] = hmac.digest(KEY.encode(), SENDER.encode()+b"\n"+body, "sha256").hex()
+    if signed:
+        msg["X-Jarvis-Signature"] = hmac.digest(KEY.encode(), SENDER.encode()+b"\n"+body, "sha256").hex()
     msg.set_content("Reviewed")
     msg.add_attachment(body, maintype="application", subtype="json", filename=name)
     return msg.as_bytes()
@@ -114,7 +115,7 @@ class Rules(unittest.TestCase):
             d = merge(load(), batch(predictions=[P]), "2027-01-01T00:00:00Z")
             d["meta"]["receipts"].append(dict(visible=["p"], published_at="2027-01-01T01:00:00Z"))
             d = merge(d, batch("b", observations=[dict(O, value=v, stage=stage)]), T)
-            self.assertEqual(d["evaluations"][-1]["status"], "无法验证")
+            self.assertEqual(d["evaluations"][-1]["status"], expected)
             proof = {digest(d["observations"][0]): O["disclosed_at"]}
             with patch("scripts.evaluate.decode", return_value=proof):
                 evaluate(d, T)
@@ -178,6 +179,79 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(d["research"]), 19+1095)
         self.assertEqual(len(d["ai_feed"]), 31+1095)
         print("365 days, peak bytes", max(sizes), "retained", len(d["research"]), len(d["ai_feed"]))
+
+
+class ReviewFixes(unittest.TestCase):
+    def test_unsigned_default_and_required_signature_with_key(self):
+        raw = mail(json.dumps(batch()).encode(), signed=False)
+        self.assertEqual(inbox.parse(raw, SENDER), batch())
+        for sender, key in ((SENDER, KEY), (SENDER + "x", ""), (SENDER, "short")):
+            with self.assertRaises(ValueError):
+                inbox.parse(raw, sender, key)
+        with self.assertRaises(ValueError):
+            inbox.parse(raw.replace(inbox.SUBJECT.encode(), b"wrong"), SENDER)
+        with self.assertRaises(ValueError):
+            inbox.parse(mail(b"{}", "other.json", signed=False), SENDER)
+        with self.assertRaises(ValueError):
+            merge(load(), inbox.parse(mail(b'{"extra":1}', signed=False), SENDER))
+
+    def test_receive_without_key(self):
+        raw = mail(json.dumps(batch()).encode(), signed=False)
+        with patch.dict(os.environ, dict(REPORT_SENDER=SENDER, GMAIL_USER=SENDER,
+                                        GMAIL_APP_PASSWORD="test"), clear=True), \
+                patch.object(inbox.imaplib, "IMAP4_SSL") as connect:
+            box = connect.return_value.__enter__.return_value
+            box.login.return_value = box.select.return_value = ("OK", [])
+            box.uid.side_effect = [("OK", [b"1"]), ("OK", [b"RFC822.SIZE 2000"]),
+                                   ("OK", [(None, raw)]), ("OK", [])]
+            accepted = []
+            inbox.receive(lambda b: accepted.append(merge(load(), b)))
+            self.assertIn("a", accepted[0]["meta"]["batches"])
+            self.assertEqual(box.uid.call_args.args[0], "STORE")
+
+    def test_public_language_and_private_details(self):
+        for phrase in ("@handle", "作者 ＠handle", "机构持仓、行业仓位、公开成本价", "@", "＠"):
+            text(phrase)
+        for phrase in ("联系 analyst+news@example.org。", "地址 user＠example.com", "我的持仓",
+                       "我的仓位", "我的成本价", "交割单", "我的交易", "已落地", "底仓红线"):
+            with self.subTest(phrase=phrase), self.assertRaises(ValueError):
+                text(phrase)
+
+    def test_public_source_chronology_and_review_override(self):
+        published = "2027-01-01T12:00:00Z"
+        p = dict(P, batch="first", accepted_at=published)
+        fact = dict(O, batch="second")
+        for scheme in ("http", "https"):
+            row = dict(fact, source=scheme + "://example.org/result")
+            self.assertEqual(decide(p, row, published, {}), "符合预期")
+        for row in (dict(fact, source="javascript:alert(1)"), dict(fact, source=""),
+                    dict(fact, batch="first"), dict(fact, disclosed_at=published),
+                    dict(fact, disclosed_at="2027-03-02T00:00:00Z")):
+            self.assertEqual(decide(p, row, published, {}), "无法验证")
+        for stamp in (None, "2027-01-01T11:59:59Z"):
+            self.assertEqual(decide(p, fact, stamp, {}), "无法验证")
+        self.assertEqual(decide(p, fact, published, {digest(fact): T}), "无法验证")
+        self.assertEqual(decide(p, dict(fact, disclosed_at=P["deadline"]), published, {}), "符合预期")
+
+    def test_configurable_pool(self):
+        before = load()
+        data = load()
+        data["companies"].append(dict(id="wl-test", name="测试公司", metrics=["订单量", "A&B"]))
+        immutable(before, data)
+        page = render(data)[0].decode()
+        self.assertIn("共 12 家", page)
+        self.assertIn('id="c-wl-test"', page)
+        self.assertIn("订单量　数据不足", page)
+        self.assertIn("A&amp;B", page)
+        data["companies"].pop()
+        data["companies"][0]["active"] = False
+        immutable(before, data)
+        page = render(data)[0].decode()
+        self.assertIn("共 10 家", page)
+        self.assertNotIn('id="c-wl-catl"', page)
+        data["companies"][0]["business"] = "changed"
+        with self.assertRaises(ValueError):
+            immutable(before, data)
 
 
 class Delivery(unittest.TestCase):

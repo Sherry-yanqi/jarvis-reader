@@ -62,7 +62,7 @@ def ingest(batch):
         updated = merge(data, batch)
         if updated is data:
             return
-        print("received signed update")
+        print("received validated update")
         render(updated)
         if commit(parent, updated, "Record reviewed daily batch"):
             print("data committed", git("rev-parse", "HEAD"))
@@ -94,7 +94,7 @@ def prepare(directory, replay=False):
         git("merge-base", "--is-ancestor", previous, head)
         if (receipts[-1]["batches"] == list(meta["batches"]) and
                 not git("diff", "--name-only", previous, head, "--", "scripts", "templates",
-                        "data/evaluations.json")):
+                        "data/evaluations.json", "data/companies.json")):
             return None
     page, visible = render(data)
     directory.mkdir()

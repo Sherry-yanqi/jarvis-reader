@@ -6,21 +6,6 @@ from html import escape
 from string import Template
 from .validate import ROOT, load, now, require, url
 
-METRICS = {
-    "wl-catl": ("单季毛利率", "经营现金流净额", "全球份额"),
-    "wl-cmb": ("净息差", "信用成本", "不良率"),
-    "wl-mindray": ("海外营收增速", "经营现金流净额"),
-    "wl-baofeng": ("烯烃价差", "气化煤采购价"),
-    "wl-inovance": ("通用自动化收入", "工控毛利率"),
-    "wl-hikvision": ("应收周转天数", "经营现金流净额"),
-    "wl-robotics": ("整机出货量", "单机成本"),
-    "wl-hstech": ("市盈率", "盈利增速"),
-    "wl-hk-gpu": ("交付量", "研发费用率"),
-    "wl-hk-robotics": ("订单金额", "量产交付量"),
-    "wl-hk-llm": ("推理成本", "付费客户数"),
-}
-
-
 def clean(s):
     return re.sub(r"</?(?:br|strong|b|em)\s*/?>|[🟢🔴🟡]", "", s or "").replace("底仓红线", "公司观察池").replace("已落地", "待核验")
 
@@ -48,16 +33,16 @@ def company(c, data, visible):
     facts = sorted((o for o in data["observations"] if o["company"] == cid),
                    key=lambda o: o["disclosed_at"], reverse=True)
     parts = [f'<details id="c-{escape(cid)}"><summary><b>{short(c["name"], 36)}</b>'
-             f'<span>{short(c["statusLabel"])}</span><span>{short(c["indicator"])}</span></summary><aside>']
-    for metric in METRICS[cid]:
+             f'<span>{short(c.get("statusLabel", "暂无动态"))}</span><span>{short(c.get("indicator", "数据不足"))}</span></summary><aside>']
+    for metric in c.get("metrics", []):
         o = next((x for x in facts if x["metric"] == metric), None)
         value = f'{o["value"]}{escape(o["unit"])} · {escape(o["period"])} {source(o["source"])}' if o else "数据不足"
-        parts.append(f'<div>{metric}　{value}</div>')
-    parts.append(f'</aside><p><em>关注条件</em>　{short(c["indicator"], 240)}</p>'
-                 f'<p><em>假设失效条件</em>　{short(c["redline"].partition("排雷红线：")[2] or "数据不足", 260)}</p>'
-                 f'<p><em>公司底色</em>　{short(c["business"])}</p>{links(c)}')
+        parts.append(f'<div>{escape(metric)}　{value}</div>')
+    parts.append(f'</aside><p><em>关注条件</em>　{short(c.get("indicator", "数据不足"), 240)}</p>'
+                 f'<p><em>假设失效条件</em>　{short(c.get("redline", "").partition("排雷红线：")[2] or "数据不足", 260)}</p>'
+                 f'<p><em>公司底色</em>　{short(c.get("business", "数据不足"))}</p>{links(c)}')
     history = [(u["date"], short(u.get("title", "") + u.get("detail", u.get("text", "")), 200))
-               for u in c["updates"]]
+               for u in c.get("updates", [])]
     for o in facts:
         note = " · 定性评价，未独立核验：" + short(o["comment"]) if "comment" in o else ""
         stage = "阶段" if o["stage"] == "interim" else "最终"
@@ -106,7 +91,7 @@ def card(row, names, ai):
         for term, cid in (("恒生科技", "wl-hstech"), ("机器人", "wl-robotics"), ("国产算力", "wl-hk-gpu")):
             if term in category:
                 related.add(cid)
-        for cid in sorted(related):
+        for cid in sorted(related & names.keys()):
             body += f'<a href="#c-{escape(cid)}">{short(names[cid], 15)} ↓</a>'
     return (f'<article id="r-{escape(row["id"])}"><small>{escape(row["date"])} · {short(category)}</small>'
             f'<h3>{short(title, 150)}</h3>{body}<div>{links(row)}</div></article>')
@@ -123,8 +108,9 @@ def render(data, generated=None):
     meta = data["meta"]
     generated = generated or meta["as_of"] or now()
     today = date.fromisoformat(generated[:10])
-    names = {c["id"]: c["name"] for c in data["companies"]}
-    require(list(names) == list(METRICS), "unexpected pool")
+    companies = [c for c in data["companies"] if c.get("active", True)]
+    names = {c["id"]: c["name"] for c in companies}
+    require(len(names) == len(companies), "duplicate company")
     targets = {cid: ("c-", name) for cid, name in names.items()}
 
     def feed(kind, limit):
@@ -151,7 +137,7 @@ def render(data, generated=None):
         market=escape(meta["market_date"] or "未知"), session=escape(meta["session"] or ""),
         research_time=escape(max((r.get("accepted_at", r["date"]) for r in data["research"]), default="未知")),
         published=escape(meta["receipts"][-1]["published_at"] if meta["receipts"] else "未知"),
-        companies="".join(company(c, data, visible) for c in data["companies"]))
+        pool_count=len(companies), companies="".join(company(c, data, visible) for c in companies))
     return bounded(page.encode()), visible
 
 

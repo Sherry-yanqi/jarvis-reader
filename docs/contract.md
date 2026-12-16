@@ -16,4 +16,5 @@ highlights 至多三个观察池或研究、AI 条目 ID。较新快照替换置
 - predictions 使用 prediction_id company original metric unit period operator threshold tolerance falsify_operator falsify_threshold deadline。更正另加 supersedes_id；撤销仅 prediction_id、supersedes_id、withdrawal（理由）。
 - observations 使用 id company metric unit period value stage（interim / final）disclosed_at source。可加 comment，须与证据一起显示为未独立核验。source 是公开网址。
 - 数值为 JSON 数字。运算符支持 >、>=、<、<=、==，绝对容差只放宽预期边界。证伪条件优先且不放宽。相同公司、指标、单位、期间下取最终优先，再取披露时间和 ID 最大者。缺事实或阶段性事实不判成功，到期仍不足则无法验证。更正和撤销均终止旧记录。评价是追加事件，不是投资建议。
-- 提交人不能提供时间证明。系统记录 accepted_at；部署成功回执关联首次可见预测、数据提交与 Pages 运行。事实须由复核人核对原链后通过独立代码审查向 scripts/disclosures.json 添加 digest(完整已入库 observation) 到 disclosed_at 的映射。无回执、同批、未复核、同秒或超期均无法验证。发布重试不会提前认定成功。保护 main 和复核文件是信任前提。
+- 提交人不能提供时间证明。系统记录 accepted_at；部署成功回执关联首次可见预测、数据提交与 Pages 运行。事实必须有合法 HTTP(S) 来源，且不同批次并满足 accepted_at ≤ 首次发布 < 公开披露 ≤ 验证期限。脚本检查链接格式，不请求网页或独立核对披露时间。可选复核文件 scripts/disclosures.json 将 digest(完整已入库 observation) 映射到 disclosed_at。没有对应条目时按上述条件裁定；有条目但时间不符则无法验证。复核不能绕过时间或来源检查。
+- 通过 Git 编辑 data/companies.json，按数组顺序展示。每家公司使用唯一 id、name 与 metrics（2–3 个不同的指标名称，与 observations.metric 精确匹配）。active 默认为 true；设为 false 可移出观察池并保留历史。v1 原字段锁定。删除或停用前请同步清理引用该公司的 highlights。邮件不可修改公司配置。

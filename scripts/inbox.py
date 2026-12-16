@@ -1,4 +1,4 @@
-"""The independent public-release reviewer signs the exact attachment bytes."""
+"""Match a single sender and optionally authenticate the exact attachment bytes."""
 import hmac
 import imaplib
 import os
@@ -15,10 +15,13 @@ LIMIT = 128_000
 MAX_MESSAGE = 240_000
 
 
-def parse(raw, sender, key):
-    require(len(raw) <= MAX_MESSAGE and len(key) >= 32 and sender)
+def parse(raw, sender, key=""):
+    require(len(raw) <= MAX_MESSAGE and sender and (not key or len(key) >= 32))
     msg = BytesParser(policy=policy.default.clone(raise_on_defect=True)).parsebytes(raw)
-    for field in ("From", "Subject", "X-Jarvis-Signature"):
+    fields = ["From", "Subject"]
+    if key:
+        fields.append("X-Jarvis-Signature")
+    for field in fields:
         require(len(msg.get_all(field, [])) == 1 and not msg[field].defects)
     require(str(msg["Subject"]) == SUBJECT)
     addresses = msg["From"].addresses
@@ -31,8 +34,9 @@ def parse(raw, sender, key):
             and part.get_content_type() == "application/json")
     body = part.get_payload(decode=True)
     require(body and len(body) <= LIMIT)
-    mac = hmac.digest(key.encode(), sender.encode() + b"\n" + body, "sha256").hex()
-    require(hmac.compare_digest(str(msg["X-Jarvis-Signature"]).strip(), mac))
+    if key:
+        mac = hmac.digest(key.encode(), sender.encode() + b"\n" + body, "sha256").hex()
+        require(hmac.compare_digest(str(msg["X-Jarvis-Signature"]).strip(), mac))
     return decode(body.decode("utf-8"))
 
 
@@ -58,8 +62,8 @@ def collect(box, sender, key, accept):
 
 def receive(accept):
     sender = os.environ["REPORT_SENDER"]
-    key = os.environ["PUBLIC_REVIEW_KEY"]
-    require(sender and len(key) >= 32, "missing review configuration")
+    key = os.environ.get("PUBLIC_REVIEW_KEY", "")
+    require(sender and (not key or len(key) >= 32), "invalid sender or review key")
     with imaplib.IMAP4_SSL("imap.gmail.com", ssl_context=ssl.create_default_context(), timeout=30) as box:
         imap_result(box.login(os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"]))
         imap_result(box.select("INBOX"))

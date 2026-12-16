@@ -6,7 +6,7 @@ from .validate import FIELDS, check, digest, immutable, now, require, timestamp
 
 def merge(data, batch, at=None):
     at = timestamp(at or now())
-    companies = {c["id"] for c in data["companies"]}
+    companies = {c["id"] for c in data["companies"] if c.get("active", True)}
     check(batch, companies)
     bid, fingerprint = batch["batch_id"], digest(batch)
     previous = data["meta"]["batches"].get(bid)
@@ -24,7 +24,7 @@ def merge(data, batch, at=None):
     for kind in FIELDS:
         for row in batch.get(kind, []):
             key = row.get("id") or row["prediction_id"]
-            require(key not in companies)
+            require(all(key != c["id"] for c in data["companies"]))
             if key in records:
                 table, existing = records[key]
                 raw = {k: v for k, v in existing.items() if k not in ("batch", "accepted_at")}

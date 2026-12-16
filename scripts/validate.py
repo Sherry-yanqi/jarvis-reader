@@ -8,6 +8,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .migrate import legacy_fields
+
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ("companies", "research", "ai_feed", "observations", "predictions", "evaluations", "meta")
 FIELDS = {
@@ -70,7 +72,8 @@ def ident(s):
 
 def text(s):
     require(type(s) is str and s.strip() and len(s) <= 1200 and s.isprintable())
-    require(not re.search(r"@|＠|持仓|仓位|成本价|交割单|我的交易|已落地|底仓红线", s), "not public")
+    require(not re.search(r"[\w.+%-]+[@＠][\w-]+(?:[.．][\w-]+)+", s), "email address")
+    require(not re.search(r"我的(?:持仓|仓位|成本|交易)|交割单|已落地|底仓红线", s), "not public")
 
 
 def ids(items):
@@ -146,9 +149,26 @@ def save(data, directory=ROOT / "data"):
 
 
 def immutable(before, after):
-    for k in FILES[:-1]:
+    for k in ("research", "ai_feed", "observations", "predictions", "evaluations"):
         require(after[k][:len(before[k])] == before[k], "changed history: " + k)
-    require(before["companies"] == after["companies"])
+    # Only Git edits can configure the pool. Preserve migrated fields even on retirement.
+    old = {c["id"]: c for c in before["companies"]}
+    new = {ident(c["id"]): c for c in after["companies"]}
+    require(len(new) == len(after["companies"]), "duplicate company")
+    for cid, row in old.items():
+        if row.get("is_legacy"):
+            require(cid in new and legacy_fields(row) == legacy_fields(new[cid]), "changed v1 company")
+    for cid, row in new.items():
+        if not old.get(cid, {}).get("is_legacy"):
+            require("is_legacy" not in row and "migrated_from" not in row)
+            text(row.get("name"))
+        require(type(row.get("active", True)) is bool)
+        if "metrics" in row:
+            metrics = row["metrics"]
+            require(type(metrics) is list and 2 <= len(metrics) <= 3)
+            for metric in metrics:
+                text(metric)
+            require(len(set(metrics)) == len(metrics))
     a, b = before["meta"], after["meta"]
     for key in ("archive", "baseline", "groups"):
         require(a[key] == b[key])

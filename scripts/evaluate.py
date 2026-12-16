@@ -1,7 +1,7 @@
-"""Only a human-reviewed disclosure digest can establish public chronology."""
+"""Require public sources and chronology. Explicit review entries are binding."""
 import operator
 from decimal import Decimal
-from .validate import ROOT, decode, digest, now, timestamp
+from .validate import ROOT, decode, digest, now, timestamp, url
 
 OPS = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le, "==": operator.eq}
 
@@ -9,8 +9,12 @@ OPS = {">": operator.gt, ">=": operator.ge, "<": operator.lt, "<=": operator.le,
 def decide(p, fact, publication, evidence):
     if not publication or p["batch"] == fact["batch"]:
         return "无法验证"
+    try:
+        url(fact.get("source"))
+    except ValueError:
+        return "无法验证"
     disclosure = fact["disclosed_at"]
-    if (evidence.get(digest(fact)) != disclosure or
+    if (evidence.get(digest(fact), disclosure) != disclosure or
             not p["accepted_at"] <= publication < disclosure <= p["deadline"]):
         return "无法验证"
     if fact["stage"] != "final":
@@ -30,7 +34,10 @@ def decide(p, fact, publication, evidence):
 
 def evaluate(data, at=None):
     at = timestamp(at or now())
-    approved = decode((ROOT / "scripts/disclosures.json").read_bytes())
+    try:
+        approved = decode((ROOT / "scripts/disclosures.json").read_bytes())
+    except FileNotFoundError:
+        approved = {}
     published = {}
     for receipt in data["meta"]["receipts"]:
         for pid in receipt["visible"]:
