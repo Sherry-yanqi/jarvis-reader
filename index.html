@@ -1702,8 +1702,49 @@
       const root = document.getElementById("contentRoot");
       const filtered = AI_CARDS.filter(c => state.aiFilter === "all" ? true : c.decision === state.aiFilter);
       root.innerHTML = `
-        <div class="surface-subtle rounded-xl px-3.5 py-2.5 text-xs text-muted">
-          🧠 海外 AI 与赋能实例（2026-12-15 已同步 Muse 前沿雷达 + Grok X 实战 + AI 赋能实例，统一按 5 块深度卡片拆解）。
+        <div class="space-y-2.5">
+          <details class="surface-card rounded-2xl p-3.5 shadow-sm border border-soft">
+            <summary class="cursor-pointer font-bold text-sm flex items-center justify-between">
+              <span>📡 全链路抓取分工地图（哪个 AI 抓什么源 / 什么账号）</span>
+              <span class="text-xs text-muted font-normal">点击展开</span>
+            </summary>
+            <div class="mt-3 text-xs space-y-2 leading-relaxed">
+              <div class="surface-subtle rounded-xl p-2.5">
+                <strong>Gemini（总控中枢 + 日报编审）</strong><br/>
+                • <b>YouTube 精选 5 频道</b>（48–72h、&gt;2 分钟实操长片，已淘汰 Nick Saraev）：Y Combinator、AI Engineer（跳多小时直播）、Lenny's Podcast、Greg Isenberg、Nate Herk（仅小红书工作流池）<br/>
+                • <b>小红书反向真人源</b>：Reddit（r/LocalLLaMA、r/ClaudeAI、r/SideProject、r/solopreneur）、Hacker News（Show HN）、V2EX 热帖、少数派 RSS<br/>
+                • <b>投研一手核验</b>：巨潮资讯 / 港交所披露易 / 官方财报（A 股核心池 + 港股恒生科技/GPU/机器人/大模型）
+              </div>
+              <div class="surface-subtle rounded-xl p-2.5">
+                <strong>Grok Bot（云电脑 + 阿里云 ECS 1.8 GB）</strong><br/>
+                • <b>X（Twitter）</b>：海外 AI 实操高互动热帖（直发 Gmail 总线交 Gemini 审）<br/>
+                • <b>B 站</b>：全量会议与研报线索（含无字幕 Paraformer 语音转写，限额收口）<br/>
+                • <b>什么值得买（SMZDM）</b>：ECS 每日 08:05 纯接口转卖雷达（零浏览器）<br/>
+                • <b>GitHub Actions</b>：0 AI 额度自动部署刷新本手机日报站
+              </div>
+              <div class="surface-subtle rounded-xl p-2.5">
+                <strong>Muse（免费额度 ≤60%/周）</strong><br/>
+                • <b>5 个海外一线 AI 官方博客</b>（Gemini 严格跳过防重；Anthropic 工程博客待修兜底）<br/>
+                • <b>11 板块投研周报</b> + <b>日本煤炉（Mercari）</b>每周 1 次低频盯盘
+              </div>
+              <div class="surface-subtle rounded-xl p-2.5">
+                <strong>ChatGPT / Antigravity / Codex（不参与日常定时抓取）</strong><br/>
+                • <b>ChatGPT（跨厂商红队）</b>：专职投研/转卖/小红书“杠精挑刺” + 按需看视频/PPT/验货<br/>
+                • <b>Antigravity + Codex</b>：每月 1 号 / 16 号半月度代码体检与分支小 PR 施工（人工合并）
+              </div>
+            </div>
+          </details>
+          <details class="surface-card rounded-2xl p-3.5 shadow-sm border border-soft">
+            <summary class="cursor-pointer font-bold text-sm flex items-center justify-between">
+              <span>🔥 小红书反向爆款工作台（Reddit + V2EX 去 AI 味规范）</span>
+              <span class="text-xs text-muted font-normal">点击展开</span>
+            </summary>
+            <div class="mt-3 text-xs space-y-2 leading-relaxed">
+              <p><b>为什么不直接爬小红书？</b>小红书动态签名反爬极严、极易封号且每周都要修；改用 <b>Reddit / Show HN 抓海外一手信息差与翻车数据</b> + <b>V2EX / 少数派校准中国人真实吐槽语感</b>，零登录、零封号、选题比国内快 1–2 周。</p>
+              <p><b>硬性去 AI 味闸门：</b>① 禁用黑名单（封杀：赋能、闭环、抓手、底层逻辑、保姆级、一文读懂、避坑指南、首先其次最后）；② 必须用第一人称真实场景/吐槽口吻写连贯短句；③ 每篇强制把评论区最扎心的 1 条真实质疑写进正文自己拆解；④ 发布前过 ChatGPT 专删 AI 腔句子。</p>
+              <p class="text-muted">下方标有「📝 小红书图文选题」的卡片即为每日反向生成的直接可用草稿。</p>
+            </div>
+          </details>
         </div>
         ${filtered.map(c => `
           <article class="surface-card rounded-2xl p-4 shadow-sm space-y-2.5">
