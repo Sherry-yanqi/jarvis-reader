@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>贾维斯 · 研究日报</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#182f32;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:720px;margin:auto;padding:16px}header{background:#143b3c;color:white;padding:22px;border-radius:20px}
+header small{color:#afe3d5;letter-spacing:.1em}h1{font:600 32px/1.25 Georgia,serif;margin:8px 0 18px}
+header div{font-size:13px;color:#deebe7}mark{display:inline-block;background:#ffe1ac;color:#643d11;padding:2px 10px;border-radius:6px;margin-top:8px}
+nav{display:flex;justify-content:space-around;position:sticky;top:0;background:#f3f4ef;border-bottom:1px solid #cedbd6;z-index:1}
+a{color:#126760;text-underline-offset:4px;display:inline-block;padding:6px 4px}nav a{font-weight:650;text-decoration:none;font-size:14px;padding:14px 0}
+h2{font-size:21px;margin:30px 0 12px}h2 small{float:right;font:14px/2 monospace;color:#526763}
+section,details{scroll-margin-top:62px}details,article{background:white;margin:10px 0;padding:16px;border-radius:14px;border:1px solid #e0e6df}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:before{content:"＋";float:right;color:#147368}details[open]>summary:before{content:"−"}
+summary span,small{display:block;color:#506869;font-size:13px}summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+p{margin:10px 0}h3{margin:6px 0;font-size:17px}em{font-style:normal;color:#126760;font-weight:600}
+aside{padding:12px;background:#edf6f3;border-radius:10px;margin:12px 0}footer{padding:25px 0;font-size:13px;color:#506869}
+</style>
+</head>
+<body><main>
+<header><small>JARVIS　 /　 RESEARCH　 2.1</small><h1>研究日报</h1>
+<div>日报生成　<time id="stamp">$generated</time></div>
+<div>构建时最近成功发布　$published</div>
+<div>行情日期　$market　$session</div><div>研究更新　$research_time</div>
+<div id="age"></div></header>
+<nav><a href="#pool">公司观察池</a><a href="#research">核心投研</a><a href="#ai">海外 AI</a></nav>
+<section><h2>今日重要变化</h2>$changes</section>
+<section id="pool"><h2>公司观察池 <small>01 / 11</small></h2>$companies</section>
+<section id="research"><h2>核心投研 <small>近 7 天</small></h2>$research</section>
+<section id="ai"><h2>海外 AI <small>近 7 天</small></h2>$ai</section>
+<footer>运营说明 · 时间为 UTC。历史观点保留原判，不代表已验证。来源以原文为准，验真仅比较指定指标，不构成交易建议。发布回执在部署成功后记录，下次构建显示。</footer>
+</main>
+<script>
+function refresh(){
+ const delta=Date.now()-Date.parse(document.querySelector('#stamp').textContent);
+ const box=document.querySelector('#age');
+ box.replaceChildren();
+ if(delta>36*3600000){
+  const label=document.createElement('mark');
+  label.textContent='日报已过期 · 超过 36 小时';
+  box.append(label);
+ }
+}
+refresh();
+setInterval(refresh,60000);
+</script></body></html>
