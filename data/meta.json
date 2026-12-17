@@ -172,6 +172,10 @@
     "ai-daily-20261217-0136": {
       "hash": "e5c3758838264678289024add40143d1c91c44d314686447eda3eae7d394cbb5",
       "accepted_at": "2026-12-17T01:40:08Z"
+    },
+    "sync-bili-20261217-0205": {
+      "hash": "3630e120ddddbb6404416a012ee59217ebd6de5e230c4162f97793726e413339",
+      "accepted_at": "2026-12-17T03:20:24Z"
     }
   },
   "receipts": [
@@ -244,12 +248,12 @@
     }
   ],
   "highlights": [
-    "sig-20261214-bili-ascend",
-    "sig-20261213-bili-tchain",
-    "sig-20261214-bili-chenguo"
+    "bili-20261217-robot-optimus",
+    "bili-20261217-us-capex-sox",
+    "bili-20261217-openai-skydive"
   ],
-  "as_of": "2026-12-17T01:36:00Z",
-  "market_date": "2026-12-16",
-  "session": null,
+  "as_of": "2026-12-17T02:03:14Z",
+  "market_date": "2026-12-17",
+  "session": "交易日",
   "partial": false
 }
