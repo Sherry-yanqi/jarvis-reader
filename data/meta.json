@@ -335,6 +335,33 @@
       "commits": {
         "forecast-5stocks-custom-20261217-1004": "80b08a19d373d0a23eb6f17b3e322f3f586bd17d"
       }
+    },
+    {
+      "revision": "6b92eab2f398462cbb486e26ca6abaaf987b79d4",
+      "visible": [],
+      "batches": [
+        "v21-smoke-20261216-01",
+        "bili-backfill-20261216-01",
+        "bili-robot-archive-20261216-02",
+        "obs-fix-20261216-01",
+        "metrics-repair-20261217",
+        "sync-20261217-0008",
+        "sync-20261217-0052",
+        "ai-daily-20261217-0136",
+        "sync-bili-20261217-0205",
+        "sync-xiaobai-20261217-0246",
+        "forecast-baofeng-20261217-0636",
+        "forecast-5stocks-custom-20261217-1004",
+        "new3-picks-20261217-1515",
+        "decision-all11-history-20261217-1515"
+      ],
+      "page_sha256": "e9101c429ce201acccdd7933609a3bb84f1284502fee896f84e4922be11b78c8",
+      "published_at": "2026-12-17T15:15:15Z",
+      "run": "50085741363",
+      "commits": {
+        "new3-picks-20261217-1515": "576cd222fb393d15810c8ffd2b89f1068c5a9fef",
+        "decision-all11-history-20261217-1515": "6b92eab2f398462cbb486e26ca6abaaf987b79d4"
+      }
     }
   ],
   "highlights": [
