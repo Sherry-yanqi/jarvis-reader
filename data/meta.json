@@ -176,6 +176,10 @@
     "sync-bili-20261217-0205": {
       "hash": "3630e120ddddbb6404416a012ee59217ebd6de5e230c4162f97793726e413339",
       "accepted_at": "2026-12-17T03:20:24Z"
+    },
+    "sync-xiaobai-20261217-0246": {
+      "hash": "582fcf35fe67586b7781ac91a6614e0a4642ed7b177c8ca28dbcc39c9e88490e",
+      "accepted_at": "2026-12-17T03:20:26Z"
     }
   },
   "receipts": [
@@ -248,11 +252,10 @@
     }
   ],
   "highlights": [
-    "bili-20261217-robot-optimus",
-    "bili-20261217-us-capex-sox",
-    "bili-20261217-openai-skydive"
+    "bili-20261217-jefferies-tariff",
+    "bili-20261217-ms-gold-shipping-fin"
   ],
-  "as_of": "2026-12-17T02:03:14Z",
+  "as_of": "2026-12-17T02:45:08Z",
   "market_date": "2026-12-17",
   "session": "交易日",
   "partial": false
