@@ -160,6 +160,10 @@
     "metrics-repair-20261217": {
       "hash": "2e2f705e283c01adb6d4e0b825562c23140f2997f1e13c5a252c6310e505403a",
       "accepted_at": "2026-12-17T01:14:39Z"
+    },
+    "sync-20261217-0008": {
+      "hash": "c66b546f978f3837f9ea153fb1070f933248c7e3d681ebfb4f4b21eb9139c059",
+      "accepted_at": "2026-12-17T01:40:04Z"
     }
   },
   "receipts": [

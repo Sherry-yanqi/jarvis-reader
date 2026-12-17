@@ -432,5 +432,55 @@
     "where": "今晚 22:00 首轮 `[Jarvis-Sync]` 直连同步起，所有新入库的海外 AI 实操热帖都将按此 5 块结构自动渲染进本频道。",
     "is_legacy": true,
     "migrated_from": "v1"
+  },
+  {
+    "id": "ai-20261217-copilot-review",
+    "date": "2026-12-17",
+    "title": "GitHub Copilot 代码审查按风险自动分档，2027-01-14 起默认切为 Adaptive 需防多扣费",
+    "category": "系统优化",
+    "summary": "【能防乱扣费，值得立刻核对仓库设置】GitHub 于 2026-12-15 正式上线 Copilot 代码审查的 Adaptive 与 Max 两档：Adaptive 按 PR 复杂度和风险在 Lite/Balanced/Max 间自动选档，Max 则调多厂商模型独立复审再合并意见。官方估算均价为 Lite 约 0.25 美元、Balanced 约 1.50 美元、Max 约 10 美元（每次新推送触发自动审都会重算；12 月 31 日前自动 Adaptive 享 7 折）。关键风险点在于：2027-01-14 起未设档仓库默认从 Balanced 切到 Adaptive，上限放开时可能自动选到 Max，且预览期保存的设置即使关闭预览也会生效。原文未公布三档抓错率对照，贵不等于更准；对我们当前跨模型 PR 审核架构，建议先在仓库设置中把最高档封顶在 Balanced，仅对认证/共享库等高风险 PR 手动试跑 Max 对比效果（已入升级待办池）。",
+    "source": "https://blog.github.com/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/",
+    "batch": "sync-20261217-0008",
+    "accepted_at": "2026-12-17T01:40:04Z"
+  },
+  {
+    "id": "ai-20261217-anthropic-scaling",
+    "date": "2026-12-17",
+    "title": "Anthropic 内部实测：多加 Agent 主要买速度，不买质量上限",
+    "category": "系统优化",
+    "summary": "【能少烧冤枉额度，适合做多 Agent 扩队准入标尺】Anthropic 2026-12-15 公布内部 Agent 团队实测：2026 年 10 月其主力平台常驻约 43,000 个 Agent（员工约 5,300 人），10 个以上 Agent 组队占比从 3 月的 1% 升至 72%，需人工一周以上的长任务产出占比从 4% 升至约 70%。核心结论很清醒：加 Agent 能否提速取决于任务能不能拆成互不依赖的小块，14 项测试的团队扩展因子落在 0.38 到 0.91 之间；任务开头读题分工的准备期多开 Agent 帮不上忙，只有过了准备期并行优势才显露。注意这些数据全由 Anthropic 自报且耗时由 Claude 自估，反例中甚至有团队为文书审批多招 11 个 Agent、单日申请许可 6 万多次。对照我们自己的 11 板块检索和 PR 分片，别盲目堆数量，先用 1 vs 4 Agent 同预算小对照测出扩展因子再决定是否常态化并行（已入升级待办池）。",
+    "source": "https://www.anthropic.com/institute/scaling-agents",
+    "batch": "sync-20261217-0008",
+    "accepted_at": "2026-12-17T01:40:04Z"
+  },
+  {
+    "id": "ai-20261217-xhs-claude-output",
+    "date": "2026-12-17",
+    "title": "【小红书选题】别把 AI 原始输出直接甩给人：个人贾维斯只交“结论+证据+失效红线”",
+    "category": "内容选题",
+    "summary": "【高共鸣选题，直接命中 AI 协作痛点】Hacker News 热帖《I don't want your goddamn Claude output》戳中普通人用 AI 最常踩的坑：把“生成”当“交付”，自己没读懂就把几页 AI 原文甩给同事或家人，本质是用 AI 给别人派核验活。落到个人贾维斯的内容切入点非常清晰：立一条硬规矩，贾维斯只交结论、原始出处证据和失效红线，绝不交原始日志墙；多 AI 分工的价值在于降噪，而不是把噪音放大十倍再转发。配图可直接做左右前后对比卡（左侧整屏 AI 文本墙 vs 右侧三行结论卡）。",
+    "source": "https://news.ycombinator.com/item?id=50927814",
+    "batch": "sync-20261217-0008",
+    "accepted_at": "2026-12-17T01:40:04Z"
+  },
+  {
+    "id": "ai-20261217-xhs-fly-sprites",
+    "date": "2026-12-17",
+    "title": "【小红书选题】给个人贾维斯划清安全边界：沙盒里干活，动真实账本前人工过关",
+    "category": "内容选题",
+    "summary": "【实用架构科普，切中普通人怕 AI 误删/泄密焦虑】Simon Willison 演示用 Fly Sprites 给 Datasette Agent 套上沙盒执行环境，颠覆“让 AI 直接在真实机器和真实数据上跑代码”的危险习惯。核心做法是每次对话分配独立沙盒、联网按域名逐个放行、数据只传副本进去、处理完以新文件拿回来。落到个人贾维斯叙事里，正好讲清多 AI 分工“先分权限、再分任务”的底线：日常清洗数据与抓网页全在沙盒里跑，但碰真实财务账本和代码主分支前必须过人工审批。配图可画极简流转图，把人工批准节点标红。",
+    "source": "https://datasette.io/videos/day-15-fly-sprites",
+    "batch": "sync-20261217-0008",
+    "accepted_at": "2026-12-17T01:40:04Z"
+  },
+  {
+    "id": "ai-20261217-xhs-mattpocock-skills",
+    "date": "2026-12-17",
+    "title": "【小红书选题】别再写十页万能提示词了：把个人贾维斯拆成“先盘问、再动手”的小技能",
+    "category": "内容选题",
+    "summary": "【实操方法论选题，适合做极简金句卡】Matt Pocock 的开源仓库 mattpocock/skills 登上 GitHub 热门，核心反直觉观点是：别指望靠一份越写越长的总提示词让 AI 一次听懂所有事。他把日常工程动作拆成单一职责的小技能——先让 AI 反过来盘问你把需求问透（grill-with-docs），再把项目黑话沉淀成共同词表（GLOSSARY.md），最后用小步测试和双轴代码评审卡住质量。拿来拆解个人贾维斯很好讲：靠谱的 AI 搭档不是上来就埋头写，而是先盘问、对齐词表、再小步干活。",
+    "source": "https://github.com/mattpocock/skills",
+    "batch": "sync-20261217-0008",
+    "accepted_at": "2026-12-17T01:40:04Z"
   }
 ]
