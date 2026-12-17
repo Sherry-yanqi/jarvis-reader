@@ -276,6 +276,29 @@
         "sync-bili-20261217-0205": "9602eabf0437755d688f2f1e35eca268c3b58fa0",
         "sync-xiaobai-20261217-0246": "aaf0208da6a870138b4f7c27d07fb9b5477ec107"
       }
+    },
+    {
+      "revision": "40b619a473ea4464596a9124f9e96e52c155c210",
+      "visible": [],
+      "batches": [
+        "v21-smoke-20261216-01",
+        "bili-backfill-20261216-01",
+        "bili-robot-archive-20261216-02",
+        "obs-fix-20261216-01",
+        "metrics-repair-20261217",
+        "sync-20261217-0008",
+        "sync-20261217-0052",
+        "ai-daily-20261217-0136",
+        "sync-bili-20261217-0205",
+        "sync-xiaobai-20261217-0246",
+        "forecast-baofeng-20261217-0636"
+      ],
+      "page_sha256": "54b049c1d938c67d1ad77650c3c53648cf7486e05980c6eeac5f96ce63972ff3",
+      "published_at": "2026-12-17T10:01:59Z",
+      "run": "50026769505",
+      "commits": {
+        "forecast-baofeng-20261217-0636": "40b619a473ea4464596a9124f9e96e52c155c210"
+      }
     }
   ],
   "highlights": [
