@@ -196,6 +196,10 @@
     "decision-all11-history-20261217-1515": {
       "hash": "0acd6e238ca64dce973c18c384c06092c363f88c1817ba838fbbad94d45106f2",
       "accepted_at": "2026-12-17T15:15:04Z"
+    },
+    "sync-zijin-redteam-20261217-1542": {
+      "hash": "10b54d1b9836f34def80d7defe6c79e6b3b2c93893662d96e81a7ed41f0365a4",
+      "accepted_at": "2026-12-17T16:42:15Z"
     }
   },
   "receipts": [
@@ -365,11 +369,9 @@
     }
   ],
   "highlights": [
-    "res-dec-hkgpu-20261217",
-    "res-dec-hstech-20261217",
-    "res-dec-inovance-20261217"
+    "res-redteam-zijin-20261217"
   ],
-  "as_of": "2026-12-17T15:12:00Z",
+  "as_of": "2026-12-17T15:41:00Z",
   "market_date": "2026-12-17",
   "session": "交易日",
   "partial": false
