@@ -180,6 +180,10 @@
     "sync-xiaobai-20261217-0246": {
       "hash": "582fcf35fe67586b7781ac91a6614e0a4642ed7b177c8ca28dbcc39c9e88490e",
       "accepted_at": "2026-12-17T03:20:26Z"
+    },
+    "forecast-baofeng-20261217-0636": {
+      "hash": "0fb9656efdc2d6469945570fd080780419111d13ae238ff2517c2ad73adddeb7",
+      "accepted_at": "2026-12-17T10:01:45Z"
     }
   },
   "receipts": [
@@ -275,10 +279,11 @@
     }
   ],
   "highlights": [
-    "bili-20261217-jefferies-tariff",
-    "bili-20261217-ms-gold-shipping-fin"
+    "baofeng-20261217-profit-fit-forecast",
+    "bili-20261217-us-capex-sox",
+    "bili-20261217-jefferies-tariff"
   ],
-  "as_of": "2026-12-17T02:45:08Z",
+  "as_of": "2026-12-17T06:35:38Z",
   "market_date": "2026-12-17",
   "session": "交易日",
   "partial": false
