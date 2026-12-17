@@ -52,6 +52,9 @@ jobs:
           if [ "${{ inputs.replay }}" = "true" ]; then PUBLISHED_SHA=$(git rev-parse HEAD); fi
           mkdir "$RUNNER_TEMP/daily-report"
           git show "$PUBLISHED_SHA:index.html" > "$RUNNER_TEMP/daily-report/index.html"
+          if git cat-file -e "$PUBLISHED_SHA:v3.html" 2>/dev/null; then
+            git show "$PUBLISHED_SHA:v3.html" > "$RUNNER_TEMP/daily-report/v3.html"
+          fi
 
       - name: Upload Pages artifact
         if: ${{ !cancelled() && steps.artifact.outcome == 'success' }}
@@ -95,6 +98,12 @@ jobs:
             python3 -m scripts.publish replay
           else
             python3 -m scripts.publish receive
+          fi
+      - name: Include optional v3 dashboard
+        if: steps.prepare.outputs.ready == 'true'
+        run: |
+          if [ -f v3.html ]; then
+            cp v3.html "$RUNNER_TEMP/reader-pages/v3.html"
           fi
       - uses: actions/upload-pages-artifact@v4
         if: steps.prepare.outputs.ready == 'true'
