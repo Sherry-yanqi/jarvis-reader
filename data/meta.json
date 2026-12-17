@@ -184,6 +184,10 @@
     "forecast-baofeng-20261217-0636": {
       "hash": "0fb9656efdc2d6469945570fd080780419111d13ae238ff2517c2ad73adddeb7",
       "accepted_at": "2026-12-17T10:01:45Z"
+    },
+    "forecast-5stocks-custom-20261217-1004": {
+      "hash": "bf3f58ae56f918554e0fde7471c15edbe71903c504e7add3fff6be5951079b66",
+      "accepted_at": "2026-12-17T10:09:32Z"
     }
   },
   "receipts": [
@@ -302,11 +306,11 @@
     }
   ],
   "highlights": [
-    "baofeng-20261217-profit-fit-forecast",
-    "bili-20261217-us-capex-sox",
-    "bili-20261217-jefferies-tariff"
+    "res-forecast-inovance-20261217",
+    "res-forecast-catl-20261217",
+    "res-forecast-hikvision-20261217"
   ],
-  "as_of": "2026-12-17T06:35:38Z",
+  "as_of": "2026-12-17T10:04:00Z",
   "market_date": "2026-12-17",
   "session": "交易日",
   "partial": false
