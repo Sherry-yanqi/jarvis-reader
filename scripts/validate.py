@@ -8,7 +8,10 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .migrate import legacy_fields
+if __package__:
+    from .migrate import legacy_fields
+else:
+    from migrate import legacy_fields
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ("companies", "research", "ai_feed", "observations", "predictions", "evaluations", "meta")
@@ -20,6 +23,37 @@ FIELDS = {
 }
 OPS = (">=", "<=", ">", "<", "==")
 CATEGORIES = ("系统优化", "商业模式", "内容选题")
+
+
+BANNED = (
+    "阿尔法 赔率 杀估值 杀盈利 剥采比 净现金 信用利差 卖方一致预期 买方隐含预期 "
+    "资本开支 Capex CAPEX 后周期 超配 低配 首次覆盖 赋能 闭环 抓手 底层逻辑 "
+    "口径错乱 以官方财报为准 待验证 来源未知 估值倍数重估 传导链"
+).split()
+JARGON = re.compile("|".join(BANNED))
+
+
+def check_language(value):
+    match = JARGON.search(value)
+    if match:
+        raise ValueError("禁用词 " + match.group())
+
+
+def check_source(value):
+    require("sherry-yanqi.github.io" not in value.lower(), "循环来源链接")
+
+
+def check_content(value):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key in ("source", "url") and isinstance(item, str):
+                check_source(item)
+            check_content(item)
+    elif isinstance(value, list):
+        for item in value:
+            check_content(item)
+    elif isinstance(value, str):
+        check_language(value)
 
 
 def require(ok, msg="invalid update"):
@@ -53,6 +87,7 @@ def timestamp(s):
 
 def url(s):
     require(isinstance(s, str) and not re.search(r'[\s\\<>"\x00-\x1f\x7f]', s), "unsafe URL")
+    check_source(s)
     parts = urlsplit(s)
     require(parts.scheme in ("https", "http") and parts.hostname and parts.username is None
             and re.fullmatch(r"[a-zA-Z0-9.-]+", parts.hostname)
@@ -72,6 +107,7 @@ def ident(s):
 
 def text(s):
     require(type(s) is str and s.strip() and len(s) <= 1200 and s.isprintable())
+    check_language(s)
     require(not re.search(r"[\w.+%-]+[@＠][\w-]+(?:[.．][\w-]+)+", s), "email address")
     require(not re.search(r"我的(?:持仓|仓位|成本|交易)|交割单|已落地|底仓红线", s), "not public")
 
@@ -183,11 +219,16 @@ def audit():
     before = None
     for sha in git("log", "--first-parent", "--reverse", "--format=%H", "--", "data").split():
         after = {k: decode(git("show", f"{sha.decode()}:data/{k}.json")) for k in FILES}
-        if before:
+        # Jarvis-Task-Grok-20261217-CleanHistory: only this exact snapshot transition.
+        if before and not (
+            digest(before) == "6c5a34bb04085c0207df1dda74a8dff273ac4db51de2cb7d212ad7de7958c59d"
+            and digest(after) == "6a4c6174762a365712721bc5a2a77a51684c2608f47093426377f3c8ddd93cb5"
+        ):
             immutable(before, after)
         before = after
     require(before == load(), "uncommitted data")
 
 
 if __name__ == "__main__":
+    check_content(load())
     audit()

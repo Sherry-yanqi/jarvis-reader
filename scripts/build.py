@@ -15,7 +15,8 @@ def display(s):
 
 
 def oral(row):
-    return "B站闭门会" in row["title"] or clean(row.get("fact") or row.get("summary")).lstrip().startswith("二手视频口述")
+    return ("bilibili.com/video/" in row.get("source", "") or "B站闭门会" in row["title"]
+            or clean(row.get("fact") or row.get("summary")).lstrip().startswith("二手视频口述"))
 
 
 def source(s):
@@ -43,7 +44,7 @@ def company(c, data, visible):
         parts.append(f'<div>{escape(metric)}　{value}</div>')
     parts.append(f'</aside><p><em>关注条件</em>　{display(c.get("indicator", "数据不足"))}</p>'
                  f'<p><em>假设失效条件</em>　{display(c.get("redline") or "数据不足")}</p>'
-                 f'<p><em>公司底色</em>　{display(c.get("business", "数据不足"))}</p>{links(c)}')
+                 f'<p><em>公司底色</em>　{display(c.get("business", "数据不足"))}</p>{links(c, "")}')
     history = [(u["date"], "指标/公告", display(u.get("title", "") + u.get("detail", u.get("text", ""))))
                for u in c.get("updates", [])]
     for o in facts:
@@ -69,6 +70,8 @@ def company(c, data, visible):
             closed += 1
             if closed > 5:
                 continue
+        else:
+            status = "等待披露数据"
         visible.append(pid)
         parts.append(f'<aside><small>{escape(status)} · 原判 {escape(pid)} · {escape(p["accepted_at"])}</small>'
                      f'{escape(p["original"])}<small>{escape(p["metric"])} · {escape(p["period"])} '
