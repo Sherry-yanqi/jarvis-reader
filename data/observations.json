@@ -292,5 +292,47 @@
     "comment": "智谱2026半年报披露年内词元调用量增40倍、推理成本下降80%；上半年营收9.54亿元(+399.7%)，其中开放平台及API收入约8.25亿元。",
     "batch": "obs-fix-20261216-01",
     "accepted_at": "2026-12-16T23:07:40Z"
+  },
+  {
+    "id": "obs-baofeng-2026q1-q3",
+    "company": "wl-baofeng",
+    "metric": "综合毛利率",
+    "value": 42.83,
+    "unit": "%",
+    "period": "2026Q1-Q3",
+    "stage": "final",
+    "disclosed_at": "2026-10-21T12:00:00Z",
+    "source": "https://www.google.com/url?q=https://finance.eastmoney.com/a/202610223904423796.html&source=gmail&ust=1797556183178000&sa=E",
+    "comment": "2026年前三季度综合毛利率42.83%，营收470.88亿元(+32.47%)、归母净利143.17亿元。",
+    "batch": "metrics-repair-20261217",
+    "accepted_at": "2026-12-17T01:14:39Z"
+  },
+  {
+    "id": "obs-hk-gpu-2026q3",
+    "company": "wl-hk-gpu",
+    "metric": "产能利用率",
+    "value": 97.3,
+    "unit": "%",
+    "period": "2026Q3",
+    "stage": "final",
+    "disclosed_at": "2026-11-12T12:00:00Z",
+    "source": "https://www.google.com/url?q=https://news.qq.com/rain/a/20261113A0D1RM00&source=gmail&ust=1797556183178000&sa=E",
+    "comment": "中芯国际2026Q3产能利用率由Q2的93.7%升至97.3%，单季销售晶圆303.37万片。",
+    "batch": "metrics-repair-20261217",
+    "accepted_at": "2026-12-17T01:14:39Z"
+  },
+  {
+    "id": "obs-hk-llm-2026h1",
+    "company": "wl-hk-llm",
+    "metric": "营收增速",
+    "value": 399.7,
+    "unit": "%",
+    "period": "2026H1",
+    "stage": "final",
+    "disclosed_at": "2026-08-31T12:00:00Z",
+    "source": "https://www.google.com/url?q=https://wap.eastmoney.com/a/202609013861669598.html&source=gmail&ust=1797556183178000&sa=E",
+    "comment": "智谱2026上半年营收近9.54亿元，同比增长399.7%（开放平台及API收入约8.25亿元）。",
+    "batch": "metrics-repair-20261217",
+    "accepted_at": "2026-12-17T01:14:39Z"
   }
 ]
