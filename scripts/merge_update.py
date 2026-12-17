@@ -48,7 +48,9 @@ def merge(data, batch, at=None):
     require(all(i in companies or (i in records and records[i][0] in ("research", "ai_feed"))
                 for i in highlights), "unknown highlight")
     if batch["as_of"] > (meta["as_of"] or ""):
-        meta.update(as_of=batch["as_of"], highlights=highlights, partial=batch.get("partial"))
+        meta.update(as_of=batch["as_of"], partial=batch.get("partial"))
+        if highlights:
+            meta["highlights"] = highlights
         if batch.get("market_date", "") >= (meta["market_date"] or ""):
             meta.update(market_date=batch.get("market_date"), session=batch.get("session"))
         else:

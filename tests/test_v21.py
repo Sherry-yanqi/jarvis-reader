@@ -16,8 +16,8 @@ from scripts import inbox
 from scripts.build import bounded, render
 from scripts.evaluate import decide, evaluate
 from scripts.merge_update import merge
-from scripts.migrate import migrate
-from scripts.validate import ROOT, digest, immutable, load, text
+from scripts.migrate import baseline, migrate
+from scripts.validate import ROOT, digest, immutable, load, save, text
 
 T = "2027-01-02T12:00:00Z"
 P = dict(prediction_id="p", company="wl-cmb", original="预测净息差",
@@ -71,7 +71,7 @@ class Rules(unittest.TestCase):
         d = merge(merge(load(), new, T), late, T)
         self.assertEqual(d["meta"]["highlights"], ["wl-cmb"])
         self.assertEqual(d["meta"]["market_date"], T[:10])
-        self.assertEqual(d["observations"][0]["value"], 1.9)
+        self.assertEqual(d["observations"][-1]["value"], 1.9)
 
     def test_08_history(self):
         d = merge(load(), batch(predictions=[P]), T)
@@ -116,7 +116,7 @@ class Rules(unittest.TestCase):
             d["meta"]["receipts"].append(dict(visible=["p"], published_at="2027-01-01T01:00:00Z"))
             d = merge(d, batch("b", observations=[dict(O, value=v, stage=stage)]), T)
             self.assertEqual(d["evaluations"][-1]["status"], expected)
-            proof = {digest(d["observations"][0]): O["disclosed_at"]}
+            proof = {digest(d["observations"][-1]): O["disclosed_at"]}
             with patch("scripts.evaluate.decode", return_value=proof):
                 evaluate(d, T)
                 self.assertEqual(d["evaluations"][-1]["status"], expected)
@@ -163,7 +163,7 @@ class Rules(unittest.TestCase):
             self.assertEqual([len(snapshot[k]) for k in ("companies","research","ai_feed")], [11,19,31])
 
     def test_16_year(self):
-        d = load()
+        d = baseline()
         sizes = []
         for i in range(365):
             day = str(date(2027,1,1) + timedelta(days=i))
@@ -174,7 +174,7 @@ class Rules(unittest.TestCase):
             d = merge(d, batch(str(i), as_of=at, research=news, ai_feed=ai), at)
             page, _ = render(d)
             sizes.append(len(page))
-        self.assertEqual(page.count(b"<article "), 35)
+        self.assertEqual(page.count(b"<article "), 65)
         self.assertLessEqual(max(sizes), 300000)
         self.assertEqual(len(d["research"]), 19+1095)
         self.assertEqual(len(d["ai_feed"]), 31+1095)
@@ -269,6 +269,7 @@ class Delivery(unittest.TestCase):
         self.git(self.root, "init", "-q", "-b", "main", "one")
         for name in ("scripts", "templates", "data"):
             shutil.copytree(ROOT/name, self.one/name, ignore=shutil.ignore_patterns("__pycache__"))
+        save(baseline(), self.one/"data")
         for name in ("index.html", "update_daily_report.py", ".gitignore"):
             shutil.copy(ROOT/name, self.one/name)
         self.git(self.one, "add", ".")
