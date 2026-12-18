@@ -208,6 +208,10 @@
     "sync-muse-fixed-20261218-0051": {
       "hash": "0c4b752d4e8f10575f12e52996a58f5ba24dd62517452668217fe5ebef19b384",
       "accepted_at": "2026-12-18T00:57:21Z"
+    },
+    "ai-daily-20261218-0122": {
+      "hash": "568d7c65130187ddf441e01f09fdec0b642309668c03aadf0983ab3d7dc4e1a3",
+      "accepted_at": "2026-12-18T06:45:37Z"
     }
   },
   "receipts": [
@@ -434,11 +438,11 @@
     }
   ],
   "highlights": [
-    "res-hikvision-deep-20261217",
-    "res-broker-2027-20261217",
-    "ai-noel-agent-gates-20261217"
+    "ai-20261218-yt-greg-ai-agency",
+    "ai-20261218-xhs-vibecoded-tools",
+    "ai-20261218-harbor-skill-ablation"
   ],
-  "as_of": "2026-12-18T00:50:00Z",
+  "as_of": "2026-12-18T01:20:00Z",
   "market_date": "2026-12-18",
   "session": null,
   "partial": false
