@@ -12,7 +12,7 @@ from email.message import EmailMessage
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from scripts import inbox
+from scripts import inbox, publish
 from scripts.build import bounded, render
 from scripts.evaluate import decide, evaluate
 from scripts.merge_update import merge
@@ -182,12 +182,13 @@ class Rules(unittest.TestCase):
 
 
 class ReviewFixes(unittest.TestCase):
-    def test_unsigned_default_and_required_signature_with_key(self):
+    def test_optional_signature_and_unsigned_boundaries(self):
         raw = mail(json.dumps(batch()).encode(), signed=False)
         self.assertEqual(inbox.parse(raw, SENDER), batch())
-        for sender, key in ((SENDER, KEY), (SENDER + "x", ""), (SENDER, "short")):
-            with self.assertRaises(ValueError):
-                inbox.parse(raw, sender, key)
+        self.assertEqual(inbox.parse(raw, SENDER, KEY), batch())
+        self.assertEqual(inbox.parse(mail(b"{}"), SENDER), {})
+        with self.assertRaises(ValueError):
+            inbox.parse(raw, SENDER + "x")
         with self.assertRaises(ValueError):
             inbox.parse(raw.replace(inbox.SUBJECT.encode(), b"wrong"), SENDER)
         with self.assertRaises(ValueError):
@@ -204,11 +205,18 @@ class ReviewFixes(unittest.TestCase):
             box.login.return_value = box.select.return_value = ("OK", [])
             box.uid.side_effect = [("OK", [b"1"]), ("OK", [b"RFC822.SIZE 2000"]),
                                    ("OK", [(None, raw)]), ("OK", [])]
-            accepted = []
-            with self.assertRaisesRegex(ValueError, "PUBLIC_REVIEW_KEY"):
-                inbox.receive(lambda b: accepted.append(merge(load(), b)))
-            self.assertEqual(accepted, [])
-            connect.assert_not_called()
+            with patch.object(publish, "refresh", return_value="parent"), \
+                    patch.object(publish, "commit", return_value=True) as commit, \
+                    patch.object(publish, "git"):
+                inbox.receive(publish.ingest)
+            commit.assert_called_once()
+            self.assertIn(batch()["batch_id"], commit.call_args.args[1]["meta"]["batches"])
+
+            os.environ.update(REQUIRE_REVIEW_SIGNATURE="true", PUBLIC_REVIEW_KEY=KEY)
+            box.uid.side_effect = [("OK", [b"1"]), ("OK", [b"RFC822.SIZE 2000"]),
+                                   ("OK", [(None, raw)])]
+            with self.assertRaisesRegex(ValueError, "rejected update"):
+                inbox.receive(self.fail)
 
     def test_public_language_and_private_details(self):
         for phrase in ("@handle", "作者 ＠handle", "机构持仓、行业仓位、公开成本价", "@", "＠"):

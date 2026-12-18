@@ -60,6 +60,6 @@ class DecisionLoop(unittest.TestCase):
         for key,message in [('',raw),('short',raw),(KEY[::-1],raw),(KEY,mail(b'{}',signed=False))]:
             with self.subTest(key=bool(key)),self.assertRaises(ValueError):
                 inbox.parse(message,SENDER,key,strict=True)
-        with patch.object(inbox.imaplib,'IMAP4_SSL') as connect, patch.dict('os.environ',{'REPORT_SENDER':SENDER,'PUBLIC_REVIEW_KEY':''}):
+        with patch.object(inbox.imaplib,'IMAP4_SSL') as connect, patch.dict('os.environ',{'REPORT_SENDER':SENDER,'PUBLIC_REVIEW_KEY':'','REQUIRE_REVIEW_SIGNATURE':'true'}):
             with self.assertRaises(ValueError):inbox.receive(self.fail)
             connect.assert_not_called()
