@@ -212,6 +212,10 @@
     "ai-daily-20261218-0122": {
       "hash": "568d7c65130187ddf441e01f09fdec0b642309668c03aadf0983ab3d7dc4e1a3",
       "accepted_at": "2026-12-18T06:45:37Z"
+    },
+    "sync-bili-20261218-0146": {
+      "hash": "88b90e919bd26f28cadd349a4a1e8e1de9e61251ef8dbe6551974826d4f5dce3",
+      "accepted_at": "2026-12-18T06:45:40Z"
     }
   },
   "receipts": [
@@ -438,12 +442,12 @@
     }
   ],
   "highlights": [
-    "ai-20261218-yt-greg-ai-agency",
-    "ai-20261218-xhs-vibecoded-tools",
-    "ai-20261218-harbor-skill-ablation"
+    "res-bili-skydive-robot-20261218",
+    "res-bili-memory-20261218",
+    "res-bili-hsbc-2027-20261218"
   ],
-  "as_of": "2026-12-18T01:20:00Z",
+  "as_of": "2026-12-18T01:45:00Z",
   "market_date": "2026-12-18",
-  "session": null,
+  "session": "交易日",
   "partial": false
 }
