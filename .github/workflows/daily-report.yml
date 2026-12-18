@@ -3,6 +3,7 @@ name: Update daily report
 on:
   schedule:
     - cron: '23 * * * *'
+    - cron: '35 8 * * 1-5' # 16:35 Asia/Shanghai, after A/H closing auctions
   workflow_dispatch:
     inputs:
       replay:
@@ -83,7 +84,8 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Prepare reviewed data or replay committed state
+      # prepare refreshes main first, then fetches and persists daily close prices.
+      - name: Fetch daily closes and prepare reviewed data or replay committed state
         id: prepare
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
@@ -91,6 +93,7 @@ jobs:
           REPORT_SENDER: ${{ secrets.REPORT_SENDER }}
           PUBLIC_REVIEW_KEY: ${{ secrets.PUBLIC_REVIEW_KEY }}
           REPLAY: ${{ inputs.replay }}
+          FETCH_PRICES: 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

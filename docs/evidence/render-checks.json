@@ -1,0 +1,13 @@
+{
+  "companies": 14,
+  "quotes_attempted": 21,
+  "live_quotes_succeeded": 0,
+  "catl_indicator_occurrences": 1,
+  "catl_nodes": 5,
+  "page_bytes": 269748,
+  "content_check": "passed",
+  "html_clamping": false,
+  "visible_predictions": 0,
+  "screenshots": "blocked: Chromium socket setsockopt Operation not permitted",
+  "pytest": "blocked: module absent, package registry network denied"
+}

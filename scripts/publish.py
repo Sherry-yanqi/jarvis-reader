@@ -85,6 +85,26 @@ def prepare(directory, replay=False):
     else:
         raise RuntimeError("concurrent evaluation")
 
+    if os.environ.get("FETCH_PRICES") == "true":
+        from .fetch_prices import update
+        price_path = ROOT / "data/prices.json"
+        previous = price_path.read_bytes() if price_path.exists() else None
+        try:
+            cached = json.loads(previous) if previous else {}
+            result = update(price_path, data["companies"])
+        except (OSError, ValueError) as exc:
+            print("::warning::prices unavailable: " + type(exc).__name__)
+        else:
+            if result["quotes"] != cached.get("quotes", {}):
+                git("add", "--", "data/prices.json")
+                git("commit", "--quiet", "-m", "Refresh daily closing prices")
+                git("push", "--quiet", "origin", "HEAD:" + BRANCH)
+                head = git("rev-parse", "HEAD")
+            elif previous is not None:
+                price_path.write_bytes(previous)
+            else:
+                price_path.unlink(missing_ok=True)
+
     meta = data["meta"]
     if not meta["as_of"]:
         return None
@@ -94,7 +114,7 @@ def prepare(directory, replay=False):
         git("merge-base", "--is-ancestor", previous, head)
         if (receipts[-1]["batches"] == list(meta["batches"]) and
                 not git("diff", "--name-only", previous, head, "--", "scripts", "templates",
-                        "data/evaluations.json", "data/companies.json")):
+                        "data/evaluations.json", "data/companies.json", "data/prices.json")):
             return None
     page, visible = render(data)
     directory.mkdir()

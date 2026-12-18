@@ -239,7 +239,7 @@ class ReviewFixes(unittest.TestCase):
         data["companies"].append(dict(id="wl-test", name="测试公司", metrics=["订单量", "A&B"]))
         immutable(before, data)
         page = render(data)[0].decode()
-        self.assertIn("共 12 家", page)
+        self.assertIn(f"共 {len(before["companies"]) + 1} 家", page)
         self.assertIn('id="c-wl-test"', page)
         self.assertIn("订单量　数据不足", page)
         self.assertIn("A&amp;B", page)
@@ -247,7 +247,7 @@ class ReviewFixes(unittest.TestCase):
         data["companies"][0]["active"] = False
         immutable(before, data)
         page = render(data)[0].decode()
-        self.assertIn("共 10 家", page)
+        self.assertIn(f"共 {len(before["companies"]) - 1} 家", page)
         self.assertNotIn('id="c-wl-catl"', page)
         data["companies"][0]["business"] = "changed"
         with self.assertRaises(ValueError):

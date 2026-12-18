@@ -1,0 +1,13 @@
+Command: python3 scripts/validate.py
+Working directory: /tmp/reader-v22-review
+Result: exit 0, no output (full content + first-parent history audit passed).
+
+The shared checkout has a read-only .git. Running validate there before applying
+and committing the patch returns "uncommitted data" by design. The unchanged audit
+requires committed data. The writable review checkout contains exactly the same
+code/data changes committed on feat/reader-v22-upgrade, based on c075f9b7f255b2a5eb81ac1222fa2ee8fd5b3e57.
+
+Command: git diff --check
+Result: exit 0.
+Command: git diff --exit-code -- v3.html scripts/inbox.py scripts/merge_update.py
+Result: exit 0 (protected HTML and inbound protocol implementation unchanged).

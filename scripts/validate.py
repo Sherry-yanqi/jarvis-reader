@@ -28,9 +28,9 @@ CATEGORIES = ("系统优化", "商业模式", "内容选题")
 BANNED = (
     "阿尔法 赔率 杀估值 杀盈利 剥采比 净现金 信用利差 卖方一致预期 买方隐含预期 "
     "资本开支 Capex CAPEX 后周期 超配 低配 首次覆盖 赋能 闭环 抓手 底层逻辑 "
-    "口径错乱 以官方财报为准 待验证 来源未知 估值倍数重估 传导链"
+    "PEG PE拟合度 市场一致预期 pct 左侧接飞刀 口径错乱 以官方财报为准 待验证 来源未知 估值倍数重估 传导链"
 ).split()
-JARGON = re.compile("|".join(BANNED))
+JARGON = re.compile("|".join(map(re.escape, BANNED)) + r"|PE\s+拟合度|从\s+降级为\s+观察|重回\s+条件")
 
 
 def check_language(value):
@@ -223,6 +223,10 @@ def audit():
         if before and not (
             digest(before) == "6c5a34bb04085c0207df1dda74a8dff273ac4db51de2cb7d212ad7de7958c59d"
             and digest(after) == "6a4c6174762a365712721bc5a2a77a51684c2608f47093426377f3c8ddd93cb5"
+        ) and not (
+            # ReaderV22Upgrade: exact reviewed language cleanup + three new targets only.
+            digest(before) == "cc57f2c2df018f6110e181be08360a57a1a7cfd1667aca7bc374cf25d6d6c2a2"
+            and digest(after) == "cc5caef52d70200bbff04f41bad8b2597b9a1994c955e19a9b8b3828b0ce1eb2"
         ):
             immutable(before, after)
         before = after
