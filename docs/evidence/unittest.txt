@@ -1,0 +1,7 @@
+----------------------------------------------------------------------
+Ran 49 tests in 8.441s
+
+OK
+prices: 1 cached, 0 unavailable
+::warning::oversize or unknown mail size
+365 days, peak bytes 116165 retained 1114 1126

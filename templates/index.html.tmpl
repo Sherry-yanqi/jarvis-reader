@@ -16,9 +16,16 @@ a{color:#126760;text-underline-offset:4px;display:inline-block;padding:6px 4px}n
 h2{font-size:21px;margin:30px 0 12px}h2 small{float:right;font:14px/2 monospace;color:#526763}
 section,details{scroll-margin-top:62px}details,article{background:white;margin:10px 0;padding:16px;border-radius:14px;border:1px solid #e0e6df}
 summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:before{content:"＋";float:right;color:#147368}details[open]>summary:before{content:"−"}
-summary span,small{display:block;color:#506869;font-size:13px}summary span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+summary span,small{display:block;color:#506869;font-size:13px}
 p{margin:10px 0}h3{margin:6px 0;font-size:17px}em{font-style:normal;color:#126760;font-weight:600}
 aside{padding:12px;background:#edf6f3;border-radius:10px;margin:12px 0}footer{padding:25px 0;font-size:13px;color:#506869}
+
+.company-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.company-heading>b{min-width:0;flex:1}
+.quotes{flex:0 0 auto;max-width:100%}.quote{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}.quote span{color:inherit;font-size:inherit}.quote svg{width:62px;height:24px;flex:none}.quote time{color:#506869}
+.status{padding:3px 8px;border-radius:6px;margin-top:8px}.positive{color:#14532d;background:#f0fdf4;border-color:#15803d}.neutral{color:#78350f;background:#fffbeb;border-color:#b45309}.negative{color:#991b1b;background:#fff1f2;border-color:#b91c1c}
+.node{border-left-width:4px}.node b{font-size:14px}.node p{font-size:14px}.node small{color:inherit}.node summary:before{color:inherit}.history-note{color:#526763;font-size:12px}.up{color:#b91c1c}.down{color:#15803d}
+@media(max-width:540px){.company-heading>b{font-size:14px}.quote{font-size:10px}.quote svg{width:40px}}
+@media(prefers-color-scheme:dark){body,nav{background:#122024;color:#e7eeeb}details,article{background:#1c2c30;border-color:#526763}aside{background:#213d3b}small,summary span,.history-note,.quote time{color:#c1d4cc}a,em{color:#80ded0}.positive{background:#123523;color:#b5f4cb;border-color:#6ed697}.neutral{background:#382c13;color:#ffe0a1;border-color:#e5b45c}.negative{background:#3a1d23;color:#ffc3cb;border-color:#fb8b9e}.up{color:#ff9b9b}.down{color:#85e8a9}}
 </style>
 </head>
 <body><main>
