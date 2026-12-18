@@ -220,6 +220,10 @@
     "sync-bili-nosub-20261218-0205": {
       "hash": "ecfe90d3ed706ca4f279f2416c08a56235b76bc860bcf6bbb4a8f3eb84dd921e",
       "accepted_at": "2026-12-18T06:45:43Z"
+    },
+    "research-20261218-2004": {
+      "hash": "62a3804df3ad912690eaa386d9bb8663934139bfb5fa5df803cd37cabc9e0f38",
+      "accepted_at": "2026-12-18T13:19:17Z"
     }
   },
   "receipts": [
@@ -480,10 +484,9 @@
     }
   ],
   "highlights": [
-    "res-bili-ms-fed-2027-20261218",
-    "res-bili-us-grid-clean-20261218"
+    "res-lead-baofeng-pe-20261218"
   ],
-  "as_of": "2026-12-18T02:04:00Z",
+  "as_of": "2026-12-18T12:03:00Z",
   "market_date": "2026-12-18",
   "session": "交易日",
   "partial": false
