@@ -205,9 +205,10 @@ class ReviewFixes(unittest.TestCase):
             box.uid.side_effect = [("OK", [b"1"]), ("OK", [b"RFC822.SIZE 2000"]),
                                    ("OK", [(None, raw)]), ("OK", [])]
             accepted = []
-            inbox.receive(lambda b: accepted.append(merge(load(), b)))
-            self.assertIn("a", accepted[0]["meta"]["batches"])
-            self.assertEqual(box.uid.call_args.args[0], "STORE")
+            with self.assertRaisesRegex(ValueError, "PUBLIC_REVIEW_KEY"):
+                inbox.receive(lambda b: accepted.append(merge(load(), b)))
+            self.assertEqual(accepted, [])
+            connect.assert_not_called()
 
     def test_public_language_and_private_details(self):
         for phrase in ("@handle", "作者 ＠handle", "机构持仓、行业仓位、公开成本价", "@", "＠"):

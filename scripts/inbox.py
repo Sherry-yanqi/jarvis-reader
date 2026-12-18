@@ -1,4 +1,8 @@
-"""Match a single sender and optionally authenticate the exact attachment bytes."""
+"""Production reception requires HMAC authentication of exact attachment bytes.
+
+parse/collect retain explicit non-strict compatibility for offline historical tests only.
+receive always requires a 32+ character shared secret.
+"""
 import hmac
 import imaplib
 import os
@@ -15,7 +19,9 @@ LIMIT = 128_000
 MAX_MESSAGE = 240_000
 
 
-def parse(raw, sender, key=""):
+def parse(raw, sender, key="", strict=False):
+    if strict:
+        require(len(key) >= 32, "::error::PUBLIC_REVIEW_KEY missing or too short; refusing updates")
     require(len(raw) <= MAX_MESSAGE and sender and (not key or len(key) >= 32))
     msg = BytesParser(policy=policy.default.clone(raise_on_defect=True)).parsebytes(raw)
     fields = ["From", "Subject"]
@@ -40,22 +46,26 @@ def parse(raw, sender, key=""):
     return decode(body.decode("utf-8"))
 
 
-def collect(box, sender, key, accept):
+def collect(box, sender, key, accept, strict=False):
     from email.errors import MessageError
     (found,) = imap_result(box.uid("SEARCH", None, "UNSEEN", "SUBJECT", f'"{SUBJECT}"'))
     for uid in (found or b"").split():
         sizes = imap_result(box.uid("FETCH", uid, "(RFC822.SIZE)"))
         size = re.search(rb"RFC822.SIZE (\d+)", sizes[0] or b"")
         if not size or int(size[1]) > MAX_MESSAGE:
-            print("::warning::oversize or unknown mail size")
+            print("::error::oversize or unknown mail size")
+            if strict:
+                raise ValueError("rejected message; retaining previous published page")
             continue
         parts = imap_result(box.uid("FETCH", uid, "(BODY.PEEK[])"))
         raw = next((p[1] for p in parts if isinstance(p, tuple)), None)
         try:
-            batch = parse(raw, sender, key)
+            batch = parse(raw, sender, key, strict=strict)
             accept(batch)
         except (ValueError, TypeError, MessageError, RecursionError, OverflowError):
-            print("::warning::rejected update UID " + uid.decode())
+            print("::error::signature or payload rejected UID " + uid.decode())
+            if strict:
+                raise ValueError("rejected update; retaining previous published page")
             continue
         mark_seen(box, uid)
 
@@ -63,8 +73,8 @@ def collect(box, sender, key, accept):
 def receive(accept):
     sender = os.environ["REPORT_SENDER"]
     key = os.environ.get("PUBLIC_REVIEW_KEY", "")
-    require(sender and (not key or len(key) >= 32), "invalid sender or review key")
+    require(sender and len(key) >= 32, "::error::PUBLIC_REVIEW_KEY missing or too short; retaining previous published page")
     with imaplib.IMAP4_SSL("imap.gmail.com", ssl_context=ssl.create_default_context(), timeout=30) as box:
         imap_result(box.login(os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"]))
         imap_result(box.select("INBOX"))
-        collect(box, sender, key, accept)
+        collect(box, sender, key, accept, strict=True)

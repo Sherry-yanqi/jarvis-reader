@@ -22,7 +22,7 @@ def symbols(company):
     result = []
     for code in re.findall(r'(?<!\d)(\d{6}|\d{5}|\d{4})(?!\d)', company.get('name', '')):
         if len(code) == 6:
-            market = 'sh' if code.startswith(('6', '9')) else 'bj' if code.startswith(('4', '8')) else 'sz'
+            market = 'sh' if code.startswith(('5', '6', '9')) else 'bj' if code.startswith(('4', '8')) else 'sz'
             symbol = market + code
         else:
             symbol = 'hk' + code.zfill(5)

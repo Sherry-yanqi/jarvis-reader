@@ -227,6 +227,10 @@ def audit():
             # ReaderV22Upgrade: exact reviewed language cleanup + three new targets only.
             digest(before) == "cc57f2c2df018f6110e181be08360a57a1a7cfd1667aca7bc374cf25d6d6c2a2"
             and digest(after) == "cc5caef52d70200bbff04f41bad8b2597b9a1994c955e19a9b8b3828b0ce1eb2"
+        ) and not (
+            # ReaderV23DecisionLoop: exact work-order financial correction and decision migration.
+            digest(before) == "bc20fbaecefc6f0cdffa0b3db2fbee6d2b4c8630368800266c4ec09d5014291b"
+            and digest(after) == "31037bd35abfec462b49a663c2f2555696040317263a2a2826bbaed43700c6c1"
         ):
             immutable(before, after)
         before = after
