@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.build import company, excerpt, price_strip, render, tone
+from scripts.build import badge, dated_research, heading, company, excerpt, price_strip, render, tone
 from scripts.fetch_prices import (fetch, quote_from_bars, symbols, tencent, yahoo,
                                  update, valid_quote)
 from scripts.validate import check_language, load
@@ -117,9 +117,32 @@ class ReaderV22(unittest.TestCase):
         self.assertIn('class="quote up"', html)
         self.assertIn('+2.94%', html)
         self.assertIn('12-18 收盘', html)
-        self.assertIn('<svg', html)
+        self.assertNotIn('<svg', html)
+        self.assertIn('▲+2.94%', html)
         self.assertIn('行情暂缺', price_strip({'name': '公司 300750'}, {}))
         self.assertNotIn('line-clamp', render(load())[0].decode())
+
+    def test_mobile_labels(self):
+        self.assertEqual(badge("复核通过")[0], "positive")
+        self.assertEqual(badge("等待披露")[0], "neutral")
+        self.assertEqual(badge("门槛校准")[0], "caution")
+        self.assertEqual(badge("通过但严防陷阱")[0], "negative")
+        self.assertEqual(heading("MI净息差AX 市销率（市值相当于年收入的倍数） 平均售价（平均售价）"),
+                         "MiniMax 市销率 平均售价")
+        html = price_strip({"name": "紫金矿业（601899 / 02899）"},
+                           {"sh601899": quote("sh601899"), "hk02899": quote("hk02899")})
+        self.assertIn("紫金矿业 A股 <code>601899", html)
+        self.assertIn("紫金矿业 H股 <code>02899", html)
+        self.assertEqual(html.count("12-18 收盘"), 2)
+        self.assertIn("MiniMax", price_strip({"name": "组合（智谱 02513 / MiniMax 00100）"}, {}))
+
+    def test_historical_price_is_dated_once(self):
+        row = dict(date="2026-12-18", companies=["x"], title="102.00 元不追",
+                   fact="现价 102.00 元", meaning="现价 102.00 元")
+        result = dated_research(row, {"x": {"name": "公司（300750）"}}, {"sz300750": quote()})
+        self.assertEqual(result["title"], "12-17 收盘 102.00 元不追")
+        self.assertEqual(result["fact"], "12-17 收盘 102.00 元")
+        self.assertEqual(row["fact"], "现价 102.00 元")
 
     def test_language_gate(self):
         for value in ['PEG', 'PE 拟合度', 'PE拟合度', '市场一致预期', 'pct', '左侧接飞刀', '从 降级为 观察', '重回 条件']:

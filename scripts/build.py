@@ -2,17 +2,24 @@
 import re
 import json
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from html import escape
 from string import Template
+from .fetch_prices import symbols, valid_quote
 from .validate import ROOT, load, now, require, url
 
 def clean(s):
+    # Legacy imports already contain expansions inside names and duplicate glosses.
+    s = (s or "").replace("MI净息差AX", "MiniMax").replace("平均售价（平均售价）", "平均售价")
     return re.sub(r"</?(?:br|strong|b|em)\s*/?>|[🟢🔴🟡]", "", s or "").replace("底仓红线", "公司观察池").replace("已落地", "待核验")
 
 
 def display(s):
     return escape(clean(s))
+
+
+def heading(text):
+    return display(clean(text).replace("（市值相当于年收入的倍数）", ""))
 
 
 def oral(row):
@@ -35,7 +42,7 @@ def links(row, fallback="来源未知"):
 
 def tone(text):
     # Risk language wins when a sentence contains both good and bad news.
-    if re.search("降级|下调|不及预期|排雷|风险|转负|警示|暂不介入|恶化|严防|亏损", text):
+    if re.search("降级|下调|不及预期|排雷|风险|转负|警示|暂不介入|恶化|严防|谨防|高波动|下修|陷阱|亏损", text):
         return "negative"
     if re.search("校准|纠偏|收紧|观察|等待|等|不追|不升级|跟踪", text):
         return "neutral"
@@ -50,44 +57,102 @@ def excerpt(text):
     return "".join(sentences[:2])
 
 
+def short_name(name):
+    return re.split(r"[（(]|(?<!\d)\d{5,6}(?!\d)", clean(name))[0].strip()
+
+
 def price_strip(c, prices):
-    from .fetch_prices import symbols
-    parts = []
+    name = clean(c["name"])
     tracked = symbols(c)
+    if not tracked:
+        return '<span class="quote">板块无单一收盘价</span>'
+    dual = any(x.startswith("hk") for x in tracked) and any(not x.startswith("hk") for x in tracked)
+    parts = []
     for symbol in tracked:
+        code = symbol[2:]
+        market = "H股" if symbol.startswith("hk") else "A股"
+        match = re.search(r"([A-Za-z一-鿿]+)\s+0*" + code.lstrip("0") + r"(?!\d)", name)
+        issuer = short_name(name) if dual or not match else match[1]
+        identity = f'<span>{heading(issuer)} {market if dual else ""} <code>{code}</code></span>'
+        if len(tracked) == 1:
+            identity = ""
         quote = prices.get(symbol)
-        if not quote:
-            parts.append(f'<span class="quote">{escape(symbol)} 行情暂缺</span>')
+        if not valid_quote(quote):
+            parts.append(f'<span class="quote">{identity} 行情暂缺</span>')
             continue
-        try:
-            from .fetch_prices import valid_quote
-            if not valid_quote(quote):
-                continue
-            close, change = float(quote["close"]), float(quote["change_pct"])
-            series = [float(p["close"]) for p in quote["history"]][-30:]
-            low, high = min(series), max(series)
-            points = " ".join(f'{i * 88 / max(len(series)-1, 1):.1f},{22-(v-low)*20/(high-low or 1):.1f}'
-                              for i, v in enumerate(series))
-            direction = "up" if change > 0 else "down" if change < 0 else "flat"
-            caption = escape(symbol) + " " if len(tracked) > 1 else ""
-            currency = "港元" if quote["currency"] == "HKD" else "元"
-            parts.append(f'<span class="quote {direction}" title="{escape(symbol)}"><span>{caption}'
-                         f'{close:.2f} {currency} {change:+.2f}% '
-                         f'<time>{escape(quote["date"][5:])} 收盘</time></span>'
-                         f'<svg viewBox="0 0 90 24" role="img" aria-label="近30个交易日收盘走势">'
-                         f'<polyline points="{points}" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>')
-        except (ValueError, TypeError, KeyError):
+        change = quote["change_pct"]
+        direction, arrow = ("up", "▲") if change > 0 else ("down", "▼") if change < 0 else ("flat", "→")
+        currency = "港元" if quote["currency"] == "HKD" else "元"
+        parts.append(f'<span class="quote {direction}">{identity}'
+                     f'<strong>{quote["close"]:.2f} {currency}　{arrow}{change:+.2f}%</strong>'
+                     f'<time>{quote["date"][5:]} 收盘</time></span>')
+    return '<div class="quotes">' + "".join(parts) + '</div>'
+
+
+def badge(text):
+    kind = tone(text)
+    if kind == "negative":
+        return kind, "⚠ 排雷预警"
+    if re.search("校准|纠偏|收紧|不追|不升级", text):
+        return "caution", "◎ 门槛校准"
+    if kind == "positive":
+        return kind, "✓ 正向更新"
+    return kind, "◷ 中性跟踪"
+
+
+def status_bar(c, history):
+    label = c.get("statusLabel") or "暂无动态"
+    # First public record of these legacy reviews, v1 snapshot 1a42bad.
+    stamp = "2026-12-14" if label.startswith(("红队复核降级", "红队复核通过", "新入选")) and c.get("is_legacy") else ""
+    if not stamp:
+        stamp = max((u["date"][:10] for u in c.get("updates", [])), default="")
+    if history and "等待财报与价格数据核对" in label:
+        stamp, _, title, fact, *_ = history[0]
+        label = (title or excerpt(fact)).split("｜")[-1]
+    kind, tag = badge(label)
+    if label.startswith("新入选"):
+        kind, tag = "positive", "✓ 正向更新"
+    latest = ""
+    if history and history[0][0] > stamp and history[0][2].startswith(short_name(c["name"])):
+        day, _, title, *_ = history[0]
+        latest = f'<small class="latest">↗ {escape(day)} · {heading(title.split("｜")[-1])}</small>'
+    return (f'<span class="status {kind}"><span class="badge">{tag}</span>'
+            f'{escape(stamp or "日期待核")} · {heading(label)}</span>{latest}')
+
+
+def dated_research(row, companies, prices):
+    # Only annotate explicit current-price references, never targets or commodity prices.
+    ids = row.get("companies", [])
+    if len(ids) != 1 or ids[0] not in companies:
+        return row
+    codes = symbols(companies[ids[0]])
+    if len(codes) != 1:
+        return row
+    quote = prices.get(codes[0])
+    history = quote["history"] if valid_quote(quote) else []
+    # Keep the verified citation after it leaves the rolling 30-session cache.
+    if row.get("id") == "res-lead-baofeng-pe-20261218":
+        history = [{"date": "2026-12-17", "close": 20.94}]
+    result = row.copy()
+    content = " ".join(row.get(k) or "" for k in ("title", "fact", "summary", "meaning", "condition"))
+    for value in set(re.findall(r"现价(?:与结论)?[： ]*(\d+\.\d+)\s*元", content)):
+        dates = [p["date"] for p in history if p["date"] <= row["date"] and p["close"] == float(value)]
+        if not dates or (dates[-1] == row["date"] and dates[-1] == quote["date"]):
             continue
-    return '<div class="quotes">' + "".join(parts) + '</div>' if parts else '<span class="quote">板块无单一收盘价</span>'
+        for field in ("title", "fact", "summary", "meaning", "condition"):
+            if result.get(field):
+                pattern = r"(?:现价[： ]*)?(?<![\d.])" + re.escape(value) + r"\s*元(?!（\d+月)"
+                result[field] = re.sub(pattern, f'{dates[-1][5:]} 收盘 {value} 元', result[field])
+    return result
 
 
 def company(c, data, visible, prices=None):
     cid = c["id"]
     facts = sorted((o for o in data["observations"] if o["company"] == cid),
                    key=lambda o: o["disclosed_at"], reverse=True)
-    parts = [f'<details id="c-{escape(cid)}"><summary><div class="company-heading"><b>{display(c["name"])}</b>'
-             f'{price_strip(c, prices or {})}</div><span class="status {tone(c.get("statusLabel", ""))}">'
-             f'{display(c.get("statusLabel", "暂无动态"))}</span></summary><aside>']
+    title = short_name(c["name"]) if len(symbols(c)) > 1 else c["name"]
+    parts = [f'<details id="c-{escape(cid)}"><summary><div class="company-heading"><b>{heading(title)}</b>'
+             f'{price_strip(c, prices or {})}</div>', "", '</summary><aside>']
     for metric in c.get("metrics", []):
         o = next((x for x in facts if x["metric"] == metric), None)
         value = f'{o["value"]}{escape(o["unit"])} · {escape(o["period"])} {source(o["source"])}' if o else "数据不足"
@@ -110,18 +175,21 @@ def company(c, data, visible, prices=None):
             history.append((row["date"][:10], label, row["title"], row.get("fact") or row.get("summary", ""),
                             row.get("meaning") or row.get("significance") or row.get("science", ""),
                             row.get("condition") or row.get("logic", ""), links(row)))
+    history.sort(key=lambda item: item[0], reverse=True)
+    parts[1] = status_bar(c, history)
     parts.append("<h3>近期节点</h3><p class=history-note>历史记录用于复盘；当前判断以顶部状态与关注条件为准。</p>"
                  if history else "<small>暂无历史节点</small>")
-    for stamp, label, title, fact, meaning, condition, refs in sorted(history, key=lambda item: item[0], reverse=True)[:5]:
+    for stamp, label, title, fact, meaning, condition, refs in history[:5]:
         summary = excerpt(fact or meaning or condition or title)
         # Classify the main conclusion, rather than boilerplate withdrawal conditions.
-        semantic = tone(title + " " + fact + " " + meaning)
-        polarity = {"positive": "正向新增", "neutral": "中性跟踪", "negative": "风险警示"}[semantic]
-        parts.append(f'<details class="node {semantic}"><summary><small>{escape(stamp)} · {label} · 历史记录 · {polarity}</small>'
-                     f'<b>{display(title)}</b><p>{display(summary)}</p></summary>')
-        for heading, body in (("新增事实", fact), ("研究意义/操作结论", meaning), ("关注与退出条件", condition)):
+        semantic, polarity = badge(title + " " + fact + " " + meaning)
+        if semantic == "neutral" and re.search("分批买|再动手|不急买|只盯", title):
+            polarity = "◎ 操作建议"
+        parts.append(f'<details class="node {semantic}"><summary><small>{escape(stamp)} · {label} · 历史记录 <span class="badge">{polarity}</span></small>'
+                     f'<b>{heading(title)}</b><p>{display(summary)}</p></summary>')
+        for field_label, body in (("新增事实", fact), ("研究意义/操作结论", meaning), ("关注与退出条件", condition)):
             if body:
-                parts.append(f'<p><em>{heading}</em>　{display(body)}</p>')
+                parts.append(f'<p><em>{field_label}</em>　{display(body)}</p>')
         parts.append(f'<div>{refs}</div></details>')
     states = {e["prediction_id"]: e["status"] for e in data["evaluations"]}
     closed = 0
@@ -168,10 +236,10 @@ def card(row, names, ai):
             if term in category:
                 related.add(cid)
         for cid in sorted(related & names.keys()):
-            body += f'<a href="#c-{escape(cid)}">{display(names[cid])} ↓</a>'
+            body += f'<a href="#c-{escape(cid)}">{heading(names[cid])} ↓</a>'
     fallback = "原创选题" if ai and category == "内容选题" else "来源未知"
     return (f'<article id="r-{escape(row["id"])}"><small>{escape(row["date"])} · {display(category)}</small>'
-            f'<h3>{display(title)}</h3>{body}<div>{links(row, fallback)}</div></article>')
+            f'<h3>{heading(title)}</h3>{body}<div>{links(row, fallback)}</div></article>')
 
 
 def bounded(raw):
@@ -193,6 +261,8 @@ def render(data, generated=None, prices=None):
     generated = generated or meta["as_of"] or now()
     today = date.fromisoformat(generated[:10])
     companies = [c for c in data["companies"] if c.get("active", True)]
+    by_id = {c["id"]: c for c in companies}
+    data = dict(data, research=[dated_research(r, by_id, prices) for r in data["research"]])
     names = {c["id"]: c["name"] for c in companies}
     require(len(names) == len(companies), "duplicate company")
     targets = {cid: ("c-", name) for cid, name in names.items()}
@@ -219,21 +289,26 @@ def render(data, generated=None, prices=None):
                           for r in data[kind] if r["id"] == key), None)
             require(match is not None, "unknown highlight")
             row, is_ai = match
-            changes += (f'<details><summary>{display(row["title"])}</summary>'
+            changes += (f'<details><summary>{heading(row["title"])}</summary>'
                         f'{card(row, names, is_ai)}</details>')
             continue
         prefix, title = targets[key]
-        changes += f'<div><a href="#{prefix}{escape(key)}">{display(title)}</a></div>'
+        changes += f'<div><a href="#{prefix}{escape(key)}">{heading(title)}</a></div>'
     if meta["partial"]:
         changes += "<p>部分未更新</p>"
     if not changes:
         changes = "今日无重要变化" if meta["partial"] is False else "暂无确认的变化摘要"
     visible = []
+    market = max((q["date"] for c in companies for code in symbols(c)
+                  if valid_quote(q := prices.get(code))), default=None)
+    latest = max((r.get("accepted_at") or r["date"] for r in data["research"]), default="")
+    if "T" in latest:
+        latest = datetime.fromisoformat(latest.replace("Z", "+00:00")).astimezone(
+            timezone(timedelta(hours=8))).strftime("%m-%d %H:%M")
     page = Template((ROOT / "templates/index.html.tmpl").read_text()).substitute(
         generated=escape(generated), changes=changes, research=research, ai=ai,
-        market=escape(meta["market_date"] or "未知"), session=escape(meta["session"] or ""),
-        research_time=escape(max((r.get("accepted_at", r["date"]) for r in data["research"]), default="未知")),
-        published=escape(meta["receipts"][-1]["published_at"] if meta["receipts"] else "未知"),
+        market=f"行情截至 {market[5:]} 收盘" if market else "行情暂缺",
+        research_time=escape(latest or "未知"),
         pool_count=len(companies), companies="".join(company(c, data, visible, prices) for c in companies))
     return bounded(page.encode()), visible
 

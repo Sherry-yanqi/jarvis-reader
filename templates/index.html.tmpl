@@ -15,33 +15,69 @@ nav{display:flex;justify-content:space-around;position:sticky;top:0;background:#
 a{color:#126760;text-underline-offset:4px;display:inline-block;padding:6px 4px}nav a{font-weight:650;text-decoration:none;font-size:14px;padding:14px 0}
 h2{font-size:21px;margin:30px 0 12px}h2 small{float:right;font:14px/2 monospace;color:#526763}
 section,details{scroll-margin-top:62px}details,article{background:white;margin:10px 0;padding:16px;border-radius:14px;border:1px solid #e0e6df}
-summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:before{content:"＋";float:right;color:#147368}details[open]>summary:before{content:"−"}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:before{content:"▾";float:right;color:#62728a}details[open]>summary:before{content:"▴"}
 summary span,small{display:block;color:#506869;font-size:13px}
 p{margin:10px 0}h3{margin:6px 0;font-size:17px}em{font-style:normal;color:#126760;font-weight:600}
-aside{padding:12px;background:#edf6f3;border-radius:10px;margin:12px 0}footer{padding:25px 0;font-size:13px;color:#506869}
+aside{padding:12px;background:#edf6f3;border-radius:10px;margin:12px 0}footer{padding:25px 0;font-size:13px;color:#35464e}
 
-.company-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.company-heading>b{min-width:0;flex:1}
-.quotes{flex:0 0 auto;max-width:100%}.quote{display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}.quote span{color:inherit;font-size:inherit}.quote svg{width:62px;height:24px;flex:none}.quote time{color:#506869}
-.status{padding:3px 8px;border-radius:6px;margin-top:8px}.positive{color:#14532d;background:#f0fdf4;border-color:#15803d}.neutral{color:#78350f;background:#fffbeb;border-color:#b45309}.negative{color:#991b1b;background:#fff1f2;border-color:#b91c1c}
-.node{border-left-width:4px}.node b{font-size:14px}.node p{font-size:14px}.node small{color:inherit}.node summary:before{color:inherit}.history-note{color:#526763;font-size:12px}.up{color:#b91c1c}.down{color:#15803d}
-@media(max-width:540px){.company-heading>b{font-size:14px}.quote{font-size:10px}.quote svg{width:40px}}
-@media(prefers-color-scheme:dark){body,nav{background:#122024;color:#e7eeeb}details,article{background:#1c2c30;border-color:#526763}aside{background:#213d3b}small,summary span,.history-note,.quote time{color:#c1d4cc}a,em{color:#80ded0}.positive{background:#123523;color:#b5f4cb;border-color:#6ed697}.neutral{background:#382c13;color:#ffe0a1;border-color:#e5b45c}.negative{background:#3a1d23;color:#ffc3cb;border-color:#fb8b9e}.up{color:#ff9b9b}.down{color:#85e8a9}}
+.company-heading>b{display:block;line-height:1.5}
+.quotes{margin:8px 0;border-top:1px solid #8796a444}
+.quote{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:2px 8px;padding:6px 0;border-bottom:1px solid #8796a444;font-size:12px;font-variant-numeric:tabular-nums}
+.quote span{margin-right:auto;font-size:inherit}.quote strong,.quote time,code{white-space:nowrap}
+.quote time,.quote span,.flat{color:#485869}code{font:inherit}
+.latest{margin-top:6px}.status{padding:7px 9px;border-radius:8px;border-left:3px solid;line-height:1.7}
+.badge{display:inline-block;color:inherit;border:1px solid;border-radius:20px;padding:0 6px;font-weight:650;margin-right:6px;white-space:nowrap;font-size:12px}
+.positive{color:#155397;background:#edf5ff;border-color:#337cc2}
+.neutral{color:#465467;background:#f1f3f6;border-color:#788598}
+.negative,.caution{color:#894000;background:#fff4e4;border-color:#ce720d}
+.node{border-left-width:4px}.node b,.node p{font-size:14px}.node small,.node summary:before{color:inherit}.history-note{color:#526763;font-size:12px}
+.up{color:#b91c1c}.down{color:#137038}
+.legend{font-size:13px;line-height:1.9;margin:12px 0}
+nav a[aria-current]{box-shadow:inset 0 -3px currentColor;color:#155397}
+@media(max-width:540px){
+ main{padding:10px}details,article{padding:12px}header{padding:14px}
+ header div{font-size:clamp(10px,3vw,13px)}.legend{font-size:12px}
+ .quote{gap:2px 5px}.quote strong{font-size:12px}
+}
+@media(max-width:370px){.quote span{width:100%}.quote{padding:4px 0}}
+@media(prefers-color-scheme:dark){
+ body,nav{background:#122024;color:#e7eeeb}details,article{background:#1c2c30;border-color:#526763}aside{background:#213d3b}
+ small,summary span,.history-note,.quote time,.quote span,.flat,footer,h2 small{color:#d1dce6}a,em{color:#80ded0}
+ .positive,nav a[aria-current]{background:#172f51;color:#aed6ff;border-color:#76baff}
+ .neutral{background:#303945;color:#e1e6ed;border-color:#aabaCC}
+ .negative,.caution{background:#402a16;color:#ffd59c;border-color:#ffaf56}
+ .up{color:#ff9b9b}.down{color:#85e8a9}
+}
 </style>
 </head>
 <body><main>
-<header><small>JARVIS　 /　 RESEARCH　 2.1</small><h1>研究日报</h1>
-<div>日报生成　<time id="stamp">$generated</time></div>
-<div>构建时最近成功发布　$published</div>
-<div>行情日期　$market　$session</div><div>研究更新　$research_time</div>
-<div id="age"></div></header>
+<header><small>JARVIS　 /　 RESEARCH　 2.2</small><h1>研究日报</h1>
+<div>$market · 研究更新北京时间 $research_time</div>
+<time hidden id="stamp">$generated</time><div id="age"></div></header>
+<div class="legend">变更标注：蓝=通过/正向、橙=警告/校准、灰=等待/中性<br>股价涨跌：红涨绿跌（▲+ 涨、▼− 跌、→ 平）</div>
 <nav><a href="#pool">公司观察池</a><a href="#research">核心投研</a><a href="#ai">海外 AI</a></nav>
 <section><h2>今日重要变化</h2>$changes</section>
-<section id="pool"><h2>公司观察池 <small>共 $pool_count 家</small></h2>$companies</section>
+<section id="pool"><h2>公司观察池 <small>共 $pool_count 个观察对象</small></h2>$companies</section>
 <section id="research"><h2>核心投研</h2>$research</section>
 <section id="ai"><h2>海外 AI <small>近 7 天</small></h2>$ai</section>
-<footer>运营说明 · 时间为 UTC。历史观点保留原判，不代表已验证。来源以原文为准，验真仅比较指定指标，不构成交易建议。发布回执在部署成功后记录，下次构建显示。</footer>
+<footer>运营说明 · 原判时间以 UTC 记录。历史观点保留原判，不代表已验证。来源以原文为准，验真仅比较指定指标，不构成交易建议。</footer>
 </main>
 <script>
+const tabs=Array.from(document.querySelectorAll('nav a'));
+function highlight(){
+ let active=tabs[0];
+ for(const tab of tabs){
+  if(document.querySelector(tab.hash).getBoundingClientRect().top<=80) active=tab;
+ }
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-2) active=tabs[tabs.length-1];
+ for(const tab of tabs){
+  if(tab===active) tab.setAttribute('aria-current','location');
+  else tab.removeAttribute('aria-current');
+ }
+}
+addEventListener('scroll',highlight,{passive:true});
+addEventListener('resize',highlight);
+highlight();
 function refresh(){
  const delta=Date.now()-Date.parse(document.querySelector('#stamp').textContent);
  const box=document.querySelector('#age');
