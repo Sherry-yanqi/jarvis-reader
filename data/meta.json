@@ -216,6 +216,10 @@
     "sync-bili-20261218-0146": {
       "hash": "88b90e919bd26f28cadd349a4a1e8e1de9e61251ef8dbe6551974826d4f5dce3",
       "accepted_at": "2026-12-18T06:45:40Z"
+    },
+    "sync-bili-nosub-20261218-0205": {
+      "hash": "ecfe90d3ed706ca4f279f2416c08a56235b76bc860bcf6bbb4a8f3eb84dd921e",
+      "accepted_at": "2026-12-18T06:45:43Z"
     }
   },
   "receipts": [
@@ -442,11 +446,10 @@
     }
   ],
   "highlights": [
-    "res-bili-skydive-robot-20261218",
-    "res-bili-memory-20261218",
-    "res-bili-hsbc-2027-20261218"
+    "res-bili-ms-fed-2027-20261218",
+    "res-bili-us-grid-clean-20261218"
   ],
-  "as_of": "2026-12-18T01:45:00Z",
+  "as_of": "2026-12-18T02:04:00Z",
   "market_date": "2026-12-18",
   "session": "交易日",
   "partial": false
