@@ -612,5 +612,25 @@
     "source": "https://x.com/jordanalis24q/status/2131740603788767584",
     "batch": "sync-grok-x-20261218-0049",
     "accepted_at": "2026-12-18T00:57:18Z"
+  },
+  {
+    "id": "ai-noel-agent-gates-20261217",
+    "date": "2026-12-17",
+    "category": "系统优化",
+    "title": "2800美元Mac mini跑24/7 Agent踩坑录：路由静默失效48小时烧300美元",
+    "summary": "定调：靠提示词治不住AI幻觉和烧钱，必须用硬结构闸门锁死路由和工具路径。作者Noel DeLisle用Mac mini跑4个OpenClaw子Agent自动开PR，结果踩了三个真坑：一是配置文件写错routing键静默失效，子Agent全走云端Claude两天烧掉300美元；二是编排模型没调接口却凭空编造推文链接和API密钥；三是规则没写死工具路径，情报Agent自己跑去社区装了带毒技能。对照咱们当前架构非常值当抄作业：后续改完便宜模型路由必须查真实日志和账单验真、写死工具路径不让Agent乱找、关键汇报必须附原始命令输出（已静默记入2027-01-01优化待办池）。",
+    "source": "https://noeldelisle.substack.com/p/i-built-a-2800-mac-mini-into-a-247",
+    "batch": "sync-muse-fixed-20261218-0051",
+    "accepted_at": "2026-12-18T00:57:21Z"
+  },
+  {
+    "id": "ai-neeraj-prod-agent-20261217",
+    "date": "2026-12-17",
+    "category": "系统优化",
+    "title": "生产级Agent避坑账本：前缀放时间戳会让77%缓存折扣直接归零",
+    "summary": "定调：演示永远能跑、生产才见真章，多数多Agent拆分其实是在花钱买协调税。工程师Neeraj Sharma算了三笔硬账：一是Agent每轮重发全历史，轮次翻倍成本乘3.3，靠前缀缓存能把20轮成本从1.05美元压到0.24美元（省77%），但往系统提示词前部塞一个日期时间戳就会让缓存直接归零；二是多Agent通常比单Agent多耗3到10倍Token，必须满足权限不同、上下文独立、故障隔离等4个以上条件才值得拆；三是定时任务要设步数/Token/时长三重预算加无进展停滞检测，写操作必须带幂等键。对咱们系统直接有用：保持定时提示词前缀稳定、给雷达任务加三重熔断（已静默入池待审）。",
+    "source": "https://neeraj0786.substack.com/p/i-ship-ai-agents-for-a-living-the",
+    "batch": "sync-muse-fixed-20261218-0051",
+    "accepted_at": "2026-12-18T00:57:21Z"
   }
 ]

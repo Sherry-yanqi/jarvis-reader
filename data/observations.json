@@ -334,5 +334,18 @@
     "comment": "智谱2026上半年营收近9.54亿元，同比增长399.7%（开放平台及API收入约8.25亿元）。",
     "batch": "metrics-repair-20261217",
     "accepted_at": "2026-12-17T01:14:39Z"
+  },
+  {
+    "id": "obs-hikvision-q3-inv-20261217",
+    "company": "wl-hikvision",
+    "metric": "2026Q3期末存货",
+    "unit": "亿元",
+    "period": "2026Q3",
+    "value": 333.34,
+    "stage": "interim",
+    "disclosed_at": "2026-10-17T00:00:00Z",
+    "source": "https://static.cninfo.com.cn/finalpage/2026-10-17/1225607861.PDF",
+    "batch": "sync-muse-fixed-20261218-0051",
+    "accepted_at": "2026-12-18T00:57:21Z"
   }
 ]
