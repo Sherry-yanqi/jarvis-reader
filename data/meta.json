@@ -224,6 +224,10 @@
     "research-20261218-2004": {
       "hash": "62a3804df3ad912690eaa386d9bb8663934139bfb5fa5df803cd37cabc9e0f38",
       "accepted_at": "2026-12-18T13:19:17Z"
+    },
+    "sync-muse-radar-20261218-2124": {
+      "hash": "9dd99a33e02f742226cd4c2588d750fa4c49b2b5caa0b61a8fd439a1b1a8816b",
+      "accepted_at": "2026-12-18T14:02:06Z"
     }
   },
   "receipts": [
@@ -517,9 +521,11 @@
     }
   ],
   "highlights": [
-    "res-lead-baofeng-pe-20261218"
+    "res-radar-dividend-20261218",
+    "res-radar-hstech-20261218",
+    "res-radar-ubs-us-20261218"
   ],
-  "as_of": "2026-12-18T12:03:00Z",
+  "as_of": "2026-12-18T13:22:00Z",
   "market_date": "2026-12-18",
   "session": "交易日",
   "partial": false
