@@ -228,6 +228,10 @@
     "sync-muse-radar-20261218-2124": {
       "hash": "9dd99a33e02f742226cd4c2588d750fa4c49b2b5caa0b61a8fd439a1b1a8816b",
       "accepted_at": "2026-12-18T14:02:06Z"
+    },
+    "ai-daily-20261219-0913": {
+      "hash": "77107360f371b6839bc7b2bb7f45621e852b9e6f0cbfb046ad473961a384fb7e",
+      "accepted_at": "2026-12-19T02:20:13Z"
     }
   },
   "receipts": [
@@ -587,12 +591,12 @@
     }
   ],
   "highlights": [
-    "res-radar-dividend-20261218",
-    "res-radar-hstech-20261218",
-    "res-radar-ubs-us-20261218"
+    "ai-daily-20261219-always-on-agents",
+    "ai-daily-20261219-grokbot-micro-biz",
+    "ai-daily-20261219-xhs-ai-crutch-debate"
   ],
-  "as_of": "2026-12-18T13:22:00Z",
+  "as_of": "2026-12-19T01:13:00Z",
   "market_date": "2026-12-18",
-  "session": "交易日",
-  "partial": false
+  "session": null,
+  "partial": true
 }
