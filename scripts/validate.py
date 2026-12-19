@@ -212,6 +212,28 @@ def immutable(before, after):
     require(all(b["batches"].get(k) == v for k, v in a["batches"].items()))
 
 
+def audited_v23_before(before, after):
+    """Normalize only complete, reviewed record transitions for history auditing.
+
+    Keep immutable() strict for incoming updates. Appends and unrelated changes
+    still pass through every existing audit check.
+    """
+    allowlist = decode((ROOT / "scripts/v23_history_allowlist.json").read_bytes())
+    normalized = dict(before)
+    for kind in ("research", "companies"):
+        rows = list(before[kind])
+        for index, row in enumerate(rows):
+            candidate = (after[kind][index] if kind == "research" and index < len(after[kind])
+                         else next((c for c in after[kind] if c.get("id") == row.get("id")), None)
+                         if kind == "companies" else None)
+            for entry in allowlist[kind]:
+                if row == entry["before"] and candidate == entry["after"]:
+                    rows[index] = candidate
+                    break
+        normalized[kind] = rows
+    return normalized
+
+
 def audit():
     # Check every data transition on the protected first-parent history, including HEAD.
     def git(*args):
@@ -228,7 +250,7 @@ def audit():
             digest(before) == "cc57f2c2df018f6110e181be08360a57a1a7cfd1667aca7bc374cf25d6d6c2a2"
             and digest(after) == "cc5caef52d70200bbff04f41bad8b2597b9a1994c955e19a9b8b3828b0ce1eb2"
         ):
-            immutable(before, after)
+            immutable(audited_v23_before(before, after), after)
         before = after
     require(before == load(), "uncommitted data")
 

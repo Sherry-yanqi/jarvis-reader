@@ -470,8 +470,8 @@
     "condition": "动手条件：盯特斯拉官方季度更新、国内零部件厂实质定点公告与扩建工厂的预算，回调到合理估值再分批看｜撤退红线：若特斯拉2027年量产节奏再度推迟或定点落空，果断止盈避雷。",
     "source": "https://www.bilibili.com/video/BV111Ckz9EGC",
     "companies": [
-      "wl-robotics",
-      "wl-hk-robotics"
+      "wl-hk-robotics",
+      "wl-robotics"
     ],
     "batch": "bili-backfill-20261216-01",
     "accepted_at": "2026-12-16T17:52:03Z"
@@ -512,7 +512,8 @@
       "wl-cmb"
     ],
     "batch": "bili-backfill-20261216-01",
-    "accepted_at": "2026-12-16T17:52:03Z"
+    "accepted_at": "2026-12-16T17:52:03Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "sig-20261213-bili-consumer-growth",
@@ -550,7 +551,8 @@
       "wl-baofeng"
     ],
     "batch": "bili-backfill-20261216-01",
-    "accepted_at": "2026-12-16T17:52:03Z"
+    "accepted_at": "2026-12-16T17:52:03Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "sig-20261212-bili-chem",
@@ -564,7 +566,8 @@
       "wl-baofeng"
     ],
     "batch": "bili-backfill-20261216-01",
-    "accepted_at": "2026-12-16T17:52:03Z"
+    "accepted_at": "2026-12-16T17:52:03Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "sig-20261211-bili-ai-compute",
@@ -615,11 +618,12 @@
     "condition": "动手条件：核查工信部正式文件及汇川、中控等工控龙头AI软件与自动化订单增速｜撤退红线：若下游制造业买设备建厂预算持续收缩、工业软件签单停滞，下调预期。",
     "source": "https://www.bilibili.com/video/BV1s7CqzBEwE",
     "companies": [
-      "wl-robotics",
-      "wl-inovance"
+      "wl-inovance",
+      "wl-robotics"
     ],
     "batch": "bili-backfill-20261216-01",
-    "accepted_at": "2026-12-16T17:52:03Z"
+    "accepted_at": "2026-12-16T17:52:03Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "sig-20261209-bili-robot-rally",
@@ -630,8 +634,8 @@
     "condition": "动手条件：以特斯拉官方发布硬件规格与上市公司正式定点/产能公告为准，回调后分批看核心卡位环节｜撤退红线：若三代机灵巧手降配或丝杠路线改向，立刻重估零部件估值。",
     "source": "https://www.bilibili.com/video/BV1UeCbz9EvQ",
     "companies": [
-      "wl-robotics",
-      "wl-hk-robotics"
+      "wl-hk-robotics",
+      "wl-robotics"
     ],
     "batch": "bili-backfill-20261216-01",
     "accepted_at": "2026-12-16T17:52:03Z"
@@ -645,8 +649,8 @@
     "condition": "动手条件：以年报/季报里各家机器人业务真实营收与毛利率为准，不按口述调研数字直接给高估值｜撤退红线：若本体厂出货不及预期导致零部件放量推迟，及时收缩。",
     "source": "https://www.bilibili.com/video/BV1LGCVz9EDt",
     "companies": [
-      "wl-robotics",
-      "wl-hk-robotics"
+      "wl-hk-robotics",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
     "accepted_at": "2026-12-16T23:07:38Z"
@@ -660,12 +664,13 @@
     "condition": "动手条件：区分主题博弈与业绩兑现，优先盯禾赛激光雷达装车量与灵巧手核心定点｜撤退红线：若板块估值脱离业绩支撑且无新定点公告，避免高位追涨。",
     "source": "https://www.bilibili.com/video/BV1zXCKzVE1Z",
     "companies": [
-      "wl-robotics",
       "wl-hk-robotics",
-      "wl-inovance"
+      "wl-inovance",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
-    "accepted_at": "2026-12-16T23:07:38Z"
+    "accepted_at": "2026-12-16T23:07:38Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "sig-20261206-bili-robot-models",
@@ -676,8 +681,8 @@
     "condition": "动手条件：跟踪头部大厂（特斯拉、阿里、英伟达、DeepMind）世界模型与VLA在真实仓储/产线的跨场景复用进展｜撤退红线：若Sim-to-Real鸿沟长期无解、跨厂部署仍需重度人工调试，压低远期渗透率假设。",
     "source": "https://www.bilibili.com/video/BV12rCMzbE1n",
     "companies": [
-      "wl-robotics",
-      "wl-hstech"
+      "wl-hstech",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
     "accepted_at": "2026-12-16T23:07:38Z"
@@ -705,8 +710,8 @@
     "condition": "动手条件：跟踪端侧大模型推理芯片迭代与单次物理任务推理成本能否降到商业可用线｜撤退红线：若通用大模型在真实物理操作中幻觉率居高不下、无法收敛，回归垂直工控路线。",
     "source": "https://www.bilibili.com/video/BV1PN1RztEfJ",
     "companies": [
-      "wl-robotics",
-      "wl-hk-llm"
+      "wl-hk-llm",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
     "accepted_at": "2026-12-16T23:07:38Z"
@@ -734,8 +739,8 @@
     "condition": "动手条件：核对优必选等整机厂真实交付确认收入与一级零部件厂在手订单｜撤退红线：若北交所或小票成交占比过热且财报持续看不到机器人收入，果断落袋。",
     "source": "https://www.bilibili.com/video/BV1ph1yzfE5a",
     "companies": [
-      "wl-robotics",
-      "wl-hk-robotics"
+      "wl-hk-robotics",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
     "accepted_at": "2026-12-16T23:07:38Z"
@@ -749,11 +754,12 @@
     "condition": "动手条件：反弹后淘汰纯情绪票，保留有海外真实订单或光通信/检测设备业绩支撑的标的｜撤退红线：若后续成交量萎缩且基本面订单证伪，逢反抽减仓。",
     "source": "https://www.bilibili.com/video/BV1VS1yz2Exn",
     "companies": [
-      "wl-robotics",
-      "wl-inovance"
+      "wl-inovance",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
-    "accepted_at": "2026-12-16T23:07:38Z"
+    "accepted_at": "2026-12-16T23:07:38Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "sig-20261125-bili-industrial-gap",
@@ -764,11 +770,12 @@
     "condition": "动手条件：盯2027年应用端真实复购率与汇川等工控厂OEM订单月度增速｜撤退红线：若制造业景气继续走弱导致OEM需求转负、AI新增占比停滞，下调工控弹性预期。",
     "source": "https://www.bilibili.com/video/BV1kZyrzSECr",
     "companies": [
-      "wl-robotics",
-      "wl-inovance"
+      "wl-inovance",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
-    "accepted_at": "2026-12-16T23:07:38Z"
+    "accepted_at": "2026-12-16T23:07:38Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "sig-20261123-bili-halo-cost",
@@ -779,8 +786,8 @@
     "condition": "动手条件：核查优必选、宇树等官方技术报告对降本数据的实证，以及数据公司的真实大客户合同｜撤退红线：若降本仅停留在实验室单一桌面场景、真实产线无法复现，剔除估值溢价。",
     "source": "https://www.bilibili.com/video/BV15ayDz8EHg",
     "companies": [
-      "wl-robotics",
-      "wl-hk-robotics"
+      "wl-hk-robotics",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
     "accepted_at": "2026-12-16T23:07:38Z"
@@ -794,8 +801,8 @@
     "condition": "动手条件：成长端等情绪企稳看有真实订单的机器人与存储设备，防守端看轨交招标与股息率｜撤退红线：若存储合约价继续下修或轨交招标放缓，调整进攻与防守配比。",
     "source": "https://www.bilibili.com/video/BV1Z6yLzKECo",
     "companies": [
-      "wl-robotics",
-      "wl-hk-robotics"
+      "wl-hk-robotics",
+      "wl-robotics"
     ],
     "batch": "bili-robot-archive-20261216-02",
     "accepted_at": "2026-12-16T23:07:38Z"
@@ -837,12 +844,13 @@
     "condition": "等股价回落，再查一季报里新设备是否投用、是否批量交货。若试制或芯片安装延期，供应商仍只送样，就继续等。",
     "source": "https://www.bilibili.com/video/BV1fPmSzzETQ",
     "companies": [
-      "wl-robotics",
       "wl-hk-robotics",
-      "wl-inovance"
+      "wl-inovance",
+      "wl-robotics"
     ],
     "batch": "sync-bili-20261217-0205",
-    "accepted_at": "2026-12-17T03:20:24Z"
+    "accepted_at": "2026-12-17T03:20:24Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "bili-20261217-us-capex-sox",
@@ -907,8 +915,8 @@
     "condition": "等双方公布延期安排和芯片限制细则。若没有加码，港股科技股回到前期低点再分批看。若税率升至 40% 或关键设备断供，减少持股。",
     "source": "https://www.bilibili.com/video/BV1mhmQzfEV8",
     "companies": [
-      "wl-hstech",
-      "wl-hk-gpu"
+      "wl-hk-gpu",
+      "wl-hstech"
     ],
     "batch": "sync-xiaobai-20261217-0246",
     "accepted_at": "2026-12-17T03:20:26Z"
@@ -925,7 +933,8 @@
       "wl-cmb"
     ],
     "batch": "sync-xiaobai-20261217-0246",
-    "accepted_at": "2026-12-17T03:20:26Z"
+    "accepted_at": "2026-12-17T03:20:26Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "baofeng-20261217-profit-fit-forecast",
@@ -939,7 +948,8 @@
       "wl-baofeng"
     ],
     "batch": "forecast-baofeng-20261217-0636",
-    "accepted_at": "2026-12-17T10:01:45Z"
+    "accepted_at": "2026-12-17T10:01:45Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-forecast-catl-20261217",
@@ -953,7 +963,8 @@
       "wl-catl"
     ],
     "batch": "forecast-5stocks-custom-20261217-1004",
-    "accepted_at": "2026-12-17T10:09:32Z"
+    "accepted_at": "2026-12-17T10:09:32Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-forecast-inovance-20261217",
@@ -967,7 +978,8 @@
       "wl-inovance"
     ],
     "batch": "forecast-5stocks-custom-20261217-1004",
-    "accepted_at": "2026-12-17T10:09:32Z"
+    "accepted_at": "2026-12-17T10:09:32Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-forecast-mindray-20261217",
@@ -1009,7 +1021,8 @@
       "wl-cmb"
     ],
     "batch": "forecast-5stocks-custom-20261217-1004",
-    "accepted_at": "2026-12-17T10:09:32Z"
+    "accepted_at": "2026-12-17T10:09:32Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-new-zijin-20261217",
@@ -1019,9 +1032,12 @@
     "meaning": "眼前关键节点：接下来 1-2 个季度盯死两件事——一是 2027 年 3 月年报与一季报里铜金产量能否维持小幅增长、成本有没有被通胀推高；二是国际铜价和金价走势（铜看全球电网与数据中心用电需求，金看美联储降息节奏）。按近五年线性回归拟合度 72.4%（平均误差 2.96 元），现价 25.25 元已跌到近五年估值的低位区，安全垫明显比高位厚得多。",
     "condition": "动手条件：23-26 元区间适合分批下跌时吸纳，当作资源板块的底子慢慢攒；跌到 22 元附近（贴近 52 周低点 22.56 元）可加大关注。撤退红线：若国际铜价跌破 7500 美元/吨或单季归母净利同比由正转负，暂停加仓。",
     "source": "https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=601899&id=12658030",
-    "companies": [],
+    "companies": [
+      "wl-zijin"
+    ],
     "batch": "new3-picks-20261217-1515",
-    "accepted_at": "2026-12-17T15:15:00Z"
+    "accepted_at": "2026-12-17T15:15:00Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-new-innolight-20261217",
@@ -1031,9 +1047,12 @@
     "meaning": "眼前关键节点：接下来 1-2 个季度盯死北美大厂 2027 年机房建设预算、800G 与 1.6T 高速光模块出货占比，以及贸易关税政策变化。三季报虽然赚了 222 亿，但经营现金流只有 80.08 亿，明显落后于账面利润，说明高速扩产备货占用资金不少，2027 年 3-4 月年报和一季报必须盯紧回款速度。",
     "condition": "动手条件：458 元现价不算贵，但弹性剧烈，不建议一把梭，耐心等回踩 380-430 元（接近 52 周低点 377.96 元）再分批小仓位切入。撤退红线：若北美云厂商下调 2027 年硬件采购预算或公司单季营收环比转跌，立即停止跟踪。",
     "source": "https://vip.stock.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=300308&id=12679745",
-    "companies": [],
+    "companies": [
+      "wl-innolight"
+    ],
     "batch": "new3-picks-20261217-1515",
-    "accepted_at": "2026-12-17T15:15:00Z"
+    "accepted_at": "2026-12-17T15:15:00Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-new-cmes-20261217",
@@ -1043,9 +1062,12 @@
     "meaning": "眼前关键节点：接下来 1-2 个季度不看财报里的老黄历，只盯每天的实时运价——中东到远东油轮日租金（VLCC/TD3C）和干散货指数（BDI）。历史经验表明航运股买在亏损高市盈率时、卖在利润爆棚低市盈率时，现在 8.25 倍回本年数看似很便宜，其实已经隐含了很高的运价预期；近三年拟合度 97.5%（误差 0.48 元）主要因为处在上升段，一旦运价回头跌得也快。",
     "condition": "动手条件：14.94 元现价离中性目标 15.76 元只差 5.5%，空间偏薄不追高；等运价淡季回调砸出 11-12.5 元区间再考虑分批接。撤退红线：若油轮日租金连续两个月回落到 3 万美元/天以下，停止盯盘等待下轮周期。",
     "source": "https://m.sohu.com/a/1094051677_260616",
-    "companies": [],
+    "companies": [
+      "wl-cmes"
+    ],
     "batch": "new3-picks-20261217-1515",
-    "accepted_at": "2026-12-17T15:15:00Z"
+    "accepted_at": "2026-12-17T15:15:00Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-dec-hkgpu-20261217",
@@ -1129,13 +1151,14 @@
       "wl-baofeng"
     ],
     "batch": "decision-all11-history-20261217-1515",
-    "accepted_at": "2026-12-17T15:15:04Z"
+    "accepted_at": "2026-12-17T15:15:04Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-dec-catl-20261217",
     "date": "2026-12-17",
     "title": "宁德时代｜决策复盘：利润连创新高但消费税压估值，200 元下分批慢买",
-    "fact": "【现价与结论：206.87 元/市盈率 10.8x/股息 4.05%（200 元下分批慢买）】历史节点复盘：宁德过去三年业绩兑现度极高——净利从 2023 年 441 亿、2024 年 507 亿一路干到 2025 年 722 亿，2026 前三季更是赚了 645.3 亿（年化 860 亿）。但股价却从 52 周高点 468.75 元跌回 206.87 元，核心原因有两个：一是 2026 年 9 月 1 日起电池开征 2% 消费税，Q3 单季净利 212.5 亿受压制；二是体量太大后市场怕明年增速掉回个位数，直接把估值砸到 10.8 倍（历史规律显示其估值高度绑死利润增速）。",
+    "fact": "【现价与结论：206.87 元/市盈率 10.8x/股息 4.05%（200 元下分批慢买）】历史节点复盘：宁德过去三年业绩兑现度极高——净利从 2023 年 441 亿、2024 年 507 亿一路干到 2025 年 722 亿，2026 前三季更是赚了 645.3 亿（年化 860 亿）。但股价却从 52 周高点 468.75 元跌回 206.87 元，核心原因有两个：一是 2026 年 9 月 1 日起电池开征 2% 消费税，Q3 单季归母净利 212.46 亿（+14.54%）受压制；二是体量太大后市场怕明年增速掉回个位数，直接把估值砸到 10.8 倍（历史规律显示其估值高度绑死利润增速）。",
     "meaning": "眼前关键节点：2027 年 3-4 月年报及一季报是分水岭——市场要看电池消费税能不能顺利传导给下游车企，以及 2027 年净利增速能不能稳在 15% 以上。如果能稳住 15%+，估值就会从 10 倍修回 13-14 倍；如果掉到个位数，10 倍就是常态，好在 4.05% 股息率已经托住了下方空间。",
     "condition": "动手条件：200 元以下分批下跌时配置当高息龙头拿，跌破 185 元加大筹码；回升确认后大行情等一季报确认增速重回 15%+。撤退红线：若 2027 年单季净利跌破 180 亿且同比转负，停止加仓。",
     "source": "https://m.sohu.com/a/1107372726_217394",
@@ -1143,7 +1166,8 @@
       "wl-catl"
     ],
     "batch": "decision-all11-history-20261217-1515",
-    "accepted_at": "2026-12-17T15:15:04Z"
+    "accepted_at": "2026-12-17T15:15:04Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-dec-inovance-20261217",
@@ -1157,7 +1181,8 @@
       "wl-inovance"
     ],
     "batch": "decision-all11-history-20261217-1515",
-    "accepted_at": "2026-12-17T15:15:04Z"
+    "accepted_at": "2026-12-17T15:15:04Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-dec-mindray-20261217",
@@ -1191,7 +1216,7 @@
     "id": "res-dec-cmb-20261217",
     "date": "2026-12-17",
     "title": "招商银行｜决策复盘：业绩稳如定海神针，42 元安心吃息、38 元下再加",
-    "fact": "【现价与结论：42.09 元/市盈率 7.2x/股息 4.75%（拿着吃息，跌破 38 元再加）】历史节点复盘：2023 年地产恐慌时招行曾被错杀到 27.6 元（股息率飙到 7.1%），但过去三年用铁一样的业绩证明了资产质量——净利从 2023 年 1466 亿稳步爬到 2025 年 1502 亿，2026 前三季营收 2649 亿（+2.38%）、净利 1165 亿，不良率稳死在 0.94%、拨备覆盖率高达 391.8%，还落实了 35% 中期分红。股价稳步修复到 42.09 元，完全按国债收益率+固定利差的类债券逻辑走。",
+    "fact": "【现价与结论：42.09 元/市盈率 7.2x/股息 4.75%（拿着吃息，跌破 38 元再加）】历史节点复盘：2023 年地产恐慌时招行曾被错杀到 27.6 元（股息率飙到 7.1%），但过去三年用铁一样的业绩证明了资产质量——净利从 2023 年 1466 亿稳步爬到 2025 年 1502 亿，2026 前三季营收 2,648.52 亿（+5.34%，Q3 单季 +6.41%）、归母净利 1,164.76 亿（+2.38%，Q3 单季 +3.06%），不良率稳死在 0.94%、拨备覆盖率高达 391.8%，还落实了 35% 中期分红。股价稳步修复到 42.09 元，完全按国债收益率+固定利差的类债券逻辑走。",
     "meaning": "眼前关键节点：2027 年 3 月年报盯紧三项核心指标——净息差能不能止跌、零售贷款（按揭/消费贷）不良率有没有抬头、以及全年分红率能否稳在 35% 以上。只要不恶化，4.75% 股息就是极稳的防守工具。",
     "condition": "动手条件：已持有安心吃息，不用折腾；新资金想买等跌破 38 元（股息率超 5.5%）再动手，平时别指望它走大涨行情。撤退红线：若零售不良率明显跳升导致利润下滑或分红缩水，重新评估。",
     "source": "https://m.jiemian.com/article/15273818.html",
@@ -1199,7 +1224,8 @@
       "wl-cmb"
     ],
     "batch": "decision-all11-history-20261217-1515",
-    "accepted_at": "2026-12-17T15:15:04Z"
+    "accepted_at": "2026-12-17T15:15:04Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-redteam-zijin-20261217",
@@ -1209,9 +1235,12 @@
     "meaning": "眼前关键节点与估值压力测算：别被 9 倍多市盈率骗了，那是金属高点利润算出来的，账面净资产倍数其实高达 3.1 倍。静态压力测算显示，只要铜价和金价各跌 20%（历史上铜金跌两成并不罕见），归母净利就会缩水约三成到 500 亿左右，市盈率立刻升回 13.5 倍；如果市场情绪跟着变冷只给 8 倍，股价对应 15-17 元。此外 2026 自然年分红每股 0.80 元对应真实股息率 3.17%（非 3.60%），回购也用于员工激励而非注销。接下来盯紧 2027 年 3 月年报和一季报的真实产量、单位成本涨幅，以及国际铜金现货价。",
     "condition": "动手条件（较初版收紧）：25 元以上只看不动；跌破 24 元下第一批（三分之一），22 元附近下第二批，最后三分之一等年报和一季报验收产量与成本后再定。撤退红线（触发一条暂停下一批，触发两条停手重估）：国际铜价跌破 7500 美元/吨、金价跌破 900 元/克、单季净利同比转负、铜金单位成本涨幅超 10%、碳酸锂跌回 7 万元/吨以下，或主力矿山再出停产事故。",
     "source": "https://www.zjky.cn/upload/file/2026/10/23/6d85a06e7c1b45f5b843eea9db9447e3.pdf",
-    "companies": [],
+    "companies": [
+      "wl-zijin"
+    ],
     "batch": "sync-zijin-redteam-20261217-1542",
-    "accepted_at": "2026-12-17T16:42:15Z"
+    "accepted_at": "2026-12-17T16:42:15Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-broker-2027-20261217",
@@ -1266,7 +1295,8 @@
       "wl-inovance"
     ],
     "batch": "sync-bili-20261218-0146",
-    "accepted_at": "2026-12-18T06:45:40Z"
+    "accepted_at": "2026-12-18T06:45:40Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-bili-memory-20261218",
@@ -1328,7 +1358,8 @@
       "wl-catl"
     ],
     "batch": "sync-bili-nosub-20261218-0205",
-    "accepted_at": "2026-12-18T06:45:43Z"
+    "accepted_at": "2026-12-18T06:45:43Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-lead-baofeng-pe-20261218",
@@ -1342,7 +1373,8 @@
       "wl-baofeng"
     ],
     "batch": "research-20261218-2004",
-    "accepted_at": "2026-12-18T13:19:17Z"
+    "accepted_at": "2026-12-18T13:19:17Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-radar-dividend-20261218",
@@ -1356,7 +1388,8 @@
       "wl-cmb"
     ],
     "batch": "sync-muse-radar-20261218-2124",
-    "accepted_at": "2026-12-18T14:02:06Z"
+    "accepted_at": "2026-12-18T14:02:06Z",
+    "superseded_by": "2026-12-18"
   },
   {
     "id": "res-radar-hstech-20261218",
@@ -1383,5 +1416,199 @@
     "companies": [],
     "batch": "sync-muse-radar-20261218-2124",
     "accepted_at": "2026-12-18T14:02:06Z"
+  },
+  {
+    "id": "v23-financial-wl-catl",
+    "date": "2026-12-18",
+    "title": "宁德时代（300750）｜三季报口径校准",
+    "companies": [
+      "wl-catl"
+    ],
+    "fact": "2026Q3单季毛利率 20.69%；2026Q1-Q3累计毛利率 22.72%；2026Q1-Q3营业收入 4421.37亿元；2026Q1-Q3营收增速 56.19%；2026Q1-Q3归母净利润 645.30亿元；2026Q1-Q3归母净利润增速 31.60%；2026Q3归母净利润 212.46亿元；2026Q3归母净利润增速 14.54%",
+    "meaning": "采用本次工单提供的 Gemini 回查口径。",
+    "condition": "按唯一生效结论执行；新增冲突则暂缓审批。",
+    "financials": [
+      {
+        "metric": "单季毛利率",
+        "period": "2026Q3",
+        "value": 20.69,
+        "unit": "%",
+        "precision": 2,
+        "display": "20.69"
+      },
+      {
+        "metric": "累计毛利率",
+        "period": "2026Q1-Q3",
+        "value": 22.72,
+        "unit": "%",
+        "precision": 2,
+        "display": "22.72"
+      },
+      {
+        "metric": "营业收入",
+        "period": "2026Q1-Q3",
+        "value": 4421.37,
+        "unit": "亿元",
+        "precision": 2,
+        "display": "4421.37"
+      },
+      {
+        "metric": "营收增速",
+        "period": "2026Q1-Q3",
+        "value": 56.19,
+        "unit": "%",
+        "precision": 2,
+        "display": "56.19"
+      },
+      {
+        "metric": "归母净利润",
+        "period": "2026Q1-Q3",
+        "value": 645.3,
+        "unit": "亿元",
+        "precision": 2,
+        "display": "645.30"
+      },
+      {
+        "metric": "归母净利润增速",
+        "period": "2026Q1-Q3",
+        "value": 31.6,
+        "unit": "%",
+        "precision": 2,
+        "display": "31.60"
+      },
+      {
+        "metric": "归母净利润",
+        "period": "2026Q3",
+        "value": 212.46,
+        "unit": "亿元",
+        "precision": 2,
+        "display": "212.46"
+      },
+      {
+        "metric": "归母净利润增速",
+        "period": "2026Q3",
+        "value": 14.54,
+        "unit": "%",
+        "precision": 2,
+        "display": "14.54"
+      }
+    ],
+    "source": "https://www.cninfo.com.cn/"
+  },
+  {
+    "id": "v23-financial-wl-cmb",
+    "date": "2026-12-18",
+    "title": "招商银行（600036）｜三季报口径校准",
+    "companies": [
+      "wl-cmb"
+    ],
+    "fact": "2026Q1-Q3营业收入 2648.52亿元；2026Q1-Q3营收增速 5.34%；2026Q3营收增速 6.41%；2026Q1-Q3归母净利润 1164.76亿元；2026Q1-Q3归母净利润增速 2.38%；2026Q3归母净利润增速 3.06%",
+    "meaning": "采用本次工单提供的 Gemini 回查口径。",
+    "condition": "按唯一生效结论执行；新增冲突则暂缓审批。",
+    "financials": [
+      {
+        "metric": "营业收入",
+        "period": "2026Q1-Q3",
+        "value": 2648.52,
+        "unit": "亿元",
+        "precision": 2,
+        "display": "2648.52"
+      },
+      {
+        "metric": "营收增速",
+        "period": "2026Q1-Q3",
+        "value": 5.34,
+        "unit": "%",
+        "precision": 2,
+        "display": "5.34"
+      },
+      {
+        "metric": "营收增速",
+        "period": "2026Q3",
+        "value": 6.41,
+        "unit": "%",
+        "precision": 2,
+        "display": "6.41"
+      },
+      {
+        "metric": "归母净利润",
+        "period": "2026Q1-Q3",
+        "value": 1164.76,
+        "unit": "亿元",
+        "precision": 2,
+        "display": "1164.76"
+      },
+      {
+        "metric": "归母净利润增速",
+        "period": "2026Q1-Q3",
+        "value": 2.38,
+        "unit": "%",
+        "precision": 2,
+        "display": "2.38"
+      },
+      {
+        "metric": "归母净利润增速",
+        "period": "2026Q3",
+        "value": 3.06,
+        "unit": "%",
+        "precision": 2,
+        "display": "3.06"
+      }
+    ],
+    "source": "https://www.cninfo.com.cn/"
+  },
+  {
+    "id": "v23-financial-wl-mindray",
+    "date": "2026-12-18",
+    "title": "迈瑞医疗（300760）｜三季报口径校准",
+    "companies": [
+      "wl-mindray"
+    ],
+    "fact": "2026Q1-Q3营业收入 270.97亿元；2026Q1-Q3营收增速 4.89%；2026Q1-Q3归母净利润 71.84亿元；2026Q1-Q3归母净利润增速 -5.10%；2026Q1-Q3扣非净利润 72.57亿元",
+    "meaning": "采用本次工单提供的 Gemini 回查口径。",
+    "condition": "按唯一生效结论执行；新增冲突则暂缓审批。",
+    "financials": [
+      {
+        "metric": "营业收入",
+        "period": "2026Q1-Q3",
+        "value": 270.97,
+        "unit": "亿元",
+        "precision": 2,
+        "display": "270.97"
+      },
+      {
+        "metric": "营收增速",
+        "period": "2026Q1-Q3",
+        "value": 4.89,
+        "unit": "%",
+        "precision": 2,
+        "display": "4.89"
+      },
+      {
+        "metric": "归母净利润",
+        "period": "2026Q1-Q3",
+        "value": 71.84,
+        "unit": "亿元",
+        "precision": 2,
+        "display": "71.84"
+      },
+      {
+        "metric": "归母净利润增速",
+        "period": "2026Q1-Q3",
+        "value": -5.1,
+        "unit": "%",
+        "precision": 2,
+        "display": "-5.10"
+      },
+      {
+        "metric": "扣非净利润",
+        "period": "2026Q1-Q3",
+        "value": 72.57,
+        "unit": "亿元",
+        "precision": 2,
+        "display": "72.57"
+      }
+    ],
+    "source": "https://www.cninfo.com.cn/"
   }
 ]

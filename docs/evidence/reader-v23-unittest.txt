@@ -1,0 +1,70 @@
+test_archive_and_page (test_clean_history.CleanHistoryTests.test_archive_and_page) ... ::warning::page exceeds 350 KB
+ok
+test_history_still_locked (test_clean_history.CleanHistoryTests.test_history_still_locked) ... ok
+test_language (test_clean_history.CleanHistoryTests.test_language) ... ok
+test_source (test_clean_history.CleanHistoryTests.test_source) ... ok
+test_company_timeline (test_reader.Reader.test_company_timeline) ... ok
+test_full_text_and_labels (test_reader.Reader.test_full_text_and_labels) ... ok
+test_retained_highlights_and_archive (test_reader.Reader.test_retained_highlights_and_archive) ... ok
+test_corrupt_quote_and_atomic_cache (test_reader_v22.Prices.test_corrupt_quote_and_atomic_cache) ... ok
+test_fallback_failure_and_stale (test_reader_v22.Prices.test_fallback_failure_and_stale) ... ok
+test_intraday_removed_and_history_bounded (test_reader_v22.Prices.test_intraday_removed_and_history_bounded) ... ok
+test_provider_payloads_and_percentage (test_reader_v22.Prices.test_provider_payloads_and_percentage) ... ok
+test_symbols_and_new_targets (test_reader_v22.Prices.test_symbols_and_new_targets) ... ok
+test_named_legacy_research_reaches_new_company (test_reader_v22.Publication.test_named_legacy_research_reaches_new_company) ... ok
+test_price_only_change_triggers_release_without_new_mail (test_reader_v22.Publication.test_price_only_change_triggers_release_without_new_mail) ... ok
+test_full_sentences_legacy_and_escaping (test_reader_v22.ReaderV22.test_full_sentences_legacy_and_escaping) ... ok
+test_historical_price_is_dated_once (test_reader_v22.ReaderV22.test_historical_price_is_dated_once) ... ok
+test_language_gate (test_reader_v22.ReaderV22.test_language_gate) ... ok
+test_mobile_labels (test_reader_v22.ReaderV22.test_mobile_labels) ... ok
+test_observation_details_not_truncated (test_reader_v22.ReaderV22.test_observation_details_not_truncated) ... ok
+test_semantics_prices_and_escape (test_reader_v22.ReaderV22.test_semantics_prices_and_escape) ... ::warning::page exceeds 350 KB
+ok
+test_buy_approval_and_conflict_fail_closed (test_reader_v23.DecisionLoop.test_buy_approval_and_conflict_fail_closed) ... ok
+test_precision_and_staleness (test_reader_v23.DecisionLoop.test_precision_and_staleness) ... ok
+test_shared_decisions_and_history (test_reader_v23.DecisionLoop.test_shared_decisions_and_history) ... ::warning::page exceeds 350 KB
+ok
+test_strict_signatures (test_reader_v23.DecisionLoop.test_strict_signatures) ... ok
+test_threshold_missing_and_dual_market (test_reader_v23.DecisionLoop.test_threshold_missing_and_dual_market) ... ok
+test_all_invalid_acknowledged_without_publishing (test_update_daily_report.PublishTests.test_all_invalid_acknowledged_without_publishing) ... ok
+test_checker_failure_leaves_mail_unread (test_update_daily_report.PublishTests.test_checker_failure_leaves_mail_unread) ... ok
+test_ignore_unrelated_messages_without_marking_seen (test_update_daily_report.PublishTests.test_ignore_unrelated_messages_without_marking_seen) ... ok
+test_invalid_newest_falls_back_to_older_valid_report (test_update_daily_report.PublishTests.test_invalid_newest_falls_back_to_older_valid_report) ... ok
+test_publish_only_newest_then_acknowledge_older_reports_first (test_update_daily_report.PublishTests.test_publish_only_newest_then_acknowledge_older_reports_first) ... ok
+test_push_failure_leaves_valid_reports_unread (test_update_daily_report.PublishTests.test_push_failure_leaves_valid_reports_unread) ... ok
+test_check_whole_script_only_at_end_even_without_path (test_update_daily_report.ReportParserTests.test_check_whole_script_only_at_end_even_without_path) ... ok
+test_extra_doctype_whitespace (test_update_daily_report.ReportParserTests.test_extra_doctype_whitespace) ... ok
+test_truncated_html_above_size_threshold (test_update_daily_report.ReportParserTests.test_truncated_html_above_size_threshold) ... ok
+test_04_parallel_runners (test_v21.Delivery.test_04_parallel_runners) ... ok
+test_05_non_fast_forward (test_v21.Delivery.test_05_non_fast_forward) ... ok
+test_06_failed_deployment_retry (test_v21.Delivery.test_06_failed_deployment_retry) ... ok
+test_07_stale_after_new_deploy (test_v21.Delivery.test_07_stale_after_new_deploy) ... ok
+test_17_switch_and_rollback (test_v21.Delivery.test_17_switch_and_rollback) ... ok
+test_configurable_pool (test_v21.ReviewFixes.test_configurable_pool) ... ::warning::page exceeds 350 KB
+::warning::page exceeds 350 KB
+ok
+test_public_language_and_private_details (test_v21.ReviewFixes.test_public_language_and_private_details) ... ok
+test_public_source_chronology_and_review_override (test_v21.ReviewFixes.test_public_source_chronology_and_review_override) ... ok
+test_receive_without_key (test_v21.ReviewFixes.test_receive_without_key) ... ok
+test_unsigned_default_and_required_signature_with_key (test_v21.ReviewFixes.test_unsigned_default_and_required_signature_with_key) ... ok
+test_01_duplicate_mail (test_v21.Rules.test_01_duplicate_mail) ... ok
+test_02_batch_conflict (test_v21.Rules.test_02_batch_conflict) ... ok
+test_03_late_fact (test_v21.Rules.test_03_late_fact) ... ok
+test_08_history (test_v21.Rules.test_08_history) ... ok
+test_09_forged_clock (test_v21.Rules.test_09_forged_clock) ... ok
+test_10_period_unit (test_v21.Rules.test_10_period_unit) ... ok
+test_11_missing_fact (test_v21.Rules.test_11_missing_fact) ... ok
+test_12_authority_and_verdicts (test_v21.Rules.test_12_authority_and_verdicts) ... ok
+test_13_markup_url_and_limits (test_v21.Rules.test_13_markup_url_and_limits) ... ::warning::page exceeds 350 KB
+ok
+test_14_mail_boundaries (test_v21.Rules.test_14_mail_boundaries) ... ok
+test_15_migrate_twice (test_v21.Rules.test_15_migrate_twice) ... ok
+test_16_year (test_v21.Rules.test_16_year) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 34.385s
+
+OK
+prices: 1 cached, 0 unavailable
+::error::oversize or unknown mail size
+365 days, peak bytes 156149 retained 1114 1126

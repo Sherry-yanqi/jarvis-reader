@@ -33,6 +33,12 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Block unsigned legacy ingestion
+        if: ${{ !inputs.replay }}
+        run: |
+          echo '::error::Legacy ingestion disabled. Configure READER_VERSION=v2; previous deployment retained'
+          exit 1
+
       - name: Check Gmail and push report updates
         id: report
         if: ${{ !inputs.replay }}
@@ -94,6 +100,7 @@ jobs:
           PUBLIC_REVIEW_KEY: ${{ secrets.PUBLIC_REVIEW_KEY }}
           REPLAY: ${{ inputs.replay }}
           FETCH_PRICES: 'true'
+          REQUIRE_REVIEW_SIGNATURE: ${{ vars.REQUIRE_REVIEW_SIGNATURE || 'false' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
