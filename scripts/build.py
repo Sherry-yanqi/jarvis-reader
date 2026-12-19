@@ -62,6 +62,90 @@ def short_name(name):
     return re.split(r"[（(]|(?<!\d)\d{5,6}(?!\d)", clean(name))[0].strip()
 
 
+def is_etf(c):
+    return "ETF" in c["name"].upper()
+
+
+def price(c, value):
+    return format(value, ".4f" if is_etf(c) else ".2f")
+
+
+def template_text(text):
+    return not text or text.startswith(("等待关注条件兑现后复核", "仅跟踪收盘行情", "数据不足"))
+
+
+def presentation(c, data):
+    """Resolve display copy only. Leave audited decisions and trigger levels intact."""
+    d = dict(c.get("decision") or {})
+    placeholder = "新纳入观察池，研究资料尚待补充" in c.get("business", "")
+    if not placeholder and not template_text(d.get("empty")) and not is_etf(c):
+        return c
+    name = short_name(c["name"])
+    codes = [s[2:] for s in symbols(c)]
+    keys = [k for k in [name] + codes if k]
+    nodes = []
+    for r in data["research"]:
+        fact = r.get("fact") or r.get("summary") or ""
+        meaning = r.get("meaning") or r.get("significance") or r.get("science") or ""
+        condition = r.get("condition") or r.get("logic") or ""
+        text = " ".join((r["title"], fact, meaning, condition))
+        if c["id"] in r.get("companies", []) or any(k in text for k in keys):
+            nodes.append((r.get("accepted_at") or r["date"], fact, meaning, condition, r["title"]))
+    for u in c.get("updates", []):
+        nodes.append((u["date"], u.get("detail") or u.get("text", ""), u.get("meaning", ""),
+                      u.get("condition", ""), u.get("title", "")))
+    nodes.reverse()
+    nodes.sort(key=lambda n: n[0], reverse=True)
+    result = dict(c)
+    if placeholder:
+        summaries = [(stamp, fact or meaning or title) for stamp, fact, meaning, _, title in nodes]
+        summaries.extend((o["disclosed_at"], o.get("comment") or f'{o["metric"]} {o["value"]}{o["unit"]}')
+                         for o in data["observations"] if o["company"] == c["id"])
+        summary = max(summaries, default=("", ""), key=lambda n: n[0])[1] or d.get("empty")
+        if not template_text(summary):
+            result["business"] = excerpt(summary)
+    if not d:
+        return result
+    if template_text(d.get("empty")):
+        d["empty"] = "结论待补"
+        # A sector roundup mentioning a stock is secondary to its own review.
+        def direct(node):
+            _, fact, _, _, title = node
+            return any(k in title or k in fact.split("】")[0] for k in keys) or not title
+
+        for _, fact, meaning, condition, title in sorted(nodes, key=direct, reverse=True):
+            if condition.startswith("按唯一生效结论执行"):
+                continue
+            buy = condition.split("撤退红线")[0].removeprefix("动手条件：").strip()
+            lead = fact.split("】")[0].lstrip("【") if fact.startswith("【") else ""
+            conclusion = lead.split("建议：")[-1] or meaning or fact or title
+            if lead.startswith("基金与股票结论：") and codes:
+                # One report can cover several securities with different entry conditions.
+                def matching_clause(value):
+                    return next((s for s in re.split("[；。！]", value)
+                                 if any(k in s for k in keys)), "")
+                conclusion = matching_clause(lead.split("：", 1)[1])
+                buy = matching_clause(buy)
+                # A historical quote in parentheses is not a current NAV.
+                conclusion = re.sub("（[^）]*）", "", conclusion)
+            if template_text(conclusion):
+                continue
+            d["empty"] = excerpt(conclusion)
+            if buy and (template_text(d.get("buy")) or d["buy"] == "无明确价格门槛"):
+                d["buy"] = buy
+            break
+    if is_etf(c):
+        for _, fact, *_ in nodes:
+            nav = re.search(r"(\d\d-\d\d) 净值 (\d+\.\d+) 元", fact)
+            if nav and any(code in fact for code in codes):
+                result["nav_label"] = f"净值 {float(nav[2]):.4f}（实际净值日期 {nav[1]}）"
+                break
+        d["buy"] = re.sub(r"(?<![\d.])\d+\.\d+(?=\s*(?:[-–]|元))",
+                          lambda m: price(c, float(m[0])), d.get("buy", ""))
+    result["decision"] = d
+    return result
+
+
 def price_strip(c, prices):
     name = clean(c["name"])
     tracked = symbols(c)
@@ -69,6 +153,7 @@ def price_strip(c, prices):
         return '<span class="quote">板块无单一收盘价</span>'
     dual = any(x.startswith("hk") for x in tracked) and any(not x.startswith("hk") for x in tracked)
     parts = []
+    nav = f'<small>{display(c.get("nav_label", "净值待补（实际净值日期待补）"))}</small>' if is_etf(c) else ""
     for symbol in tracked:
         code = symbol[2:]
         market = "H股" if symbol.startswith("hk") else "A股"
@@ -79,15 +164,15 @@ def price_strip(c, prices):
             identity = ""
         quote = prices.get(symbol)
         if not valid_quote(quote):
-            parts.append(f'<span class="quote">{identity} 行情暂缺' + (' · 净值待补' if code in ('512890', '513180', '513500') else '') + '</span>')
+            parts.append(f'<span class="quote">{identity} 行情暂缺' + nav + '</span>')
             continue
         change = quote["change_pct"]
         direction, arrow = ("up", "▲") if change > 0 else ("down", "▼") if change < 0 else ("flat", "→")
         currency = "港元" if quote["currency"] == "HKD" else "元"
         parts.append(f'<span class="quote {direction}">{identity}'
-                     f'<strong>{quote["close"]:.2f} {currency}　{arrow}{change:+.2f}%</strong>'
+                     f'<strong>{price(c, quote["close"])} {currency}　{arrow}{change:+.2f}%</strong>'
                      f'<time>{quote["date"][5:]} 收盘</time>'
-                     + ('<small>净值待补</small>' if code in ('512890', '513180', '513500') else '') + '</span>')
+                     + nav + '</span>')
     return '<div class="quotes">' + "".join(parts) + '</div>'
 
 
@@ -150,6 +235,10 @@ def dated_research(row, companies, prices):
 
 def decision_panel(c, data, prices, today):
     d = effective(c, data, prices, today)
+    shown = presentation(c, data).get("decision", {})
+    for field in ("empty", "buy"):
+        if field in shown:
+            d[field] = shown[field]
     state = '待核实 · 暂缓审批' if d['issues'] else '待复核' if d['stale'] else d['action']
     q, upper = d['quote'], d.get('upper')
     distance = '无明确门槛价' if not upper else '收盘行情暂缺'
@@ -159,7 +248,7 @@ def decision_panel(c, data, prices, today):
         distance = ('已在击球区内' if d.get('lower', 0) <= q['close'] <= upper else f'距击球上限 {gap:+.2f}%')
         position = max(0, min(100, q['close'] / max(q['close'], upper) * 100))
         bar = (f'<div class="distance"><div class="track"><i style="width:{position:.2f}%"></i></div>'
-               f'<small>现价 {q["close"]:.2f} · 击球上限 {upper:g} · {escape(distance)} · '
+               f'<small>现价 {price(c, q["close"])} · 击球上限 {price(c, upper) if is_etf(c) else format(upper, "g")} · {escape(distance)} · '
                f'红线价 {d["redline_price"] if d.get("redline_price") else "无明确价格"}</small></div>')
     return (f'<div class="decision {"stale" if d["blocked"] else ""}">'
             f'<p><em>现在怎么办 · {state}</em>　空仓：{display(d["empty"])}；持仓：{display(d["held"])}</p>'
@@ -180,15 +269,23 @@ def approvals(companies, data, prices, today):
             continue
         if not d['blocked'] and not d['triggered'] and d['date'] != today.isoformat():
             continue
-        price = f'{d["quote"]["close"]:.2f}' if d['quote'] else '行情暂缺'
+        buy = presentation(c, data).get("decision", {}).get("buy", d["buy"])
+        closing = price(c, d["quote"]["close"]) if d['quote'] else '行情暂缺'
+        if d['quote']:
+            closing += ' · ' + d['quote']['date'][5:] + ' 收盘'
+            if d['quote']['date'] < today.isoformat():
+                closing += '（上一交易日收盘，下一交易日复核）'
         action = '暂缓审批' if d['blocked'] else '待买入复核' if d['triggered'] else d['action']
         reason = '；'.join(d['issues']) or ('依据超过 90 天，待复核' if d['stale'] else d.get('reason', d['empty']))
-        groups[category].append(f'<p><a href="#c-{escape(c["id"])}">{heading(short_name(c["name"]))}</a> · {price} · 触发价 {display(d["buy"])} · {action}<small>{display(reason)}</small></p>')
+        groups[category].append(f'<p><a href="#c-{escape(c["id"])}">{heading(short_name(c["name"]))}</a> · {closing} · 触发价 {display(buy)} · {action}<small>{display(reason)}</small></p>')
+    groups['当日新增研究'] = [f'<p><a href="#r-{escape(r["id"])}">{heading(r["title"])}</a></p>' for r in data['research'] if (r.get('accepted_at') or r['date'])[:10] == today.isoformat()]
     return ''.join(f'<div class="approval"><h3>{k}</h3>{"".join(v) or "<p>无</p>"}</div>' for k, v in groups.items())
 
 
 def company(c, data, visible, prices=None, today=None):
     today = today or date.fromisoformat((data["meta"]["as_of"] or now())[:10])
+    panel = decision_panel(c, data, prices or {}, today)
+    c = presentation(c, data)
     cid = c["id"]
     facts = sorted((o for o in data["observations"] if o["company"] == cid),
                    key=lambda o: o["disclosed_at"], reverse=True)
@@ -196,7 +293,7 @@ def company(c, data, visible, prices=None, today=None):
     stamps = [c.get('decision', {}).get('date', '')] + [r.get('accepted_at') or r['date'] for r in data['research'] if cid in r.get('companies', [])] + [u['date'] for u in c.get('updates', [])]
     changed = max(stamps, default='')
     parts = [f'<details class="company" data-changed="{escape(changed)}" id="c-{escape(cid)}"><summary><div class="company-heading"><b>{heading(title)}</b>'
-             f'{price_strip(c, prices or {})}</div>', "", '</summary>', decision_panel(c, data, prices or {}, today), '<details class="background"><summary>公司底色与历史节点</summary><aside>']
+             f'{price_strip(c, prices or {})}</div>', "", '</summary>', panel, '<details class="background"><summary>公司底色与历史节点</summary><aside>']
     for metric in c.get("metrics", []):
         o = next((x for x in facts if x["metric"] == metric), None)
         value = f'{o["value"]}{escape(o["unit"])} · {escape(o["period"])} {source(o["source"])}' if o else "数据不足"
@@ -218,7 +315,13 @@ def company(c, data, visible, prices=None, today=None):
                             row.get("meaning") or row.get("significance") or row.get("science", ""),
                             row.get("condition") or row.get("logic", ""), links(row)))
     history.sort(key=lambda item: item[0], reverse=True)
-    parts[1] = f'<small>唯一生效结论 · {escape(c.get("decision", {}).get("date", "待复核"))}</small>' if c.get("decision") else status_bar(c, history)
+    if c.get("decision"):
+        d = c["decision"]
+        conclusion, buy = display(d["empty"]).strip(), display(d["buy"]).strip()
+        suffix = f" · 买点：{buy}" if buy and buy != conclusion else ""
+        parts[1] = f'<p>{conclusion}{suffix}</p><small>唯一生效结论 · {escape(d.get("date", "待复核"))}</small>'
+    else:
+        parts[1] = status_bar(c, history)
     parts.append("<h3>近期节点</h3><p class=history-note>历史记录用于复盘；旧观点已被唯一生效结论取代。</p>"
                  if history else "<small>暂无历史节点</small>")
     for stamp, label, title, fact, meaning, condition, refs in history[:30 if c.get("decision") else 5]:
@@ -254,7 +357,8 @@ def company(c, data, visible, prices=None, today=None):
     return "".join(parts) + "</details></details>"
 
 
-def card(row, names, ai, current=""):
+def card(row, names, ai):
+    current = ""
     superseded = f'<p class="history-note">已被 {escape(row["superseded_by"])} 结论取代 · 以下仅供历史复盘</p>' if row.get("superseded_by") else ""
     title = row["title"]
     if ai:
@@ -262,6 +366,8 @@ def card(row, names, ai, current=""):
                                             else "商业模式" if re.search("商业|生意|SaaS|变现", title) else "系统优化")
         body = display(row.get("summary") or row["solution"])
     else:
+        conclusion = row.get("meaning") or row.get("significance") or row.get("summary") or row.get("science") or "结论待补"
+        current = f'<p class="research-conclusion"><em>本文结论</em>　{display(conclusion)}</p>'
         category = row.get("tag", "研究")
         if oral(row):
             category += " · 二手口述"
@@ -269,17 +375,19 @@ def card(row, names, ai, current=""):
         for label, key, old in (("新增事实", "fact", "summary"), ("研究意义", "meaning", "science"),
                                 ("验证条件", "condition", "logic")):
             content = row.get(key) or row.get(old)
+            if key == "meaning" and content == conclusion:
+                continue
             if content:
                 body += f'<p><em>{label if key in row else "历史观点" if key == "fact" else label}</em>　{display(content)}</p>'
         related = set(row.get("companies", []))
         for cid, name in names.items():
-            if name.split("（")[0] in str(row):
+            if name.split("（")[0] in str(row) or any(code in str(row) for code in re.findall(r"\d{6}", name)):
                 related.add(cid)
         for term, cid in (("恒生科技", "wl-hstech"), ("机器人", "wl-robotics"), ("国产算力", "wl-hk-gpu")):
             if term in category:
                 related.add(cid)
         for cid in sorted(related & names.keys()):
-            body += f'<a href="#c-{escape(cid)}">{heading(names[cid])} ↓</a>'
+            body += f'<a href="#c-{escape(cid)}">关联观察对象：{heading(names[cid])} ↓</a>'
     fallback = "原创选题" if ai and category == "内容选题" else "来源未知"
     return (f'<article id="r-{escape(row["id"])}"><small>{escape(row["date"])} · {display(category)}</small>'
             f'<h3>{heading(title)}</h3>{current}{superseded}{body}<div>{links(row, fallback)}</div></article>')
@@ -318,8 +426,7 @@ def render(data, generated=None, prices=None):
 
     def cards(rows, ai=False):
         targets.update({r["id"]: ("r-", r["title"]) for r in rows})
-        return "".join(card(r, names, ai, "" if ai else ''.join(
-            decision_panel(by_id[cid], data, prices, decision_day) for cid in r.get('companies', []) if cid in by_id)) for r in rows)
+        return "".join(card(r, names, ai) for r in rows)
 
     rows = recent("research")[:50]
     research = cards(rows[:20]) or "<p>暂无投研</p>"
