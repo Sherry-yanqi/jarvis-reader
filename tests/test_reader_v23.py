@@ -1,8 +1,9 @@
 import copy
+import re
 import unittest
 from datetime import date
 from unittest.mock import patch
-from scripts.build import render, decision_panel, approvals, links, company
+from scripts.build import render, decision_panel, approvals, links, company, price_strip
 from scripts.decisions import effective, conflicts
 from scripts.fetch_prices import symbols
 from scripts.validate import load, check_decision_semantics
@@ -55,6 +56,11 @@ class DecisionLoop(unittest.TestCase):
         self.assertIn('引用观察池结论：招商银行',page)
         self.assertNotIn('研究尚未完成',page)
         self.assertNotRegex(page, r'<summary\b[^>]*>(?:(?!</summary>).)*<details\b')
+        summaries = re.findall(r'<summary\b[^>]*>(.*?)</summary>', page, re.S)
+        for summary in summaries:
+            self.assertNotRegex(summary, r'<(?:a|button|details|div|p|table|ul|ol|section|article)\b')
+        self.assertNotIn('class="source-toggle"', page)
+        self.assertRegex(page, r'<div class="decision-sources"><details class="source-list"><summary>来源 \d+ 条</summary>')
 
     def test_decision_field_semantics(self):
         rows = [c for c in self.data['companies'] if c['id'] in ('wl-513180','wl-mindray','wl-hstech','wl-hikvision')]
@@ -103,17 +109,82 @@ class DecisionLoop(unittest.TestCase):
         rendered = links({'source':url,'links':[{'url':url}], 'where':url})
         self.assertEqual(rendered.count('原始来源 ↗'),1)
 
+    def test_source_labels_use_display_cleanup(self):
+        rendered = links({'links':[{'url':'https://example.org/report','label':'MI净息差AX'},
+                          {'url':'https://example.org/second','label':'第二来源'}]})
+        self.assertIn('>MiniMax</a>', rendered)
+        self.assertNotIn('MI净息差AX', rendered)
+
+    def test_minimax_replacement_respects_english_word_boundaries(self):
+        from scripts.build import clean
+        self.assertEqual(clean('MiniMax'), 'MiniMax')
+        self.assertEqual(clean('MI净息差AX'), 'MiniMax')
+        self.assertEqual(clean('nimble minimum'), 'nimble minimum')
+
+    def test_new_sections_and_collapsible_approval_and_sources(self):
+        page = render(self.data, prices=self.prices)[0].decode()
+        for label in ('个股观察池', '核心研报', '海外 AI', '今日审批单', '同步批次完整性'):
+            self.assertIn(label, page)
+        self.assertNotIn('MI净息差AX', page)
+        self.assertIn('MiniMax', page)
+        self.assertIn('<summary>来源 ', page)
+        self.assertIn('class="pending-pool"', page)
+
+    def test_etf_premium_and_nav_fields_render_without_baked_in_values(self):
+        for code, fields in (
+            ('513100', {'daily_premium_rate': '0.2', 'net_value_date': 'sample-date'}),
+            ('513500', {'premium_rate': '0.2', 'nav_date': 'sample-date'}),
+        ):
+            c = {'name': f'ETF（{code}）', **fields}
+            rendered = price_strip(c, {})
+            self.assertIn('当日溢价率 0.2', rendered)
+            self.assertIn('净值日期 sample-date', rendered)
+            self.assertNotIn('premium-warning', rendered)
+            warned = price_strip({**c, 'high_premium_threshold': '0'}, {})
+            self.assertIn('premium-warning', warned)
+            self.assertIn('⚠ 高溢价', warned)
+
+    def test_template_decisions_do_not_render_as_empty_action_text(self):
+        c = copy.deepcopy(self.c)
+        c['decision'].update({'empty': '暂不加仓，检查退出条件', 'held': '暂不加仓，检查退出条件',
+                              'buy': '离门槛无明确门槛价', 'sell': '经营进度待补',
+                              'next': '经营进度待补'})
+        rendered = decision_panel(c, self.data, self.prices, TODAY)
+        self.assertNotIn('持仓：暂不加仓', rendered)
+        self.assertNotIn('空仓：暂不加仓', rendered)
+        self.assertNotIn('离门槛无明确门槛价', rendered)
+        self.assertNotIn('经营进度待补', rendered)
+
+    def test_rendered_page_has_no_decision_template_placeholders(self):
+        page = render(self.data, prices=self.prices)[0].decode()
+        for placeholder in ('暂不加仓，检查退出条件', '离门槛还差多少：无明确门槛价', '经营进度待补'):
+            self.assertNotIn(placeholder, page)
+
     def test_baofeng_background_source_label_once(self):
         c = next(c for c in self.data['companies'] if c['id']=='wl-baofeng')
         rendered = company(c, self.data, [], self.prices, TODAY)
         section = rendered.split('公司底色',1)[1].split('近期节点',1)[0]
-        self.assertIn('<details class="source-list"><summary>原始来源 ↗</summary>', section)
+        self.assertIn('<details class="source-list"><summary>来源 9 条</summary>', section)
         self.assertEqual(section.count('<details class="source-list">'),1)
         company_summary = rendered.split('</summary>', 1)[0]
         self.assertNotIn('<details class="source-list">', company_summary)
+        self.assertIn('<details class="source-list">', rendered)
         self.assertNotRegex(section, r'<summary\b[^>]*>(?:(?!</summary>).)*<details\b')
         for item in c['links']:
             self.assertIn(item['url'].replace('&', '&amp;'), section)
+        self.assertRegex(rendered, r'<div class="decision-sources"><details class="source-list"><summary>来源 9 条</summary>')
+        self.assertNotIn('source-toggle', rendered)
+
+    def test_nodes_only_open_latest_and_section_names_match_tabs(self):
+        rendered = company(self.c, self.data, [], self.prices, TODAY)
+        nodes = rendered.split('<details class="node ')
+        self.assertGreater(len(nodes), 2)
+        self.assertIn(' open>', nodes[1])
+        self.assertNotIn(' open>', ''.join(nodes[2:]))
+        page = render(self.data, prices=self.prices)[0].decode()
+        self.assertIn('<section id="pool"><h2>个股观察池', page)
+        self.assertIn('<section id="research"><h2>核心研报', page)
+        self.assertNotIn('离门槛还差多少：无明确门槛价', page)
 
     def test_conclusion_uses_related_sources_and_calendar_dates(self):
         ids = ('wl-512890', 'wl-513180', 'wl-513500', 'wl-601816')
@@ -124,11 +195,12 @@ class DecisionLoop(unittest.TestCase):
             has_explicit_source = bool(c.get('links')) or any(
                 o.get('source') for o in self.data['observations'] if o['company'] == cid
             ) or any(cid in r.get('companies', []) and r.get('source') for r in self.data['research'])
+            source_area = rendered.split('<div class="decision-sources">', 1)[1].split('</div>', 1)[0]
             if has_explicit_source:
-                self.assertIn('<a ', line, cid)
-                self.assertNotIn('来源待补', line, cid)
+                self.assertIn('<a ', source_area, cid)
+                self.assertNotIn('来源待补', source_area, cid)
             else:
-                self.assertIn('来源待补', line, cid)
+                self.assertIn('来源待补', source_area, cid)
             self.assertNotIn('T00:00:00Z', line, cid)
             self.assertNotIn('T12:00:00Z', line, cid)
             self.assertNotIn('<details', line, cid)
