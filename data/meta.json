@@ -240,6 +240,10 @@
     "sync-20261220-0845": {
       "hash": "c078ce6f1c98fc0bb2082250c4e43050c3d7490d97e268f893b314dc957123b3",
       "accepted_at": "2026-12-20T01:08:42Z"
+    },
+    "ai-daily-20261220-0930": {
+      "hash": "4ad9faa1f1a9ceb4eed88611416d3016d241f04845e1c640b7bf887f7cd3c108",
+      "accepted_at": "2026-12-20T06:36:38Z"
     }
   },
   "receipts": [
@@ -707,11 +711,11 @@
     }
   ],
   "highlights": [
-    "ai-20261220-multiagent-lossy",
-    "ai-20261220-prompt-eval",
-    "ai-20261220-agent-proof"
+    "ai-20261220-greg-alex-microbiz",
+    "ai-20261220-anthropic-43k-agents",
+    "ai-20261220-reddit-local-llm-xhs"
   ],
-  "as_of": "2026-12-20T00:43:00Z",
+  "as_of": "2026-12-20T01:25:00Z",
   "market_date": "2026-12-19",
   "session": null,
   "partial": false
