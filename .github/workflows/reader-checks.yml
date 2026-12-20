@@ -16,13 +16,18 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pytest
+      - name: Scan for host paths and split usernames
+        run: python -m scripts.check_reader scan
       - run: python -m pytest -q
       - run: python scripts/validate.py
       - run: python -m scripts.build
+      - name: Check page counts, batch completeness and terminology
+        run: python -m scripts.check_reader page
       - name: Live price smoke check (network failures retain cache)
         run: |
           python -m scripts.fetch_prices
           python -m scripts.build
+          python -m scripts.check_reader page
           cat data/prices.json
       - uses: actions/upload-artifact@v4
         with:
