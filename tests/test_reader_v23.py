@@ -155,6 +155,11 @@ class DecisionLoop(unittest.TestCase):
         self.assertNotIn('离门槛无明确门槛价', rendered)
         self.assertNotIn('经营进度待补', rendered)
 
+    def test_rendered_page_has_no_decision_template_placeholders(self):
+        page = render(self.data, prices=self.prices)[0].decode()
+        for placeholder in ('暂不加仓，检查退出条件', '离门槛还差多少：无明确门槛价', '经营进度待补'):
+            self.assertNotIn(placeholder, page)
+
     def test_baofeng_background_source_label_once(self):
         c = next(c for c in self.data['companies'] if c['id']=='wl-baofeng')
         rendered = company(c, self.data, [], self.prices, TODAY)

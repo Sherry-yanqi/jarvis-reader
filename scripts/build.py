@@ -297,12 +297,14 @@ def decision_panel(c, data, prices, today):
         if field in shown:
             d[field] = shown[field]
     state = '待核实 · 暂缓审批' if d['issues'] else '待复核' if d['stale'] else d['action']
-    def meaningful(value):
+    def clean_decision_text(value):
         value = str(value or '').strip()
         for pattern in (r'暂不加仓[，、；：\s]*检查退出条件', r'离门槛无明确门槛价', r'经营进度待补',
                         r'暂不加仓', r'检查退出条件'):
             value = re.sub(pattern, '', value)
-        return bool(re.sub(r'[；，。\s：、]', '', value))
+        return re.sub(r'^[；，。\s：、]+|[；，。\s：、]+$', '', value)
+    def meaningful(value):
+        return bool(re.sub(r'[；，。\s：、]', '', clean_decision_text(value)))
     q, upper = d['quote'], d.get('upper')
     progress = "待补"
     if not upper:
@@ -326,12 +328,15 @@ def decision_panel(c, data, prices, today):
                f'<small>现价 {price(c, q["close"])}（价格日期 {escape(q["date"])}） · 击球上限 {price(c, upper) if is_etf(c) else format(upper, "g")} · {escape(distance)} · '
                f'红线价 {d["redline_price"] if d.get("redline_price") else "无明确价格"}</small></div>')
     return (f'<div class="decision {"stale" if d["blocked"] else ""}">'
-            + (f'<p><em>现在怎么办 · {state}</em>　空仓：{display(d["empty"])}；持仓：{display(d["held"])}</p>' if meaningful(d.get('empty')) or meaningful(d.get('held')) else '')
+            + (f'<p><em>现在怎么办 · {state}</em>'
+               + (f'　空仓：{display(clean_decision_text(d["empty"]))}' if meaningful(d.get('empty')) else '')
+               + (f'；持仓：{display(clean_decision_text(d["held"]))}' if meaningful(d.get('held')) else '')
+               + '</p>' if meaningful(d.get('empty')) or meaningful(d.get('held')) else '')
             + (f'<p>离门槛还差多少：{display(distance)}</p>' if upper else '')
-            + (f'<p>经营条件进度（当前值 / 目标值）：{display(progress)}；检查项：{display(d["next"])}</p>' if not upper and progress != '待补' else (f'<p>最近催化剂或下次检查 / 下次检查什么：{display(d["next"])}</p>' if meaningful(d.get('next')) else '')) +
+            + (f'<p>经营条件进度（当前值 / 目标值）：{display(progress)}；检查项：{display(clean_decision_text(d["next"]))}</p>' if not upper and progress != '待补' else (f'<p>最近催化剂或下次检查 / 下次检查什么：{display(clean_decision_text(d["next"]))}</p>' if meaningful(d.get('next')) else '')) +
             f'<small>依据日期 {escape(d["date"] or "未知")} · {display("；".join(d["issues"]))}</small>{bar}'
-            + (f'<p><em>什么价格再买</em>　{display(d["buy"])}</p>' if meaningful(d.get('buy')) else '')
-            + (f'<p><em>什么情况要卖或失效</em>　{display(d["sell"])}</p>' if meaningful(d.get('sell')) else '')
+            + (f'<p><em>什么价格再买</em>　{display(clean_decision_text(d["buy"]))}</p>' if meaningful(d.get('buy')) else '')
+            + (f'<p><em>什么情况要卖或失效</em>　{display(clean_decision_text(d["sell"]))}</p>' if meaningful(d.get('sell')) else '')
             + '</div>')
 
 
