@@ -236,6 +236,10 @@
     "sync-20261219-1105-fix": {
       "hash": "37388b94982b447637ee076d90910a506d42b4c4c3e6ad33210cb60f822699bf",
       "accepted_at": "2026-12-19T05:37:14Z"
+    },
+    "sync-20261220-0845": {
+      "hash": "c078ce6f1c98fc0bb2082250c4e43050c3d7490d97e268f893b314dc957123b3",
+      "accepted_at": "2026-12-20T01:08:42Z"
     }
   },
   "receipts": [
@@ -666,12 +670,12 @@
     }
   ],
   "highlights": [
-    "res-20261219-consumption-winter-review",
-    "ai-20261219-x-deterministic-guardrails",
-    "ai-20261219-model-specializer"
+    "ai-20261220-multiagent-lossy",
+    "ai-20261220-prompt-eval",
+    "ai-20261220-agent-proof"
   ],
-  "as_of": "2026-12-19T03:00:00Z",
+  "as_of": "2026-12-20T00:43:00Z",
   "market_date": "2026-12-19",
-  "session": "周末休市",
-  "partial": true
+  "session": null,
+  "partial": false
 }
