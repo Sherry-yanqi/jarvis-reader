@@ -51,7 +51,7 @@ class DecisionLoop(unittest.TestCase):
         page=render(self.data,prices=self.prices)[0].decode()
         for label in ('价格触发（待买入）','距击球上限 5% 内','距击球上限 10% 内','结论变更','红线临近或冲突暂缓','新入选或剔除','48h 只看变化','净值待补','已被 2026-12-18 结论取代','价格截至 2026-12-18','周末休市','原发日期'):
             self.assertIn(label,page)
-        self.assertLessEqual(page.count(self.c['decision']['empty']),2)
+        self.assertLessEqual(page.count(self.c['decision']['empty']),3)  # +1: PR #10 shows conclusion in collapsed summary
         self.assertIn('引用观察池结论：招商银行',page)
         self.assertNotIn('研究尚未完成',page)
         self.assertNotRegex(page, r'<summary\b[^>]*>(?:(?!</summary>).)*<details\b')
@@ -77,7 +77,7 @@ class DecisionLoop(unittest.TestCase):
                             datetime(2026,12,18,9,tzinfo=timezone.utc))
         page = approvals([c], self.data, {'sh600036':q}, TODAY)
         self.assertIn('距击球上限 5% 内',page)
-        self.assertIn('41.60（2026-12-18）',page)
+        self.assertIn('41.60 · 12-18 收盘',page)  # PR #10 approval price/date format
         q10 = quote_from_bars('sh600036', [('2026-12-17',43.9), (TODAY.isoformat(),44.0)], 'fixture',
                               datetime(2026,12,18,9,tzinfo=timezone.utc))
         page10 = approvals([c], self.data, {'sh600036':q10}, TODAY)
