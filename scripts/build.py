@@ -443,9 +443,8 @@ def company(c, data, visible, prices=None, today=None):
         if semantic == "neutral" and re.search("分批买|再动手|不急买|只盯", title):
             polarity = "◎ 操作建议"
         table_body = fact.startswith('<table class="metric-table">')
-        shown_summary = title if table_body else summary
         parts.append(f'<details class="node {semantic}"><summary><small>{escape(stamp)} · {label} · 历史记录 · 已被 {escape(c.get("decision", {}).get("date", "最新"))} 结论取代 <span class="badge">{polarity}</span></small>'
-                     f'<b>{heading(title)}</b><p>{display(shown_summary)}</p></summary>')
+                     f'<b>{heading(title)}</b>{"" if table_body else f"<p>{display(summary)}</p>"}</summary>')
         for field_label, body in (("新增事实", fact_detail), ("研究意义/操作结论", meaning), ("关注与退出条件", condition)):
             if body:
                 rendered_body = body if body.startswith('<table class="metric-table">') else display(body)
