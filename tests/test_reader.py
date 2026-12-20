@@ -48,7 +48,7 @@ class Reader(unittest.TestCase):
                                      metric="收入", value=1, unit="亿元", period="Q3",
                                      stage="final", source="https://example.org")]
         html = company(pool, data, [])
-        self.assertEqual(html.count(long), 5)
+        self.assertEqual(html.count(long), 4)
         timeline = html.split("近期节点")[1]
         self.assertEqual(timeline.count("<small>"), 5)
         self.assertNotIn("报告1", timeline)

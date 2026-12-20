@@ -56,6 +56,20 @@ def check_content(value):
         check_language(value)
 
 
+def check_decision_semantics(companies):
+    """Catch purchase instructions accidentally placed in the sell/invalidity field."""
+    for cid in ("wl-513180", "wl-mindray", "wl-hikvision", "wl-hstech"):
+        row = next((c for c in companies if c.get("id") == cid), None)
+        require(row is not None, "missing reviewed company " + cid)
+        decision = row.get("decision", {})
+        buy, sell = decision.get("buy", ""), decision.get("sell", "")
+        if cid != "wl-513180":
+            require(any(term in buy for term in ("买", "配置", "介入", "定投", "加仓")),
+                    cid + " 买入条件应填写在什么价格再买")
+        require(not any(term in sell for term in ("买入条件", "再考虑买入", "分批定投", "等跌", "低价区间")),
+                cid + " 卖出栏包含买入条件")
+
+
 def require(ok, msg="invalid update"):
     if not ok:
         raise ValueError(msg)
@@ -256,5 +270,7 @@ def audit():
 
 
 if __name__ == "__main__":
-    check_content(load())
+    current = load()
+    check_content(current)
+    check_decision_semantics(current["companies"])
     audit()
