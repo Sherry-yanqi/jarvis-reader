@@ -2,6 +2,7 @@
 import re
 import json
 import sys
+from urllib.parse import parse_qs, urlsplit, unquote
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 from string import Template
@@ -28,17 +29,52 @@ def oral(row):
             or clean(row.get("fact") or row.get("summary")).lstrip().startswith("二手视频口述"))
 
 
-def source(s):
+def source(s, label="原始来源 ↗"):
     try:
-        return f'<a rel="noreferrer" href="{escape(url(s))}">原始来源 ↗</a>'
+        return f'<a rel="noreferrer" href="{escape(url(s))}">{label}</a>'
     except ValueError:
         return ""
 
 
-def links(row, fallback="来源未知"):
+def links(row, fallback="来源未知", fold_multiple=True):
     values = [row.get("source", "")] + [l["url"] for l in row.get("links", [])]
     values.extend(re.findall(r'https?://[\w./?=&%#-]+', row.get("where", ""), re.ASCII))
-    return " ".join(filter(None, map(source, dict.fromkeys(values)))) or fallback
+    def canonical(value):
+        try:
+            normalized = url(value)
+        except ValueError:
+            return ""
+        parts = urlsplit(normalized)
+        if parts.netloc.lower() in ("google.com", "www.google.com") and parts.path == "/url":
+            target = parse_qs(parts.query).get("q", [""])[0]
+            if target.startswith(("http://", "https://")):
+                return unquote(target)
+        return normalized
+    unique = {}
+    for value in values:
+        key = canonical(value)
+        if key:
+            unique.setdefault(key, value)
+    if not unique:
+        return fallback
+    rendered = []
+    for index, value in enumerate(unique.values()):
+        try:
+            label = escape(next((item.get("label") for item in row.get("links", []) if canonical(item.get("url", "")) == canonical(value) and item.get("label")), f"来源 {index + 1}"))
+            rendered.append(f'<a rel="noreferrer" href="{escape(url(value))}">{label}</a>')
+        except ValueError:
+            pass
+    if not rendered:
+        return fallback
+    if len(rendered) == 1:
+        return f'<a rel="noreferrer" href="{escape(url(next(iter(unique.values()))))}">原始来源 ↗</a>'
+    if fold_multiple:
+        return '<details class="source-list"><summary>原始来源 ↗</summary>' + " ".join(rendered) + '</details>'
+    return " ".join(rendered)
+
+
+def cited(row, fallback="来源待补"):
+    return f'{links(row, fallback)} · 原发日期 {escape(row.get("date", "待补"))}'
 
 
 def tone(text):
@@ -261,13 +297,20 @@ def decision_panel(c, data, prices, today):
 
 
 def approvals(companies, data, prices, today):
-    groups = {k: [] for k in ('价格触发（待买入）', '结论变更', '红线临近或冲突暂缓', '新入选或剔除')}
+    groups = {k: [] for k in ('价格触发（待买入）', '距击球上限 5% 内', '距击球上限 10% 内', '结论变更', '红线临近或冲突暂缓', '新入选或剔除')}
     for c in companies:
         d = effective(c, data, prices, today)
         category = '红线临近或冲突暂缓' if d['blocked'] else '价格触发（待买入）' if d['triggered'] else d.get('category')
+        if not d['blocked'] and not d['triggered'] and d['quote'] and d.get('upper'):
+            gap = (d['quote']['close'] / d['upper'] - 1) * 100
+            if 0 < gap <= 5:
+                category = '距击球上限 5% 内'
+            elif 5 < gap <= 10:
+                category = '距击球上限 10% 内'
         if category not in groups:
             continue
-        if not d['blocked'] and not d['triggered'] and d['date'] != today.isoformat():
+        near_band = category in ('距击球上限 5% 内', '距击球上限 10% 内')
+        if not d['blocked'] and not d['triggered'] and not near_band and d['date'] != today.isoformat():
             continue
         buy = presentation(c, data).get("decision", {}).get("buy", d["buy"])
         closing = price(c, d["quote"]["close"]) if d['quote'] else '行情暂缺'
@@ -307,32 +350,55 @@ def company(c, data, visible, prices=None, today=None):
         title = f'{o["metric"]} {o["value"]}{o["unit"]}（{o["period"]}）'
         note = re.sub(r"^(?:阶段|最终)\s*·\s*|定性评价，未独立核验：", "", o.get("comment", ""))
         history.append((o["disclosed_at"][:10], "指标/公告", title, note, "", "", source(o["source"])))
+    def related_research(row):
+        return (cid in row.get("companies", []) or
+                c["name"].split("（")[0] in " ".join(str(row.get(k, "")) for k in ("title", "fact", "summary")))
+
     for row in reversed(data["research"]):
-        if (cid in row.get("companies", []) or
-                c["name"].split("（")[0] in " ".join(str(row.get(k, "")) for k in ("title", "fact", "summary"))):
+        if related_research(row):
             label = "二手口述" if oral(row) else "研报"
             history.append((row["date"][:10], label, row["title"], row.get("fact") or row.get("summary", ""),
                             row.get("meaning") or row.get("significance") or row.get("science", ""),
                             row.get("condition") or row.get("logic", ""), links(row)))
     history.sort(key=lambda item: item[0], reverse=True)
+    decision_row = {"links": c.get("links", [])}
+    decision_date = c.get("decision", {}).get("source_date")
+    if not c.get("links"):
+        refs = []
+        for observation in facts:
+            if observation.get("source"):
+                refs.append({"url": observation["source"], "label": f'{observation.get("metric", "指标来源")} · {observation.get("disclosed_at", "待补")}'})
+        for research in data["research"]:
+            if related_research(research) and research.get("source"):
+                refs.append({"url": research["source"], "label": f'{research.get("title", "研究来源")} · {str(research.get("date", "待补"))[:10]}'} )
+        for ref in refs:
+            ref["label"] = re.sub(r"( · )(\d{4}-\d{2}-\d{2})T.*$", r"\1\2", ref["label"])
+        decision_row["links"] = refs
+    # Only an explicit, single calendar date can be the conclusion's source date.
+    decision_date = decision_date if isinstance(decision_date, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", decision_date) else "待补"
+    if decision_row["links"]:
+        decision_refs = links(decision_row, "来源待补", fold_multiple=False)
+    else:
+        decision_refs = "来源待补"
     if c.get("decision"):
         d = c["decision"]
         conclusion, buy = display(d["empty"]).strip(), display(d["buy"]).strip()
         suffix = f" · 买点：{buy}" if buy and buy != conclusion else ""
-        parts[1] = f'<p>{conclusion}{suffix}</p><small>唯一生效结论 · {escape(d.get("date", "待复核"))}</small>'
+        parts[1] = (f'<p>{conclusion}{suffix}</p><small>唯一生效结论 · {escape(d.get("date", "待复核"))} · {decision_refs} · 原发日期 {escape(decision_date)}</small>')
     else:
         parts[1] = status_bar(c, history)
     parts.append("<h3>近期节点</h3><p class=history-note>历史记录用于复盘；旧观点已被唯一生效结论取代。</p>"
                  if history else "<small>暂无历史节点</small>")
     for stamp, label, title, fact, meaning, condition, refs in history[:30 if c.get("decision") else 5]:
         summary = excerpt(fact or meaning or condition or title)
+        fact_detail = fact[len(summary):].lstrip() if fact and summary and fact.startswith(summary) else fact
         # Classify the main conclusion, rather than boilerplate withdrawal conditions.
         semantic, polarity = badge(title + " " + fact + " " + meaning)
         if semantic == "neutral" and re.search("分批买|再动手|不急买|只盯", title):
             polarity = "◎ 操作建议"
         parts.append(f'<details class="node {semantic}"><summary><small>{escape(stamp)} · {label} · 历史记录 · 已被 {escape(c.get("decision", {}).get("date", "最新"))} 结论取代 <span class="badge">{polarity}</span></small>'
                      f'<b>{heading(title)}</b><p>{display(summary)}</p></summary>')
-        for field_label, body in (("新增事实", fact), ("研究意义/操作结论", meaning), ("关注与退出条件", condition)):
+        for field_label, body in (("新增事实", fact_detail), ("研究意义/操作结论", meaning), ("关注与退出条件", condition)):
             if body:
                 parts.append(f'<p><em>{field_label}</em>　{display(body)}</p>')
         parts.append(f'<div>{refs}</div></details>')
@@ -387,10 +453,10 @@ def card(row, names, ai):
             if term in category:
                 related.add(cid)
         for cid in sorted(related & names.keys()):
-            body += f'<a href="#c-{escape(cid)}">关联观察对象：{heading(names[cid])} ↓</a>'
+            body += f'<a href="#c-{escape(cid)}">引用观察池结论：{heading(names[cid])} ↓</a>'
     fallback = "原创选题" if ai and category == "内容选题" else "来源未知"
     return (f'<article id="r-{escape(row["id"])}"><small>{escape(row["date"])} · {display(category)}</small>'
-            f'<h3>{heading(title)}</h3>{current}{superseded}{body}<div>{links(row, fallback)}</div></article>')
+            f'<h3>{heading(title)}</h3>{current}{superseded}{body}<div>{cited(row, fallback)}</div></article>')
 
 
 def bounded(raw):
@@ -453,6 +519,8 @@ def render(data, generated=None, prices=None):
     visible = []
     market = max((q["date"] for c in companies for code in symbols(c)
                   if valid_quote(q := prices.get(code))), default=None)
+    market = market or meta.get("market_date")
+    session = meta.get("session") or ("周末休市" if today.weekday() >= 5 else "交易状态待核")
     latest = max((r.get("accepted_at") or r["date"] for r in data["research"]), default="")
     if "T" in latest:
         latest = datetime.fromisoformat(latest.replace("Z", "+00:00")).astimezone(
@@ -460,6 +528,7 @@ def render(data, generated=None, prices=None):
     page = Template((ROOT / "templates/index.html.tmpl").read_text()).substitute(
         generated=escape(generated), changes=approvals(companies, data, prices, decision_day) + (changes if "<details>" in changes else ""), research=research, ai=ai,
         market=f"行情截至 {market[5:]} 收盘" if market else "行情暂缺",
+        freshness=f"价格截至 {escape(market or '待补')}；结论截至 {escape(latest or '待补')}；{escape(session)}。",
         research_time=escape(latest or "未知"),
         pool_count=len(companies), companies="".join(company(c, data, visible, prices, decision_day) for c in companies))
     return bounded(page.encode()), visible

@@ -52,12 +52,12 @@ class AuditFixes(unittest.TestCase):
         html = card(dict(id='r', title='报告', date='2026-12-18', companies=['x'],
                          meaning='独立结论', condition='正文末尾'), {'x': '甲公司'}, False)
         self.assertLess(html.index('本文结论'), html.index('正文末尾'))
-        self.assertLess(html.index('正文末尾'), html.index('关联观察对象：甲公司'))
+        self.assertLess(html.index('正文末尾'), html.index('引用观察池结论：甲公司'))
 
     def test_specific_entry_conditions(self):
         data = load()
         cards = {c['id']: presentation(c, data) for c in data['companies']}
-        self.assertRegex(cards['wl-mindray']['decision']['buy'], '150[-–]160')
+        self.assertRegex(cards['wl-mindray']['decision']['buy'], '160')  # PR #11 reviewed buy text: 约 160 元附近
         self.assertNotIn('京沪高铁', cards['wl-512890']['decision']['buy'])
         self.assertIn('5.2 元', cards['wl-601816']['decision']['buy'])
         self.assertIn('12-16', cards['wl-512890']['nav_label'])
