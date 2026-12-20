@@ -248,6 +248,10 @@
     "sync-20261220-2245-fix2": {
       "hash": "0c808af5db0797ae2b32ca6195a43be242651df1fb8d5be4a651911dec919ed9",
       "accepted_at": "2026-12-20T15:45:38Z"
+    },
+    "sync-20261221-muse1218-v2": {
+      "hash": "f72a2accae3bac3ab768c84e114f3bd5b76510e5bb9920e951013eba4c95640f",
+      "accepted_at": "2026-12-20T16:35:33Z"
     }
   },
   "receipts": [
@@ -865,12 +869,11 @@
     }
   ],
   "highlights": [
-    "res-20261220-ai-power-semi",
-    "res-20261220-gigadevice-gs",
-    "ai-20261220-vibe-trading"
+    "ai-20261218-harbor-ablation-v2",
+    "ai-20261218-datasette-gate-v2"
   ],
-  "as_of": "2026-12-20T15:43:00Z",
+  "as_of": "2026-12-20T16:29:00Z",
   "market_date": "2026-12-19",
   "session": null,
-  "partial": false
+  "partial": true
 }

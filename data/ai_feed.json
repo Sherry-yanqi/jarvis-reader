@@ -942,5 +942,45 @@
     "source": "https://idlewords.com/2026/12/notes_from_atop_the_ai_summit.htm",
     "batch": "sync-20261220-2245-fix2",
     "accepted_at": "2026-12-20T15:45:38Z"
+  },
+  {
+    "id": "ai-20261218-harbor-ablation-v2",
+    "date": "2026-12-18",
+    "category": "系统优化",
+    "title": "别只看 AI 嘴上说完了，要写脚本验结果：Harbor 技能对照实测",
+    "summary": "值得抄进咱们的自动化验收流程。Google 在 12-16 公布的 Harbor 沙盒评测里，用同一组 6 个报销处理任务对比有无技能包：不挂技能包时 36 次跑下来通过率为 0，token 消耗反而是挂技能包的 30 倍；挂上明确技能包后通过率升至 100%。它真正值钱的不是数字本身，而是验收思路：别听模型在正文里说自己改好了、验过了，而是直接写脚本检查最终落盘文件、字段和退出码，这和咱们现在先跑校验脚本再发增量包的做法完全对得上。",
+    "source": "https://developers.googleblog.com/evaluating-sandbox-agents-with-harbor-on-gemini-platform/",
+    "batch": "sync-20261221-muse1218-v2",
+    "accepted_at": "2026-12-20T16:35:33Z"
+  },
+  {
+    "id": "ai-20261218-claude-conjectures-v2",
+    "date": "2026-12-18",
+    "category": "内容选题",
+    "title": "Anthropic 悬赏 1 亿美元请人推翻 AI 想法：小红书高共鸣反内耗选题",
+    "summary": "能直接拆成一篇反直觉的小红书选题。Anthropic 在 12-17 公开的 Claude Conjectures 项目，把几万条基因数据线索筛成约 270 条可证伪猜想，并拿出最高 1 亿美元资助外部实验室去验证或推翻它们。写给普通读者的切入点很抓人：连顶级模型公司都不敢直接信 AI 给的结论，而是专门花大钱找人挑错证伪，普通人做投研、写方案时更不该把 AI 摘要当标准答案，留好回查原始材料这一步才省事。",
+    "source": "https://www.anthropic.com/conjectures",
+    "batch": "sync-20261221-muse1218-v2",
+    "accepted_at": "2026-12-20T16:35:33Z"
+  },
+  {
+    "id": "ai-20261218-datasette-gate-v2",
+    "date": "2026-12-18",
+    "category": "内容选题",
+    "title": "AI 只填表、人来点确认：Datasette 新版给足防误改小红书案例",
+    "summary": "非常适合用来讲怎么放心让 AI 干活的实操案例。Simon Willison 在 12-16 分享的 Datasette Enrichments 更新里，核心交互非常克制：AI 负责理解意图、把表单参数填好并展示变更预览，最后由人亲手点一下执行按钮。对咱们的多模型流水线也是现成启发：涉及改仓库、发邮件、动配置这些有副作用的动作，宁可多一次预览和人工点头，也别图省事全自动盲跑。",
+    "source": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
+    "batch": "sync-20261221-muse1218-v2",
+    "accepted_at": "2026-12-20T16:35:33Z"
+  },
+  {
+    "id": "ai-20261218-gemini-skills-v2",
+    "date": "2026-12-18",
+    "category": "内容选题",
+    "title": "连官方都承认模型最不懂自己：Gemini 技能包冲上热榜的选题切口",
+    "summary": "自带反差感的开源工具选题。Google 开源了 google-gemini/gemini-skills 技能包，把自家 API 和 SDK 的正确写法、踩坑规矩打包成可按需加载的规范，官方自测显示接口编程通过率最高分别拉到 87% 和 96%。讲给小红书读者听的大白话角度很清晰：与其花时间背玄学提示词，不如把高频任务里容易错的硬规矩写成一份可复用的操作清单，让 AI 每次干活前先翻一遍。",
+    "source": "https://github.com/google-gemini/gemini-skills",
+    "batch": "sync-20261221-muse1218-v2",
+    "accepted_at": "2026-12-20T16:35:33Z"
   }
 ]
