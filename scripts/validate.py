@@ -58,12 +58,17 @@ def check_content(value):
 
 def check_decision_semantics(companies):
     """Catch purchase instructions accidentally placed in the sell/invalidity field."""
-    for cid in ("wl-513180", "wl-mindray", "wl-hikvision", "wl-hstech"):
-        row = next((c for c in companies if c.get("id") == cid), None)
-        require(row is not None, "missing reviewed company " + cid)
+    reviewed = {"wl-513180", "wl-mindray", "wl-hikvision", "wl-hstech"}
+    by_id = {row.get("id"): row for row in companies}
+    for cid in reviewed:
+        require(cid in by_id, "missing reviewed company " + cid)
+    for row in companies:
+        cid = row.get("id", "unknown")
         decision = row.get("decision", {})
         buy, sell = decision.get("buy", ""), decision.get("sell", "")
-        if cid != "wl-513180":
+        require(type(decision) is dict and all(k in decision for k in ("buy", "sell")),
+                cid + " 缺少买入/卖出语义字段")
+        if cid in reviewed and cid != "wl-513180":
             require(any(term in buy for term in ("买", "配置", "介入", "定投", "加仓")),
                     cid + " 买入条件应填写在什么价格再买")
         require(not any(term in sell for term in ("买入条件", "再考虑买入", "分批定投", "等跌", "低价区间")),
@@ -122,6 +127,7 @@ def ident(s):
 def text(s):
     require(type(s) is str and s.strip() and len(s) <= 1200 and s.isprintable())
     check_language(s)
+    require(not re.search(r"https?://(?:www\.)?google\.com/url\?q=", s, re.I), "Gmail 跳转链接")
     require(not re.search(r"[\w.+%-]+[@＠][\w-]+(?:[.．][\w-]+)+", s), "email address")
     require(not re.search(r"我的(?:持仓|仓位|成本|交易)|交割单|已落地|底仓红线", s), "not public")
 

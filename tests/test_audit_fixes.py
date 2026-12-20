@@ -12,21 +12,57 @@ class AuditFixes(unittest.TestCase):
         for card in research:
             self.assertNotIn('现在怎么办', card.split('</article>')[0])
 
+    def test_explicit_research_links_and_batch_status(self):
+        from scripts.build import card
+        from scripts.validate import check
+        data = load()
+        names = {c['id']: c['name'] for c in data['companies']}
+        row = next(r for r in data['research'] if r['id'] == 'res-20261220-gigadevice-gs')
+        html = card(row, names, False)
+        self.assertNotIn('wl-512890', html)
+        self.assertIn('同步批次完整性', approvals([], data, {}, date(2026, 12, 20)))
+        incoming = {'batch_id': 'test', 'as_of': '2026-12-20T00:00:00Z',
+                    'research': [{'id': 'r', 'date': '2026-12-20', 'title': 'T', 'fact': 'F',
+                                  'meaning': 'M', 'condition': 'C',
+                                  'source': 'https://www.google.com/url?q=https://example.com', 'companies': []}]}
+        with self.assertRaisesRegex(ValueError, 'Gmail 跳转链接'):
+            check(incoming, set(names))
+
     def test_pool_conclusions_and_background(self):
         data = load()
         data = dict(data, companies=[presentation(c, data) for c in data['companies']])
         for c in data['companies']:
             self.assertNotEqual(c.get('decision', {}).get('empty'), '等待关注条件兑现后复核')
             self.assertNotIn('新纳入观察池，研究资料尚待补充', c.get('business', ''))
-        for cid, text in [('wl-512890', '1.200'), ('wl-513180', '0.4400'), ('wl-513500', '2%')]:
+        for cid in ('wl-513180', 'wl-513500'):
             c = next(c for c in data['companies'] if c['id'] == cid)
-            self.assertIn(text, c['decision']['buy'])
+            self.assertEqual(c['decision']['buy'], '无明确价格门槛')
+        # res-20261220-gigadevice-gs has no companies field membership and must
+        # not rewrite the dividend ETF's buy condition by mentioning its name.
+        dividend = next(c for c in data['companies'] if c['id'] == 'wl-512890')
+        self.assertEqual(dividend['decision']['buy'], '无明确价格门槛')
 
     def test_new_research_visible(self):
         data = load()
         html = approvals([], data, {}, date(2026, 12, 18))
         self.assertIn('当日新增研究', html)
-        self.assertIn('res-radar-hstech-20261218', html)
+        self.assertIn('href="#r-res-radar-hstech-20261218"', html)
+
+    def test_core_boundary_and_long_node_threshold(self):
+        from scripts.build import card, core_research
+        data = load()
+        by_id = {r['id']: r for r in data['research']}
+        for rid in ('v23-financial-wl-catl', 'res-dec-cmb-20261217',
+                    'res-forecast-catl-20261217', 'res-new-zijin-20261217',
+                    'res-hikvision-deep-20261217', 'res-lead-baofeng-pe-20261218'):
+            self.assertFalse(core_research(by_id[rid]), rid)
+        for rid in ('res-silver-economy-20261217', 'res-bili-us-grid-clean-20261218',
+                    'res-20261220-ai-power-semi', 'res-20261218-robot-signal-moons'):
+            self.assertTrue(core_research(by_id[rid]), rid)
+        short = card(dict(id='short', title='T', date='2026-12-18', meaning='结论', fact='事实'), {}, False)
+        long = card(dict(id='long', title='T', date='2026-12-18', meaning='结论', fact='事实', logic='条件'), {}, False)
+        self.assertNotIn('class="long-node"', short)
+        self.assertIn('class="long-node"', long)
 
     def test_precision_and_price_date(self):
         from scripts.fetch_prices import symbols
@@ -59,8 +95,8 @@ class AuditFixes(unittest.TestCase):
         cards = {c['id']: presentation(c, data) for c in data['companies']}
         self.assertRegex(cards['wl-mindray']['decision']['buy'], '160')  # PR #11 reviewed buy text: 约 160 元附近
         self.assertNotIn('京沪高铁', cards['wl-512890']['decision']['buy'])
-        self.assertIn('5.2 元', cards['wl-601816']['decision']['buy'])
-        self.assertIn('12-16', cards['wl-512890']['nav_label'])
+        self.assertEqual(cards['wl-601816']['decision']['buy'], '无明确价格门槛')
+        self.assertNotIn('nav_label', cards['wl-512890'])
         self.assertNotIn('nav_label', cards['wl-513180'])
 
     def test_missing_and_duplicate_conclusions(self):

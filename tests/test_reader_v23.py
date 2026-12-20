@@ -121,11 +121,17 @@ class DecisionLoop(unittest.TestCase):
             c = next(row for row in self.data['companies'] if row['id'] == cid)
             rendered = company(c, self.data, [], self.prices, TODAY)
             line = rendered.split('唯一生效结论', 1)[1].split('</small>', 1)[0]
-            self.assertNotIn('来源待补', line, cid)
+            has_explicit_source = bool(c.get('links')) or any(
+                o.get('source') for o in self.data['observations'] if o['company'] == cid
+            ) or any(cid in r.get('companies', []) and r.get('source') for r in self.data['research'])
+            if has_explicit_source:
+                self.assertIn('<a ', line, cid)
+                self.assertNotIn('来源待补', line, cid)
+            else:
+                self.assertIn('来源待补', line, cid)
             self.assertNotIn('T00:00:00Z', line, cid)
             self.assertNotIn('T12:00:00Z', line, cid)
             self.assertNotIn('<details', line, cid)
-            self.assertIn('<a ', line, cid)
 
     def test_node_summary_is_not_repeated_as_new_fact(self):
         data = copy.deepcopy(self.data)
