@@ -12,7 +12,9 @@ from .validate import ROOT, load, now, require, url
 
 def clean(s):
     # Legacy imports already contain expansions inside names and duplicate glosses.
-    s = re.sub(r"(?<![A-Za-z])MI净息差AX(?![A-Za-z])", "MiniMax", s or "")
+    # The corruption can touch an English abbreviation directly; Unicode word
+    # boundaries keep the repair local without changing ordinary words.
+    s = re.sub(r"(?<![A-Za-z])MI净息差AX(?![A-Za-z])", "MiniMax", s or "", flags=re.IGNORECASE)
     s = (s or "").replace("平均售价（平均售价）", "平均售价")
     return re.sub(r"</?(?:br|strong|b|em)\s*/?>|[🟢🔴🟡]", "", s or "").replace("底仓红线", "公司观察池").replace("已落地", "待核验")
 
@@ -201,8 +203,8 @@ def price_strip(c, prices):
     parts = []
     nav = ""
     if is_etf(c):
-        premium = c.get("premium_rate")
-        nav_date = c.get("nav_date")
+        premium = c.get("premium_rate", c.get("daily_premium_rate"))
+        nav_date = c.get("nav_date", c.get("net_value_date"))
         detail = f'当日溢价率 {escape(str(premium))}' if premium is not None else "当日溢价率待补"
         detail += f' · 净值日期 {escape(str(nav_date))}' if nav_date else " · 净值日期待补"
         threshold = c.get("high_premium_threshold")
@@ -228,7 +230,7 @@ def price_strip(c, prices):
                      f'<strong>{price(c, quote["close"])} {currency}　{arrow}{change:+.2f}%</strong>'
                      f'<time>{quote["date"][5:]} 收盘</time>'
                      + nav + '</span>')
-    return '<div class="quotes">' + "".join(parts) + '</div>'
+    return '<span class="quotes">' + "".join(parts) + '</span>'
 
 
 def badge(text):
@@ -297,9 +299,10 @@ def decision_panel(c, data, prices, today):
     state = '待核实 · 暂缓审批' if d['issues'] else '待复核' if d['stale'] else d['action']
     def meaningful(value):
         value = str(value or '').strip()
-        for term in ('暂不加仓检查退出条件', '离门槛无明确门槛价', '经营进度待补'):
-            value = value.replace(term, '')
-        return bool(re.sub(r'[；，。\s：]', '', value))
+        for pattern in (r'暂不加仓[，、；：\s]*检查退出条件', r'离门槛无明确门槛价', r'经营进度待补',
+                        r'暂不加仓', r'检查退出条件'):
+            value = re.sub(pattern, '', value)
+        return bool(re.sub(r'[；，。\s：、]', '', value))
     q, upper = d['quote'], d.get('upper')
     progress = "待补"
     if not upper:
@@ -386,8 +389,8 @@ def company(c, data, visible, prices=None, today=None):
     title = short_name(c["name"]) if len(symbols(c)) > 1 else c["name"]
     stamps = [c.get('decision', {}).get('date', '')] + [r.get('accepted_at') or r['date'] for r in data['research'] if cid in r.get('companies', [])] + [u['date'] for u in c.get('updates', [])]
     changed = max(stamps, default='')
-    parts = [f'<details class="company" data-changed="{escape(changed)}" id="c-{escape(cid)}"><summary><div class="company-heading"><b>{heading(title)}</b>'
-             f'{price_strip(c, prices or {})}</div>', "", '</summary>', panel, '<details class="background"><summary>公司底色与历史节点</summary><aside>']
+    parts = [f'<details class="company" data-changed="{escape(changed)}" id="c-{escape(cid)}"><summary><span class="company-heading"><b>{heading(title)}</b>'
+             f'{price_strip(c, prices or {})}</span>', "", '</summary>', panel, '<details class="background"><summary>公司底色与历史节点</summary><aside>']
     for metric in c.get("metrics", []):
         o = next((x for x in facts if x["metric"] == metric), None)
         value = f'{o["value"]}{escape(o["unit"])} · {escape(o["period"])} {source(o["source"])}' if o else "数据不足"
@@ -446,14 +449,8 @@ def company(c, data, visible, prices=None, today=None):
         d = c["decision"]
         conclusion, buy = display(d["empty"]).strip(), display(d["buy"]).strip()
         suffix = f" · 买点：{buy}" if buy and buy != conclusion else ""
-        source_count = re.search(r'<summary>(来源 \d+ 条)</summary>', decision_refs)
-        source_label = source_count.group(1) if source_count else decision_refs
-        source_id = f'sources-{escape(cid)}'
-        if source_count:
-            source_label = f'<button class="source-toggle" type="button" data-target="{source_id}">{source_label}</button>'
-            decision_refs = decision_refs.replace('<details class="source-list">', f'<details class="source-list" id="{source_id}">', 1)
-        parts[1] = (f'<p>{conclusion}{suffix}</p><small>唯一生效结论 · {escape(d.get("date", "待复核"))} · '
-                    f'{source_label} · 原发日期 {escape(decision_date)}</small>')
+        parts[1] = (f'<span class="decision-summary"><b>{conclusion}{suffix}</b> '
+                    f'<small>唯一生效结论 · {escape(d.get("date", "待复核"))} · 原发日期 {escape(decision_date)}</small></span>')
         parts[3] = f'<div class="decision-sources">{decision_refs}</div>' + panel
     else:
         parts[1] = status_bar(c, history)
@@ -476,7 +473,7 @@ def company(c, data, visible, prices=None, today=None):
             summary = excerpt(fact or meaning or condition or title)
             fact_detail = fact if fact.startswith('<table class="metric-table">') else (fact[len(summary):].lstrip() if fact and summary and fact.startswith(summary) else fact)
         parts.append(f'<details class="node {semantic}" {"open" if node_index == 0 else ""}><summary><small>{escape(stamp)} · {label} · 历史记录 · 已被 {escape(c.get("decision", {}).get("date", "最新"))} 结论取代 <span class="badge">{polarity}</span></small>'
-                     f'<b>{heading(title)}</b>{"" if table_body else f"<p>{display(summary)}</p>"}</summary>')
+                     f'<b>{heading(title)}</b>{"" if table_body else f"<span>{display(summary)}</span>"}</summary>')
         for field_label, body in (("新增事实", fact_detail), ("研究意义/操作结论", meaning), ("关注与退出条件", condition)):
             if body:
                 rendered_body = body if body.startswith('<table class="metric-table">') else display(body)
