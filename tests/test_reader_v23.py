@@ -103,17 +103,46 @@ class DecisionLoop(unittest.TestCase):
         rendered = links({'source':url,'links':[{'url':url}], 'where':url})
         self.assertEqual(rendered.count('原始来源 ↗'),1)
 
+    def test_minimax_replacement_respects_english_word_boundaries(self):
+        from scripts.build import clean
+        self.assertEqual(clean('MiniMax'), 'MiniMax')
+        self.assertEqual(clean('MI净息差AX'), 'MiniMax')
+        self.assertEqual(clean('nimble minimum'), 'nimble minimum')
+
+    def test_new_sections_and_collapsible_approval_and_sources(self):
+        page = render(self.data, prices=self.prices)[0].decode()
+        for label in ('个股观察池', '核心研报', '海外 AI', '今日审批单', '同步批次完整性'):
+            self.assertIn(label, page)
+        self.assertNotIn('MI净息差AX', page)
+        self.assertIn('MiniMax', page)
+        self.assertIn('<summary>来源 ', page)
+        self.assertIn('class="pending-pool"', page)
+
     def test_baofeng_background_source_label_once(self):
         c = next(c for c in self.data['companies'] if c['id']=='wl-baofeng')
         rendered = company(c, self.data, [], self.prices, TODAY)
         section = rendered.split('公司底色',1)[1].split('近期节点',1)[0]
-        self.assertIn('<details class="source-list"><summary>原始来源 ↗</summary>', section)
+        self.assertIn('<details class="source-list"><summary>来源 9 条</summary>', section)
         self.assertEqual(section.count('<details class="source-list">'),1)
         company_summary = rendered.split('</summary>', 1)[0]
         self.assertNotIn('<details class="source-list">', company_summary)
+        self.assertIn('<details class="source-list">', rendered)
         self.assertNotRegex(section, r'<summary\b[^>]*>(?:(?!</summary>).)*<details\b')
         for item in c['links']:
             self.assertIn(item['url'].replace('&', '&amp;'), section)
+        self.assertIn('class="source-toggle"', rendered)
+        self.assertIn('data-target="sources-wl-baofeng"', rendered)
+
+    def test_nodes_only_open_latest_and_section_names_match_tabs(self):
+        rendered = company(self.c, self.data, [], self.prices, TODAY)
+        nodes = rendered.split('<details class="node ')
+        self.assertGreater(len(nodes), 2)
+        self.assertIn(' open>', nodes[1])
+        self.assertNotIn(' open>', ''.join(nodes[2:]))
+        page = render(self.data, prices=self.prices)[0].decode()
+        self.assertIn('<section id="pool"><h2>个股观察池', page)
+        self.assertIn('<section id="research"><h2>核心研报', page)
+        self.assertNotIn('离门槛还差多少：无明确门槛价', page)
 
     def test_conclusion_uses_related_sources_and_calendar_dates(self):
         ids = ('wl-512890', 'wl-513180', 'wl-513500', 'wl-601816')
