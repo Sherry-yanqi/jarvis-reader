@@ -757,7 +757,7 @@ def render(data, generated=None, prices=None):
         else:
             pool_parts.append(rendered)
     if empty_cards:
-        pool_parts.append('<div class="pending-pool"><h3>待补观察池清单</h3>' + ''.join(empty_cards) + '</div>')
+        pool_parts.append(f'<details class="pending-pool"><summary>待补观察池清单（{len(empty_cards)}）</summary>' + ''.join(empty_cards) + '</details>')
     timeline = ''.join(f'<p><time>{day}</time> <a href="#c-{escape(cid)}">{heading(short_name(names[cid]))}</a> {display(text)}</p>'
                        for day, cid, text in sorted(events))
     page = Template((ROOT / "templates/index.html.tmpl").read_text()).substitute(
