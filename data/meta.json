@@ -260,6 +260,10 @@
     "ai-daily-20261221-1610": {
       "hash": "18b5556cbde3627feec9d28e4caae394330ee48925850a72a6f89f3b1c9b1d74",
       "accepted_at": "2026-12-21T09:13:19Z"
+    },
+    "sync-20261221-morning-fix": {
+      "hash": "2e5377418ea3303d56514197af50cac4b123f0146cfb96167bd250466870802a",
+      "accepted_at": "2026-12-21T17:19:28Z"
     }
   },
   "receipts": [
@@ -1116,12 +1120,12 @@
     }
   ],
   "highlights": [
-    "ai-20261221-asana-checkpoints",
-    "ai-20261221-n8n-vs-coding-xhs",
-    "ai-20261221-accounting-last10-moat"
+    "res-20261221-optical-cpo",
+    "res-20261221-edge-soc",
+    "ai-20261221-x-rules-audit"
   ],
-  "as_of": "2026-12-21T08:06:00Z",
-  "market_date": "2026-12-20",
-  "session": null,
-  "partial": true
+  "as_of": "2026-12-21T11:28:00Z",
+  "market_date": "2026-12-21",
+  "session": "交易日",
+  "partial": false
 }
