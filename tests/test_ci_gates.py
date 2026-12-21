@@ -27,6 +27,14 @@ class GateTests(unittest.TestCase):
             self.assertTrue(list(errors((body + NO_UI).replace(f'## {title}', '## other'))))
         self.assertTrue(list(errors(body.replace('value', '<!-- empty -->', 1) + NO_UI)))
 
+    def test_stale_head_sha(self):
+        head = '85bcd42' + '0' * 33
+        body = (f'## 批次号\nbatch\n## PR号\n#14\n## head SHA\n{head[:7]}\n'
+                f'## CI结果\nOK\n## 测试原始输出\nOK\n## 截图\n{NO_UI}')
+        self.assertFalse(list(errors(body, head=head, pr_number='14')))
+        self.assertIn('head SHA 与当前提交不一致', list(errors(body, head='a' * 40, pr_number='14')))
+        self.assertIn('PR号与当前 PR 不一致', list(errors(body, head=head, pr_number='15')))
+
     def test_frontend_paths(self):
         with patch('subprocess.check_output', return_value=b'templates/index.html.tmpl\0'):
             self.assertTrue(frontend_changed('base', 'head'))
