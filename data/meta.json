@@ -256,6 +256,10 @@
     "sync-20261221-muse-radar": {
       "hash": "daed0600fce7f752a4b8d1c1d60b41df83adfb5849b616e870a5366b45fcae24",
       "accepted_at": "2026-12-21T02:20:13Z"
+    },
+    "ai-daily-20261221-1610": {
+      "hash": "18b5556cbde3627feec9d28e4caae394330ee48925850a72a6f89f3b1c9b1d74",
+      "accepted_at": "2026-12-21T09:13:19Z"
     }
   },
   "receipts": [
@@ -1030,11 +1034,12 @@
     }
   ],
   "highlights": [
-    "ai-20261220-spannercg-codegraph",
-    "ai-20261220-gemini-title-leak"
+    "ai-20261221-asana-checkpoints",
+    "ai-20261221-n8n-vs-coding-xhs",
+    "ai-20261221-accounting-last10-moat"
   ],
-  "as_of": "2026-12-20T23:58:00Z",
+  "as_of": "2026-12-21T08:06:00Z",
   "market_date": "2026-12-20",
-  "session": "周末休市",
+  "session": null,
   "partial": true
 }

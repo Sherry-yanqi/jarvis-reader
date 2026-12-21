@@ -1012,5 +1012,45 @@
     "source": "https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/",
     "batch": "sync-20261221-muse-radar",
     "accepted_at": "2026-12-21T02:20:13Z"
+  },
+  {
+    "id": "ai-20261221-asana-checkpoints",
+    "date": "2026-12-21",
+    "category": "系统优化",
+    "title": "多AI干活反而更累？2026企业实测：设人工卡点比全自动管用",
+    "summary": "【值不值用】直接用，印证咱们不搞全自动、卡死人工拍板走对了。【核心招数】企业实测近半数同时用多个AI的人，光切工具和理冲突就吃掉超一成工时；真正省出两周周期的团队，靠的是先把审批和人工卡点画死，不是堆数量。【咱们怎么用】以后绝不盲目加新助手，优先盯返工率和交接顺不顺。",
+    "source": "https://asana.com/inside-asana/ai-agents-at-work-2026-builder-shifts",
+    "batch": "ai-daily-20261221-1610",
+    "accepted_at": "2026-12-21T09:13:19Z"
+  },
+  {
+    "id": "ai-20261221-n8n-vs-coding-xhs",
+    "date": "2026-12-21",
+    "category": "内容选题",
+    "title": "拖拉拽工作流被写代码AI干死了？n8n创始人说出大实话",
+    "summary": "【值不值用】高冲突小红书爆款选题，直戳“画流程图还有没有用”。【核心招数】n8n创始人坦言个人小脚本确实被写代码AI抢走了，但花钱的企业客户反而看重出故障能一眼看懂、自己能修、关键动作能锁死，不敢用黑盒脚本。【咱们怎么用】做对比帖《都用AI写代码了，流程图还值钱吗》，顺手拆解“纯代码不更香”的质疑。",
+    "source": "https://www.youtube.com/watch?v=DjeNKby4peY",
+    "batch": "ai-daily-20261221-1610",
+    "accepted_at": "2026-12-21T09:13:19Z"
+  },
+  {
+    "id": "ai-20261221-accounting-last10-moat",
+    "date": "2026-12-21",
+    "category": "商业模式",
+    "title": "电灯与电机检验：为什么95%准确率的AI在财税合规里一文不值",
+    "summary": "【值不值用】看创业壁垒必读，通过“模型强十倍更值钱”检验。【核心招数】演示版做到九成不难，但错5%客户就得逐行复核还担责；真壁垒是把税规例外、旧账接口和签字复核磨到审核人免改直接签，模型越强交付越稳、利润越高。【咱们怎么用】挑AI副业专找“错不起、靠签字流程兜底”的苦活，避开拼界面的薄壳。",
+    "source": "https://www.letsjourney.io/blog/moats-accounting-ai-startups/",
+    "batch": "ai-daily-20261221-1610",
+    "accepted_at": "2026-12-21T09:13:19Z"
+  },
+  {
+    "id": "ai-20261221-ai-agency-outcome",
+    "date": "2026-12-21",
+    "category": "商业模式",
+    "title": "一人AI服务公司新打法：按月卖结果替代卖工具，模型越强毛利越高",
+    "summary": "【值不值用】适合咱们一人AI咨询变现，通过“模型强十倍更值钱”检验。【核心招数】别再卖39美元月付工具，先挑熟人业务卡点免费做一版演示敲门，再卖30天改造和按月托管结果，收1500美元一月、毛利七成以上，模型降价直接变纯利。【咱们怎么用】后续推工作流咨询直接报“包跑通加按月托管”，不按小时卖课。",
+    "source": "https://www.youtube.com/watch?v=-TKvXpmISKE",
+    "batch": "ai-daily-20261221-1610",
+    "accepted_at": "2026-12-21T09:13:19Z"
   }
 ]
