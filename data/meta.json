@@ -252,6 +252,10 @@
     "sync-20261221-muse1218-v2": {
       "hash": "f72a2accae3bac3ab768c84e114f3bd5b76510e5bb9920e951013eba4c95640f",
       "accepted_at": "2026-12-20T16:35:33Z"
+    },
+    "sync-20261221-muse-radar": {
+      "hash": "daed0600fce7f752a4b8d1c1d60b41df83adfb5849b616e870a5366b45fcae24",
+      "accepted_at": "2026-12-21T02:20:13Z"
     }
   },
   "receipts": [
@@ -985,11 +989,11 @@
     }
   ],
   "highlights": [
-    "ai-20261218-harbor-ablation-v2",
-    "ai-20261218-datasette-gate-v2"
+    "ai-20261220-spannercg-codegraph",
+    "ai-20261220-gemini-title-leak"
   ],
-  "as_of": "2026-12-20T16:29:00Z",
-  "market_date": "2026-12-19",
-  "session": null,
+  "as_of": "2026-12-20T23:58:00Z",
+  "market_date": "2026-12-20",
+  "session": "周末休市",
   "partial": true
 }

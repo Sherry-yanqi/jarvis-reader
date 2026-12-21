@@ -982,5 +982,35 @@
     "source": "https://github.com/google-gemini/gemini-skills",
     "batch": "sync-20261221-muse1218-v2",
     "accepted_at": "2026-12-20T16:35:33Z"
+  },
+  {
+    "id": "ai-20261220-spannercg-codegraph",
+    "date": "2026-12-20",
+    "category": "系统优化",
+    "title": "先给代码建地图再让 AI 查：Google SpannerCG 的轻量平替思路",
+    "summary": "机制值得抄，但别买 Spanner 本体，用本地 SQLite 就能省掉大量翻文件浪费。Google 在 12-19 开源了代码图索引工具 SpannerCG，直指多文件仓库里 AI 写代码的通病：靠 grep 和整文件读入摸路，往往吃掉 40% 到 60% 的对话轮次和 token，早期读进来的 5 万字上下文后面每轮还要反复算缓存费。它的解法是在 CI 里提前把函数定义、调用链和跨仓依赖做成图索引，Agent 通过 MCP 直接查精确片段和影响范围；Google 内部开源仓 A/B 测试显示 token 最多少花 50%、工具调用最多少 65%（实际幅度视仓库结构和模型而定）。对咱们这种中小体量 Python 仓，按小时计费的 Spanner 太重，且图索引只认已提交版本、索引过期会误导改代码；更划算的做法是用标准库 ast 抽符号表和引用表塞进 SQLite，合并后自动更新，拿一个真实工单回放对比轮次，真省事再进常驻。",
+    "source": "https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner",
+    "batch": "sync-20261221-muse-radar",
+    "accepted_at": "2026-12-21T02:20:13Z"
+  },
+  {
+    "id": "ai-20261220-gemini-title-leak",
+    "date": "2026-12-20",
+    "category": "内容选题",
+    "title": "正文没漏、标题先把人卖了：3 万美元赏金漏洞给多 Agent 系统的隐私警钟",
+    "summary": "既能直接改写成小红书强反差选题，也提醒咱们把标题和通知纳入脱敏红线。安全研究员 Paul Koeck 在 12-19 公开了获 Google 31,337 美元赏金的复盘：Gemini 网页端推送任务状态用的 Punctual 通知服务曾把用户事件权限误设为公开，未登录客户端去掉账号过滤后，就能持续收到跨账号的聊天标题和稳定匿名用户 ID（Google 已于 11-19 修复并经复测无事件流出）。这件事最扎心的点在于，很多人以为锁住聊天正文就安全了，其实 AI 越擅长总结，生成的短标题越像隐私摘要，同一账号的几条标题拼在一起就能还原行踪和意图。对应到咱们的三 AI 协作流，Muse 的内容审核和手机日报展示都要把标题、通知和截图一并过脱敏，写小红书正好切「正文上锁了，边角信息先把你卖了」的反差钩子。",
+    "source": "https://paul.koeck.dev/writeups/gemini-chat-titles",
+    "batch": "sync-20261221-muse-radar",
+    "accepted_at": "2026-12-21T02:20:13Z"
+  },
+  {
+    "id": "ai-20261220-datasette-web-component",
+    "date": "2026-12-20",
+    "category": "内容选题",
+    "title": "把数据库塞进一个网页标签：Datasette Lite 新组件与无后端台账思路",
+    "summary": "很适合作为轻量数据分享的小红书选题，同时留作手机日报只读台账的备选方案。Simon Willison 在 12-20 发布了 Datasette Lite Web Component 和配套配置页，把基于 WebAssembly 和 Pyodide 的浏览器端 Python 与 SQLite 封装成一个可直接复制粘贴的 HTML 组件标签。过去普通人想把一张台账或数据表分享给别人，要么截死图不能筛选追问，要么就得自己租服务器搭后端；现在放一段静态 HTML 就能让读者在浏览器里直接筛选、写 SQL 查 CSV 或 SQLite 文件。对咱们的只读日报站来说，它非常适合以后公开脱敏后的雷达记录或只读台账，但仅限只读且公开前必须先脱敏，目前先观察组件稳定性，不急着直接上生产。",
+    "source": "https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/",
+    "batch": "sync-20261221-muse-radar",
+    "accepted_at": "2026-12-21T02:20:13Z"
   }
 ]
