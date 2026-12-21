@@ -7,36 +7,51 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>贾维斯 · 研究日报</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#182f32;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
+*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#182f32;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
 main{max-width:720px;margin:auto;padding:16px}header{background:#143b3c;color:white;padding:22px;border-radius:20px}
 header small{color:#afe3d5;letter-spacing:.1em}h1{font:600 32px/1.25 Georgia,serif;margin:8px 0 18px}
 header div{font-size:13px;color:#deebe7}mark{display:inline-block;background:#ffe1ac;color:#643d11;padding:2px 10px;border-radius:6px;margin-top:8px}
 nav{display:flex;justify-content:space-around;position:sticky;top:0;background:#f3f4ef;border-bottom:1px solid #cedbd6;z-index:1}
 a{color:#126760;text-underline-offset:4px;display:inline-block;padding:6px 4px}nav a{font-weight:650;text-decoration:none;font-size:14px;padding:14px 0}
-h2{font-size:21px;margin:30px 0 12px}h2 small{float:right;font:14px/2 monospace;color:#526763}
-section,details{scroll-margin-top:62px}details,article{background:white;margin:10px 0;padding:16px;border-radius:14px;border:1px solid #e0e6df}
+h2{font-size:21px;margin:12px 0}h2 small{float:right;font:14px/2 monospace;color:#526763}
+section,details{scroll-margin-top:62px}details,article{background:white;margin:12px 0;padding:16px;border-radius:14px;border:1px solid #e0e6df}
 summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:before{content:"▾";float:right;color:#62728a}details[open]>summary:before{content:"▴"}
 summary span,small{display:block;color:#506869;font-size:13px}
 p{margin:10px 0}h3{margin:6px 0;font-size:17px}em{font-style:normal;color:#126760;font-weight:600}
 aside{padding:12px;background:#edf6f3;border-radius:10px;margin:12px 0}footer{padding:25px 0;font-size:13px;color:#35464e}
 
-.company-heading>b{display:block;line-height:1.5}
-.quotes{margin:8px 0;border-top:1px solid #8796a444}
+.company-heading{display:flex;align-items:center;gap:8px;margin-right:20px;font-size:15px;color:inherit}
+.company-heading>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.check{font-size:14px;max-height:3.2em;overflow:hidden}.company[open] .check{max-height:none}
+.decision-summary,.research-conclusion{display:block;font-size:17px;font-weight:700;color:inherit;margin:6px 0}
+.decision,.background,article,.node p,.node summary span{font-size:14px;color:#526167}
+.company:has(.expired)>summary{color:#606b72}
+.table-scroll{max-width:100%;overflow-x:auto}.metric-table{min-width:400px}
+.pending-pool:not(:has(.company:not([hidden]))){display:none}
+.overview{border-block:1px solid #889e973d;padding:6px 0}
+.overview>div{display:grid;grid-template-columns:130px 1fr;align-items:baseline;font-size:14px;padding:6px 0}
+.overview h3{margin:0;font-size:15px}.overview a{padding:0}
+.overview>div+div{border-top:1px solid #889e973d}
+.urgent{color:#b41d2c;font-weight:700}
+#changes-only{cursor:pointer;font:inherit;font-size:14px}#changes-only[aria-pressed=true]{background:#145b54;color:white}
+#notice{margin-top:6px}#shown{margin-left:10px;font-size:14px}
+.quotes{display:block;margin:8px 0;border-top:1px solid #8796a444}
 .quote{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:2px 8px;padding:6px 0;border-bottom:1px solid #8796a444;font-size:12px;font-variant-numeric:tabular-nums}
 .quote span{margin-right:auto;font-size:inherit}.quote strong,.quote time,code{white-space:nowrap}
 .quote time,.quote span,.flat{color:#485869}code{font:inherit}
 .latest{margin-top:6px}.status{padding:7px 9px;border-radius:8px;border-left:3px solid;line-height:1.7}
-.badge{display:inline-block;color:inherit;border:1px solid;border-radius:20px;padding:0 6px;font-weight:650;margin-right:6px;white-space:nowrap;font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-weight:650;white-space:nowrap;font-size:13px}
+.company-heading .badge:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.valid{color:#12714e}.near{color:#805d00}.company-heading .near:before{background:#e6b312}.red{color:#b41d2c}.expired{color:#606b72}
 .positive{color:#155397;background:#edf5ff;border-color:#337cc2}
 .neutral{color:#465467;background:#f1f3f6;border-color:#788598}
 .negative,.caution{color:#894000;background:#fff4e4;border-color:#ce720d}
 .node{border-left-width:4px}.node b,.node p{font-size:14px}.node small,.node summary:before{color:inherit}.history-note{color:#526763;font-size:12px}
 .up{color:#b91c1c}.down{color:#137038}
-.legend{font-size:13px;line-height:1.9;margin:12px 0}
 nav a[aria-current]{box-shadow:inset 0 -3px currentColor;color:#155397}
 @media(max-width:540px){
  main{padding:10px}details,article{padding:12px}header{padding:14px}
- header div{font-size:clamp(10px,3vw,13px)}.legend{font-size:12px}
+ header div{font-size:clamp(10px,3vw,13px)}
  .quote{gap:2px 5px}.quote strong{font-size:12px}
 }
 @media(max-width:370px){.quote span{width:100%}.quote{padding:4px 0}}
@@ -46,7 +61,8 @@ nav a[aria-current]{box-shadow:inset 0 -3px currentColor;color:#155397}
  .positive,nav a[aria-current]{background:#172f51;color:#aed6ff;border-color:#76baff}
  .neutral{background:#303945;color:#e1e6ed;border-color:#aabaCC}
  .negative,.caution{background:#402a16;color:#ffd59c;border-color:#ffaf56}
- .up{color:#ff9b9b}.down{color:#85e8a9}
+ .up,.urgent,.red{color:#ff9b9b}.down,.valid{color:#85e8a9}.near{color:#ffda72}
+ .decision,.background,article,.node p,.node summary span,.expired,.company:has(.expired)>summary{color:#c0cbd0}
 }
 .batch-status{font-weight:700;color:#155397}.premium-warning{color:#a32222;font-weight:750;background:#fff0ee;padding:2px 5px;border-radius:5px}.metric-table{width:100%;border-collapse:collapse}.metric-table td,.metric-table th{padding:3px 6px;border-bottom:1px solid #cedbd6;text-align:left}.stale{opacity:.55}.track{height:6px;background:#dde6e0;border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:#238477}.approval{border-bottom:1px solid #cedbd6;padding:8px 0}.approval p{font-size:14px}button{padding:10px 14px;border:1px solid #788598;border-radius:10px;background:#fff;color:#143b3c}.changed{outline:2px solid #238477}</style>
 </head>
@@ -54,29 +70,39 @@ nav a[aria-current]{box-shadow:inset 0 -3px currentColor;color:#155397}
 <header><small>JARVIS　 /　 RESEARCH　 2.3</small><h1>研究日报</h1>
 <div>$freshness</div>
 <time hidden id="stamp">$generated</time><div id="age"></div></header>
-<div class="legend">变更标注：蓝=通过/正向、橙=警告/校准、灰=等待/中性<br>股价涨跌：红涨绿跌（▲+ 涨、▼− 跌、→ 平）</div>
 <nav><a href="#pool">个股观察池</a><a href="#research">核心研报</a><a href="#ai">海外 AI</a></nav>
-<section><h2>今日审批单</h2>$changes</section>
-<section id="pool"><h2>个股观察池 <small>共 $pool_count 个观察对象</small></h2><button id="changes-only" type="button" aria-pressed="false">48h 只看变化</button>$companies</section>
+<section><h2>今日决策</h2><small>近触发：距上限 10% 内，5% 内标红</small>$changes</section>
+<section id="timeline"><h2>未来 30 天催化剂</h2>$timeline</section>
+<section id="pool"><h2>个股观察池 <small>共 $pool_count 个观察对象</small></h2>
+<button id="changes-only" type="button" aria-pressed="true">48h 只看变化 · 查看全部</button><span id="shown" aria-live="polite">显示 $shown 张</span>
+<small id="notice">$notice</small>$companies</section>
 <section id="research"><h2>核心研报</h2>$research</section>
 <section id="ai"><h2>海外 AI <small>近 7 天</small></h2>$ai</section>
 <footer>运营说明 · 原判时间以 UTC 记录。历史观点保留原判，不代表已验证。来源以原文为准，验真仅比较指定指标，不构成交易建议。</footer>
 </main>
 <script>
 const toggle=document.querySelector('#changes-only');
-const poolCards=Array.from(document.querySelectorAll('#pool > details.company'));
-let savedOpen=[];
-toggle.addEventListener('click',()=>{
- const enabled=toggle.getAttribute('aria-pressed')!=='true';
+const poolCards=Array.from(document.querySelectorAll('#pool details.company'));
+const initial=poolCards.filter(card=>!card.hidden);
+function filterPool(enabled){
  toggle.setAttribute('aria-pressed',String(enabled));
- if(enabled) savedOpen=poolCards.map(c=>c.open);
- poolCards.forEach((c,i)=>{
-  const age=Date.now()-Date.parse(c.dataset.changed.length===10?c.dataset.changed+'T00:00:00+08:00':c.dataset.changed);
-  const recent=age>=0 && age<=48*3600000;
-  c.classList.toggle('changed',enabled && recent);
-  c.open=enabled?recent:savedOpen[i];
- });
+ toggle.textContent=enabled?'48h 只看变化 · 查看全部':'全部 · 只看变化';
+ poolCards.forEach(card=>card.hidden=enabled && !initial.includes(card));
+ document.querySelector('#notice').hidden=!enabled;
+ document.querySelector('#shown').textContent='显示 '+(enabled?initial:poolCards).length+' 张';
+}
+toggle.addEventListener('click',()=>filterPool(toggle.getAttribute('aria-pressed')!=='true'));
+function reveal(hash){
+ const card=poolCards.find(item=>'#'+item.id===hash);
+ if(card && card.hidden) filterPool(false);
+ if(card) card.scrollIntoView();
+}
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[href^="#c-"]');
+ if(link) reveal(link.hash);
 });
+addEventListener('hashchange',()=>reveal(location.hash));
+reveal(location.hash);
 const tabs=Array.from(document.querySelectorAll('nav a'));
 document.querySelectorAll('.source-toggle').forEach(button=>button.addEventListener('click',event=>{
  event.preventDefault();event.stopPropagation();
