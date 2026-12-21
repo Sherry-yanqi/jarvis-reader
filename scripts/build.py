@@ -614,6 +614,15 @@ def company(c, data, visible, prices=None, today=None, changed=None, hidden=Fals
     return "".join(parts) + "</details></details>"
 
 
+def ai_summary(text):
+    # Escape the entire summary before adding any markup.
+    parts = re.split(r"(【[^【】]+】)", display(text))
+    return parts[0] + "".join(
+        f'<p class="ai-part"><strong>{label}</strong>{body}</p>'
+        for label, body in zip(parts[1::2], parts[2::2])
+    )
+
+
 def card(row, names, ai):
     current = ""
     superseded = f'<p class="history-note">已被 {escape(row["superseded_by"])} 结论取代 · 以下仅供历史复盘</p>' if row.get("superseded_by") else ""
@@ -621,7 +630,7 @@ def card(row, names, ai):
     if ai:
         category = row.get("category") or ("内容选题" if re.search("小红书|选题|视频", title)
                                             else "商业模式" if re.search("商业|生意|SaaS|变现", title) else "系统优化")
-        body = display(row.get("summary") or row["solution"])
+        body = ai_summary(row.get("summary") or row["solution"])
     else:
         conclusion = row.get("meaning") or row.get("significance") or row.get("summary") or row.get("science") or "结论待补"
         current = f'<p class="research-conclusion"><em>本文结论</em>　{display(conclusion)}</p>'
