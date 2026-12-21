@@ -28,7 +28,7 @@ class GateTests(unittest.TestCase):
         self.assertTrue(list(errors(body.replace('value', '<!-- empty -->', 1) + NO_UI)))
 
     def test_stale_head_sha(self):
-        head = '85bcd42' + '0' * 33
+        head = '85bcd42'.ljust(40, '0')
         body = (f'## 批次号\nbatch\n## PR号\n#14\n## head SHA\n{head[:7]}\n'
                 f'## CI结果\nOK\n## 测试原始输出\nOK\n## 截图\n{NO_UI}')
         self.assertFalse(list(errors(body, head=head, pr_number='14')))
