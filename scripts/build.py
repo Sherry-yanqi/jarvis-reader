@@ -719,7 +719,10 @@ def render(data, generated=None, prices=None):
     research = cards(rows[:20]) or "<p>暂无投研</p>"
     if len(rows) > 20:
         research += f'<details><summary>查看更多历史投研</summary>{cards(rows[20:])}</details>'
-    ai = cards(recent("ai_feed", 7)[:15], True) or "<p>近七天暂无条目</p>"
+    ai_rows = recent("ai_feed", 7)
+    ai = cards(ai_rows[:15], True) or "<p>近七天暂无条目</p>"
+    if len(ai_rows) > 15:
+        ai += f'<details><summary>查看更多近7天海外 AI（其余 {len(ai_rows) - 15} 条）</summary>{cards(ai_rows[15:], True)}</details>'
     changes = ""
     for key in meta["highlights"]:
         # Retained highlights can outlive both feeds. Keep their full cards accessible.
