@@ -292,6 +292,10 @@
     "sync-20261222-1200": {
       "hash": "445eee9a3eb650ffdd9de93af6248d651d9365c591aa9174d3d993844fb1cb8e",
       "accepted_at": "2026-12-22T12:37:53Z"
+    },
+    "sync-20261222-2032": {
+      "hash": "437e05f14d22dbbe3461c4197a6558beab8eb1ebd35adc93cfad1b24194bedd0",
+      "accepted_at": "2026-12-22T12:37:56Z"
     }
   },
   "receipts": [
@@ -1470,11 +1474,11 @@
     }
   ],
   "highlights": [
-    "res-20261222-semi-pwc",
-    "res-20261222-qdii-premium"
+    "res-20261222-cmb-buy-review",
+    "res-20261222-innolight-buy-review"
   ],
-  "as_of": "2026-12-22T11:59:00Z",
+  "as_of": "2026-12-22T12:32:00Z",
   "market_date": "2026-12-22",
   "session": "交易日",
-  "partial": false
+  "partial": true
 }
