@@ -1082,5 +1082,45 @@
     "source": "https://x.com/rossiadam/status/2133921519038337185",
     "batch": "sync-20261221-morning-fix",
     "accepted_at": "2026-12-21T17:19:28Z"
+  },
+  {
+    "id": "ai-20261222-claude-56-eval",
+    "date": "2026-12-22",
+    "category": "系统优化",
+    "title": "Claude 5.6 同价升级，但别凭发布稿直接切主力",
+    "summary": "先说定调：值得测，但不值得凭官宣直接切路由。Anthropic 12月21日同价放出 Opus 5.6（每百万输入4美元、输出20美元）与 Sonnet 5.6（输入2美元、输出10美元），官方自报 FrontierCode 2.0 达 57.6%、Terminal-Bench 4.1 达 73.0%。踩坑点有两个：一是预训练和密码学等少数请求会被分类器静默降级转到 5.5；二是 Sonnet 5.6 默认多拉工具进上下文，在 Claude Code 里实际开销反而贵约 10%，需开低努力档控费。对照咱们架构，先拿最近 10 个已销账 PR 盲审题跑离线对照，只比查出真问题数、误报数和耗时，赢了再切日常预审，Opus 留给硬骨头。",
+    "source": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "batch": "sync-20261222-0845",
+    "accepted_at": "2026-12-22T00:44:16Z"
+  },
+  {
+    "id": "ai-20261222-gh-aw-queue",
+    "date": "2026-12-22",
+    "category": "系统优化",
+    "title": "GitHub 官方把 PR 审查证据和任务依赖链写进工作流",
+    "summary": "先说定调：整套预览工具先别装，但它的两个字段设计马上拿来用，能直接治好催办全靠人盯的毛病。GitHub Agentic Workflows 12月21日周报（v1.5.2 预发布）亮出两招：一是 Agent 发布版本化 Markdown/HTML 审查证据而无需拿仓库写权限；二是工作队列支持 blocked_by 声明前置依赖，优先跑卡住别人的任务，并记录 would_have_model（没路由时原本会用的模型）方便同题比成本。踩坑点是审查产物仍为公开预览且 v1.5.0 改了分支通配符规则。咱们先零成本照搬思路，给工单台账加上 blocked_by 和 would_have_model，写个脚本拦截前置未销账的工单。",
+    "source": "https://github.github.io/gh-aw/blog/2026-12-21-weekly-update/",
+    "batch": "sync-20261222-0845",
+    "accepted_at": "2026-12-22T00:44:16Z"
+  },
+  {
+    "id": "ai-20261222-mollick-sleep-agents",
+    "date": "2026-12-22",
+    "category": "内容选题",
+    "title": "睡前一句话醒来一整包：普通人用 AI 别再逐句指挥",
+    "summary": "先说定调：极佳的小红书反差爆款选题，直戳普通人用 AI 越用越累的痛点。Ethan Mollick 12月21日实测睡前只给一句话、醒来 AI 干完大半项目，并公布硬数据：5327 个键鼠任务里，普通难度 52% 可直接用，最难版仅 11% 可用（换他家模型当裁判后降到 42% 和 8%），且一个游戏 API 费约 1900 美元、49 分钟片约 4000 美元。这说明整包派单真能省心，但高难度绝不能省验收和成本红线。选题切入点很现成：用个人多 AI 协作对比「逐句催工」与「整包派单只抓证据和红线」，钩子用「睡前一句话，醒来一整包」。",
+    "source": "https://www.oneusefulthing.org/p/machines-i-built-in-my-sleep",
+    "batch": "sync-20261222-0845",
+    "accepted_at": "2026-12-22T00:44:16Z"
+  },
+  {
+    "id": "ai-20261222-willison-claude-limits",
+    "date": "2026-12-22",
+    "category": "内容选题",
+    "title": "选 AI 不只比谁聪明，更要比谁允许你怎么干活",
+    "summary": "先说定调：既能当多模型架构的避坑课，又是小红书很好的差异化选题。Simon Willison 12月21日实测 Claude 5.6 指出，模型能力更强的同时，厂商的用途限制和静默转模型机制也在同步收紧——普通人只看跑分选工具，真干活时被限流或静默降级才发现卡脖子。对照咱们多 AI 分工，绝不押注单家厂商，路由记分表新增「误触发与转模型次数」一列，谁被限流或额度耗尽另一家无缝顶上。选题钩子直接打「最强模型，也可能不让你干活」，配上三模型并排加额度/限制红线的对比图。",
+    "source": "https://simonwillison.net/2026/Dec/21/claude-5-6/",
+    "batch": "sync-20261222-0845",
+    "accepted_at": "2026-12-22T00:44:16Z"
   }
 ]

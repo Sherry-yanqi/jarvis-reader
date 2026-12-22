@@ -264,6 +264,10 @@
     "sync-20261221-morning-fix": {
       "hash": "2e5377418ea3303d56514197af50cac4b123f0146cfb96167bd250466870802a",
       "accepted_at": "2026-12-21T17:19:28Z"
+    },
+    "sync-20261222-0845": {
+      "hash": "f8b3be3089de48fa46e676291e34827792cb64e81bf6c1370f22c8739a0963fe",
+      "accepted_at": "2026-12-22T00:44:16Z"
     }
   },
   "receipts": [
@@ -1163,12 +1167,12 @@
     }
   ],
   "highlights": [
-    "res-20261221-optical-cpo",
-    "res-20261221-edge-soc",
-    "ai-20261221-x-rules-audit"
+    "res-20261221-etf-p0-fix",
+    "res-20261221-ms-cicc-2027",
+    "ai-20261222-claude-56-eval"
   ],
-  "as_of": "2026-12-21T11:28:00Z",
-  "market_date": "2026-12-21",
+  "as_of": "2026-12-22T00:42:00Z",
+  "market_date": "2026-12-22",
   "session": "交易日",
   "partial": false
 }
