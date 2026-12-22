@@ -288,6 +288,10 @@
     "ai-daily-20261222-1615": {
       "hash": "fbc56b19e564e6984cb1c9e80bc809c6981278cb00aa8e853b70747b449fc892",
       "accepted_at": "2026-12-22T09:10:23Z"
+    },
+    "sync-20261222-1200": {
+      "hash": "445eee9a3eb650ffdd9de93af6248d651d9365c591aa9174d3d993844fb1cb8e",
+      "accepted_at": "2026-12-22T12:37:53Z"
     }
   },
   "receipts": [
@@ -1466,12 +1470,11 @@
     }
   ],
   "highlights": [
-    "ai-20261222-03",
-    "ai-20261222-01",
-    "ai-20261222-02"
+    "res-20261222-semi-pwc",
+    "res-20261222-qdii-premium"
   ],
-  "as_of": "2026-12-22T08:11:55Z",
+  "as_of": "2026-12-22T11:59:00Z",
   "market_date": "2026-12-22",
-  "session": null,
+  "session": "交易日",
   "partial": false
 }
