@@ -1422,5 +1422,25 @@
     "source": "https://www.reddit.com/r/LocalLLaMA/comments/1yprbpg/i_built_probably_the_fastest_most_efficient/",
     "batch": "ai-daily-20261222-1615",
     "accepted_at": "2026-12-22T09:10:23Z"
+  },
+  {
+    "id": "ai-20261222-crossborder-weekly",
+    "date": "2026-12-22",
+    "category": "商业模式",
+    "title": "跨境选品周报（12-22）：HHKB 最低价为故障机，3 款扩围均未达 30% 毛利线",
+    "summary": "【值不值用】继续蹲守别急买，本轮零新品达三成净毛利线。【核心招数】煤炉 HHKB 最低 14500 日元为蓝牙故障机排除，15000 日元一周未售流动性偏弱；富士 X100VI、理光 GR3x、索尼 XM5 算两成税费后溢价偏薄。【咱们怎么用】优先核闲鱼 XM5 与 HHKB 英文版成交价，算不平就换品。",
+    "source": "https://jp.mercari.com/search?keyword=HHKB%20Professional%20HYBRID%20Type-S",
+    "batch": "sync-20261222-2235",
+    "accepted_at": "2026-12-22T14:43:03Z"
+  },
+  {
+    "id": "ai-20261222-resale-smzdm",
+    "date": "2026-12-22",
+    "category": "商业模式",
+    "title": "转卖商机扫描（12-21）：值得买 14 条高值度样本中仅 2 款标品值得比价",
+    "summary": "【值不值用】看看就行，只挑标准化数码件比价，大家电和服饰跳过。【核心招数】12 月 21 日 14 条满值样本里，剔除售罄过期和高运费家电后，仅剩拼多多国行 PS5 Slim 光驱版 3489 元与京东荣耀 Magic9 超能版 3999 元具流通性。【咱们怎么用】对照闲鱼未拆封成交价，扣完运费没利差就放弃。",
+    "source": "https://www.smzdm.com/p/188149852/",
+    "batch": "sync-20261222-2235",
+    "accepted_at": "2026-12-22T14:43:03Z"
   }
 ]

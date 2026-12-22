@@ -300,6 +300,10 @@
     "sync-20261222-2225": {
       "hash": "e37d5b0eb57033188b5b736c280d0a499356da17030747db2c9a233c23fd588b",
       "accepted_at": "2026-12-22T14:27:47Z"
+    },
+    "sync-20261222-2235": {
+      "hash": "1d3db1093770658f3c6d437e614629a35115a3b628d9a34c8c4dc5d847d5769d",
+      "accepted_at": "2026-12-22T14:43:03Z"
     }
   },
   "receipts": [
@@ -1582,11 +1586,11 @@
     }
   ],
   "highlights": [
-    "bili-20261222-bca-2027-v2",
-    "bili-20261222-comm-spring-v2",
-    "bili-20261222-cxmt-zte-v2"
+    "res-20261222-industry-signal-02",
+    "ai-20261222-crossborder-weekly",
+    "ai-20261222-resale-smzdm"
   ],
-  "as_of": "2026-12-22T14:24:00Z",
+  "as_of": "2026-12-22T14:34:00Z",
   "market_date": "2026-12-22",
   "session": "交易日",
   "partial": false
