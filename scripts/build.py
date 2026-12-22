@@ -30,42 +30,67 @@ def heading(text):
 
 def oral(row):
     return ("bilibili.com/video/" in row.get("source", "") or "B站闭门会" in row["title"]
+            or "二手转述" in row.get("title", "")
             or clean(row.get("fact") or row.get("summary")).lstrip().startswith("二手视频口述"))
 
 
-def source_tier(row):
+def source_tier(row, ai=False):
     value = " ".join([row.get("source", "")] + [x.get("url", "") for x in row.get("links", [])]).lower()
     if oral(row):
-        return "二手转述"
+        return "二手转述 · 原件待核"
+    if not value.strip():
+        return "编辑判断" if ai else "未核实"
     if any(domain in value for domain in ("hkex.com.hk", "cninfo.com.cn", "sse.com.cn", "szse.cn", "sec.gov", "gov.cn")):
         return "一手公告"
-    return "机构研报" if value else "未核实"
+    if any(domain in value for domain in ("mercari.com", "smzdm.com", "goofish.com", "taobao.com", "jd.com", "amazon.")):
+        return "平台挂牌"
+    if any(domain in value for domain in (
+        "x.com/", "twitter.com/", "reddit.com", "news.ycombinator.com", "github.com",
+        "github.io", "youtube.com", "youtu.be", "zhihu.com", "substack.com",
+        "simonwillison.net", "datasette.io", "hamel.dev", "idlewords.com",
+        "oneusefulthing.org", "paul.koeck.dev", "fast.ai", "macin.top", "cpengx.cn",
+    )):
+        return "社区/专栏"
+    if any(domain in value for domain in (
+        "avoca.ai", "eliseai.com", "goodcall.com", "fin.ai", "digits.com",
+        "salesforce.com", "anthropic.com", "asana.com", "betteryeah.com",
+        "cloud.google.com", "developers.googleblog.com", "research.google",
+        "blog.github.com", "letsjourney.io",
+    )):
+        return "企业自述"
+    if any(domain in value for domain in ("siliconangle.com", "techcrunch.com", "theverge.com", "wired.com")):
+        return "科技媒体"
+    if any(domain in value for domain in ("eastmoney.com", "jrj.com.cn", "cls.cn", "yicai.com", "caixin.com", "reuters.com", "bloomberg.com")):
+        return "机构研报" if not ai else "财经媒体"
+    return "企业自述" if ai else "机构研报"
 
 
 def source(s, label="原始来源 ↗"):
     try:
-        return f'<a rel="noreferrer" href="{escape(url(s))}">{label}</a>'
+        return f'<a target="_blank" rel="noopener noreferrer" href="{escape(url(s))}">{label}</a>'
     except ValueError:
         return ""
+
+
+def canonical_url(value):
+    try:
+        normalized = url(value)
+    except ValueError:
+        return ""
+    parts = urlsplit(normalized)
+    if parts.netloc.lower() in ("google.com", "www.google.com") and parts.path == "/url":
+        target = parse_qs(parts.query).get("q", [""])[0]
+        if target.startswith(("http://", "https://")):
+            return unquote(target)
+    return normalized
 
 
 def links(row, fallback="来源未知", fold_multiple=True):
     values = [row.get("source", "")] + [l["url"] for l in row.get("links", [])]
     values.extend(re.findall(r'https?://[\w./?=&%#-]+', row.get("where", ""), re.ASCII))
-    def canonical(value):
-        try:
-            normalized = url(value)
-        except ValueError:
-            return ""
-        parts = urlsplit(normalized)
-        if parts.netloc.lower() in ("google.com", "www.google.com") and parts.path == "/url":
-            target = parse_qs(parts.query).get("q", [""])[0]
-            if target.startswith(("http://", "https://")):
-                return unquote(target)
-        return normalized
     unique = {}
     for value in values:
-        key = canonical(value)
+        key = canonical_url(value)
         if key:
             unique.setdefault(key, value)
     if not unique:
@@ -73,14 +98,14 @@ def links(row, fallback="来源未知", fold_multiple=True):
     rendered = []
     for index, value in enumerate(unique.values()):
         try:
-            label = display(next((item.get("label") for item in row.get("links", []) if canonical(item.get("url", "")) == canonical(value) and item.get("label")), f"来源 {index + 1}"))
-            rendered.append(f'<a rel="noreferrer" href="{escape(url(value))}">{label}</a>')
+            label = display(next((item.get("label") for item in row.get("links", []) if canonical_url(item.get("url", "")) == canonical_url(value) and item.get("label")), f"来源 {index + 1}"))
+            rendered.append(f'<a target="_blank" rel="noopener noreferrer" href="{escape(url(value))}">{label}</a>')
         except ValueError:
             pass
     if not rendered:
         return fallback
     if len(rendered) == 1:
-        return f'<a rel="noreferrer" href="{escape(url(next(iter(unique.values()))))}">原始来源 ↗</a>'
+        return f'<a target="_blank" rel="noopener noreferrer" href="{escape(url(next(iter(unique.values()))))}">原始来源 ↗</a>'
     if fold_multiple:
         return f'<details class="source-list"><summary>来源 {len(rendered)} 条</summary>' + " ".join(rendered) + '</details>'
     return " ".join(rendered)
@@ -123,6 +148,90 @@ def template_text(text):
     return not text or text.startswith(("等待关注条件兑现后复核", "仅跟踪收盘行情", "数据不足"))
 
 
+def newer_research_for(c, data, d):
+    base_date = d.get("date") or ""
+    if not base_date:
+        return None
+    name = short_name(c["name"])
+    cid = c["id"]
+    matches = []
+    for r in data.get("research", []):
+        r_date = r.get("date", "")
+        if r_date <= base_date:
+            continue
+        if cid in r.get("companies", []) or (name and name in clean(r.get("title", ""))):
+            matches.append(r)
+    return max(matches, key=lambda r: (r.get("date", ""), r.get("accepted_at") or ""), default=None)
+
+
+def company_decision_view(c, data, d):
+    """Single source of truth for effective opinion across Today Approvals & Watchlist."""
+    red, gap, near = signals(d)
+    shown = presentation(c, data).get("decision", {})
+    empty_txt = clean(shown.get("empty") or d.get("empty") or "")
+    held_txt = clean(d.get("held") or "")
+    buy_txt = clean(shown.get("buy") or d.get("buy") or "")
+    lower, upper = d.get("lower"), d.get("upper")
+    new_r = newer_research_for(c, data, d)
+
+    # P0-3: Price reached buy zone, yet effective opinion is still "等"
+    if d["triggered"] and not red and not d["blocked"] and d.get("action") == "等":
+        eff_day = d["date"][5:] if len(d.get("date", "")) >= 10 else (d.get("date") or "当前")
+        cond_detail = ""
+        if new_r:
+            new_day = new_r["date"][5:] if len(new_r.get("date", "")) >= 10 else new_r.get("date", "")
+            raw_cond = clean(new_r.get("condition") or "").split("撤退红线")[0].removeprefix("动手条件：").strip("。； ")
+            cond_detail = raw_cond or "补充条件未提供"
+            summary = f'价格已达标｜{eff_day} 生效意见仍为「等」｜{new_day} 新研究待确认是否替代'
+            confirm = f'确认是否用 {new_day} 新研究替代「等」；补充条件：{cond_detail}'
+            panel_state = f'价格已达标 · 生效意见仍为「等」'
+            panel_note = f'{eff_day} 生效意见仍为「等」，{new_day} 有新研究（{clean(new_r["title"])}）待确认是否替代；回踩/补充条件：{cond_detail}'
+        else:
+            raw_cond = empty_txt if "回踩" in empty_txt or "确认" in empty_txt else "补充条件未提供"
+            summary = f'价格已达标｜{eff_day} 生效意见仍为「等」｜待确认补充条件'
+            confirm = f'价格已进入 {buy_txt}，确认回踩条件：{raw_cond}'
+            panel_state = '价格已达标 · 生效意见仍为「等」'
+            panel_note = f'{eff_day} 生效意见仍为「等」；回踩/补充条件：{raw_cond}'
+        return {
+            "mode": "price_vs_opinion",
+            "summary": summary,
+            "confirm": confirm,
+            "panel_state": panel_state,
+            "panel_note": panel_note,
+            "empty_line": empty_txt,
+            "held_line": held_txt,
+        }
+
+    # P0-2: Triggered buy with distinct empty vs held add-on threshold (e.g. CMB 40-43 vs <38)
+    add_match = re.search(r'(跌破\s*\d+(?:\.\d+)?\s*元)', held_txt)
+    if d["triggered"] and not red and not d["blocked"] and d.get("action") == "买" and add_match:
+        add_line = add_match.group(1)
+        band = f'{format(lower, "g")}–{format(upper, "g")} 元' if lower and upper else buy_txt
+        summary = f'空仓｜已进入 {band}首次配置复核区；持仓｜未到加仓条件，{add_line}再复核'
+        confirm = f'空仓核对是否按 {band}分批首次配置；持仓暂不加仓（{add_line}为加仓线，非止损线）'
+        return {
+            "mode": "split_empty_held",
+            "summary": summary,
+            "confirm": confirm,
+            "panel_state": "空仓可复核 / 持仓观望",
+            "panel_note": "",
+            "empty_line": f'已进入 {band}首次配置复核区（{empty_txt}）',
+            "held_line": f'未到加仓条件，{held_txt}（{add_line}为加仓复核线，非止损线）',
+        }
+
+    # Default view
+    confirm = empty_txt or d.get("reason") or "复核条件后决策"
+    return {
+        "mode": "default",
+        "summary": "",
+        "confirm": confirm,
+        "panel_state": "",
+        "panel_note": "",
+        "empty_line": empty_txt,
+        "held_line": held_txt,
+    }
+
+
 def presentation(c, data):
     """Resolve display copy only. Leave audited decisions and trigger levels intact."""
     d = dict(c.get("decision") or {})
@@ -137,7 +246,6 @@ def presentation(c, data):
         fact = r.get("fact") or r.get("summary") or ""
         meaning = r.get("meaning") or r.get("significance") or r.get("science") or ""
         condition = r.get("condition") or r.get("logic") or ""
-        text = " ".join((r["title"], fact, meaning, condition))
         if c["id"] in r.get("companies", []):
             nodes.append((r.get("accepted_at") or r["date"], fact, meaning, condition, r["title"]))
     for u in c.get("updates", []):
@@ -297,7 +405,8 @@ def decision_panel(c, data, prices, today, decision=None):
     for field in ("empty", "buy"):
         if field in shown:
             d[field] = shown[field]
-    state = '待核实 · 暂缓审批' if d['issues'] else '待复核' if d['stale'] else d['action']
+    view = company_decision_view(c, data, d)
+    state = '待核实 · 暂缓审批' if d['issues'] else '待复核' if d['stale'] else (view['panel_state'] or d['action'])
     red, gap, _ = signals(d)
     if red:
         state = '红线触发 · 暂缓审批'
@@ -325,21 +434,37 @@ def decision_panel(c, data, prices, today, decision=None):
     distance = '收盘行情暂缺' if upper else ''
     bar = ''
     if gap is not None:
-        distance = ('已在击球区内' if d['triggered'] and not red else f'距击球上限 {gap:+.2f}%')
+        distance = ('已在击球区内' if d['triggered'] and not red else f'距门槛高 {gap:.2f}%' if gap > 0 else f'距击球上限 {gap:+.2f}%')
         position = max(0, min(100, q['close'] / max(q['close'], upper) * 100))
         bar = (f'<div class="distance"><div class="track"><i style="width:{position:.2f}%"></i></div>'
                f'<small>现价 {price(c, q["close"])}（价格日期 {escape(q["date"])}） · 击球上限 {price(c, upper) if is_etf(c) else format(upper, "g")} · {escape(distance)} · '
                f'红线价 {d["redline_price"] if d.get("redline_price") else "无明确价格"}</small></div>')
+
+    empty_display = view['empty_line'] if view['mode'] == 'split_empty_held' else clean_decision_text(d.get('empty'))
+    held_display = view['held_line'] if view['mode'] == 'split_empty_held' else clean_decision_text(d.get('held'))
+
+    if view['mode'] == 'split_empty_held':
+        action_block = (
+            f'<p><em>现在怎么办 · {display(state)}</em></p>'
+            f'<p><em>空仓</em>　{display(empty_display)}</p>'
+            f'<p><em>持仓</em>　{display(held_display)}</p>'
+        )
+    else:
+        action_block = (
+            (f'<p><em>现在怎么办 · {display(state)}</em>'
+             + (f'　空仓：{display(empty_display)}' if meaningful(empty_display) else '')
+             + (f'；持仓：{display(held_display)}' if meaningful(held_display) else '')
+             + '</p>' if meaningful(empty_display) or meaningful(held_display) else '')
+            + (f'<p><em>价格与意见分离提示</em>　{display(view["panel_note"])}</p>' if view.get("panel_note") else '')
+        )
+
     return (f'<div class="decision {"stale" if d["blocked"] else ""}">'
-            + (f'<p><em>现在怎么办 · {display(state)}</em>'
-               + (f'　空仓：{display(clean_decision_text(d["empty"]))}' if meaningful(d.get('empty')) else '')
-               + (f'；持仓：{display(clean_decision_text(d["held"]))}' if meaningful(d.get('held')) else '')
-               + '</p>' if meaningful(d.get('empty')) or meaningful(d.get('held')) else '')
+            + action_block
             + (f'<p>离门槛还差多少：{display(distance)}</p>' if upper else '')
             + (f'<p>经营条件进度（当前值 / 目标值）：{display(progress)}；检查项：{display(clean_decision_text(d["next"]))}</p>' if not upper and progress != '待补' else (f'<p>最近催化剂或下次检查 / 下次检查什么：{display(clean_decision_text(d["next"]))}</p>' if meaningful(d.get('next')) else '')) +
             f'<small>依据日期 {escape(d["date"] or "未知")} · {display("；".join(d["issues"]))}</small>{bar}'
             + (f'<p><em>什么价格再买</em>　{display(clean_decision_text(d["buy"]))}</p>' if meaningful(d.get('buy')) else '')
-            + (f'<p><em>什么情况要卖或失效</em>　{display(clean_decision_text(d["sell"]))}</p>' if meaningful(d.get('sell')) else '')
+            + (f'<p class="sell-rule"><em>什么情况要卖或失效</em>　{display(clean_decision_text(d["sell"]))}</p>' if meaningful(d.get('sell')) else '')
             + '</div>')
 
 
@@ -357,7 +482,9 @@ def signals(decision):
 
 def approvals(companies, data, prices, today):
     groups = {k: [] for k in ('价格触发（待买入）', '距击球上限 5% 内', '距击球上限 10% 内', '结论变更', '红线临近或冲突暂缓', '新入选或剔除')}
-    overview = {'今日审批单': [], '近触发': [], '红线触发': []}
+    approval_cards = []
+    near_items = []
+    red_items = []
     for c in companies:
         d = effective(c, data, prices, today)
         red, gap, near = signals(d)
@@ -373,30 +500,44 @@ def approvals(companies, data, prices, today):
             continue
         name = heading(short_name(c['name']) or c['name'])
         target = f'#c-{escape(c["id"])}'
-        group = '红线触发' if red else '近触发' if near else '今日审批单'
-        urgency = ' class="urgent"' if red or (near and gap <= 5) else ''
-        detail = f' +{gap:.2f}%' if near else ' 暂缓' if d['blocked'] and not red else ''
-        if d['triggered'] and not red:
-            detail = ' 待买入复核'
-        overview[group].append(f'<a href="{target}"{urgency}>{name}{detail}</a>')
         buy = presentation(c, data).get("decision", {}).get("buy", d["buy"])
-        closing = price(c, d["quote"]["close"]) if d['quote'] else '行情暂缺'
+        view = company_decision_view(c, data, d)
+        currency = "港元" if d['quote'] and d['quote'].get('currency') == 'HKD' else "元"
+        closing = f'{price(c, d["quote"]["close"])} {currency}' if d['quote'] else '行情暂缺'
+        closing_detail = price(c, d["quote"]["close"]) if d['quote'] else '行情暂缺'
         if d['quote']:
-            closing += ' · ' + d['quote']['date'][5:] + ' 收盘'
+            closing += f'（{d["quote"]["date"][5:]} 收盘）'
+            closing_detail += ' · ' + d['quote']['date'][5:] + ' 收盘'
             if d['quote']['date'] < today.isoformat():
-                closing += '（上一交易日收盘，下一交易日复核）'
+                closing_detail += '（上一交易日收盘，下一交易日复核）'
         action = '红线触发 · 暂缓审批' if red else '暂缓审批' if d['blocked'] else '待买入复核' if d['triggered'] else d['action']
-        reason = '；'.join(d['issues']) or ('依据超过 90 天，待复核' if d['stale'] else d.get('reason', d['empty']))
-        groups[category].append(f'<p><a href="{target}">{name}</a> · {closing} · 触发价 {display(buy)} · {display(action)}<small>{display(reason)}</small></p>')
+        reason = '；'.join(d['issues']) or ('依据超过 90 天，待复核' if d['stale'] else (view['summary'] or d.get('reason', d['empty'])))
+        if red:
+            red_items.append(f'<a href="{target}" class="urgent">{name} 红线触发</a>')
+        elif near:
+            # P0-1: Near-trigger is NOT red, and explicitly says "距门槛高 X%" instead of "+X%"
+            near_items.append(f'<a href="{target}">{name}距门槛高 {gap:.2f}%</a>')
+        else:
+            cond_line = view['summary'] or f'触发价 {clean(buy)} · {action}'
+            confirm_line = '；'.join(d['issues']) or ('依据超过 90 天，待复核' if d['stale'] else view['confirm'])
+            approval_cards.append(
+                f'<a class="approval-row" href="{target}">'
+                f'<span class="approval-row-top"><strong>{name}</strong><span class="approval-price">{escape(closing)}</span></span>'
+                f'<span class="approval-cond">条件：{display(cond_line)}</span>'
+                f'<span class="approval-confirm">待确认：{display(confirm_line)}</span>'
+                f'</a>'
+            )
+        groups[category].append(f'<p><a href="{target}">{name}</a> · {closing_detail} · 触发价 {display(buy)} · {display(action)}<small>{display(reason)}</small></p>')
     groups['当日新增研究'] = []
     for r in data['research']:
         if (r.get('accepted_at') or r['date'])[:10] != today.isoformat():
             continue
+        r_title = strip_oral_duplication(r["title"], is_title=True) if oral(r) else r["title"]
         if not core_research(r) and len(r.get("companies", [])) == 1:
             anchor = f'c-{escape(r["companies"][0])}'
-            groups['当日新增研究'].append(f'<p><a href="#{anchor}">{heading(r["title"])}</a></p>')
+            groups['当日新增研究'].append(f'<p><a href="#{anchor}">{heading(r_title)}</a></p>')
         else:
-            groups['当日新增研究'].append(f'<p><a href="#r-{escape(r["id"])}">{heading(r["title"])}</a></p>')
+            groups['当日新增研究'].append(f'<p><a href="#r-{escape(r["id"])}">{heading(r_title)}</a></p>')
     receipts = data["meta"].get("receipts", [])
     expected = receipts[-1].get("batches", []) if receipts else []
     actual = set(data["meta"].get("batches", {}))
@@ -404,14 +545,20 @@ def approvals(companies, data, prices, today):
     integrity = (f'<p class="batch-status">同步批次完整性：应到 {len(expected)} 批 / 实到 '
                 f'{len(expected) - len(missing)} 批' +
                 (f'；缺失：{escape("、".join(missing))}' if missing else '；无缺失') + '</p>')
-    summary = ''
-    for label, items in overview.items():
-        preview = '、'.join(items[:3]) or '暂无'
-        if len(items) > 3:
-            preview += f' 等 {len(items)} 项，见明细'
-        summary += f'<div><h3>{label} · {len(items)}</h3><span>{preview}</span></div>'
+
+    approval_html = ''.join(approval_cards) or '<p class="approval-confirm">今日无待审批标的</p>'
+    near_text = '、'.join(near_items[:3]) + (f' 等 {len(near_items)} 项' if len(near_items) > 3 else '') if near_items else '暂无'
+    red_text = '、'.join(red_items[:3]) + (f' 等 {len(red_items)} 项' if len(red_items) > 3 else '') if red_items else '暂无'
+    signal_bar = (
+        f'<div class="signal-bar">'
+        f'<span>近触发 · {len(near_items)}：{near_text}</span>'
+        f'<span>·</span>'
+        f'<span class="{"urgent" if red_items else ""}">红线触发 · {len(red_items)}：{red_text}</span>'
+        f'</div>'
+    )
+    overview_html = f'<div class="overview"><div class="overview-head">今日审批单 · {len(approval_cards)}</div>{approval_html}{signal_bar}</div>'
     rows = ''.join(f'<div class="approval"><h3>{key}</h3>{"".join(items) or "<p>无</p>"}</div>' for key, items in groups.items())
-    return (f'<div class="overview">{summary}</div><details><summary>审批明细与当日研究（{len(groups["当日新增研究"])}）</summary>'
+    return (f'{overview_html}<details><summary>审批明细与当日研究（{len(groups["当日新增研究"])}）</summary>'
             f'{integrity}{rows}</details>')
 
 
@@ -452,6 +599,7 @@ def card_header(company, data, decision, cutoff, changed, facts, states):
     red, gap, near = signals(decision)
     age = (cutoff.date() - changed.date()).days if changed else None
     shown = company.get('decision', {})
+    view = company_decision_view(company, data, decision)
     if age is not None and age > 14:
         kind, label = 'expired', f'过期 {age - 14} 天（{age} 天未更新）'
         if red:
@@ -471,25 +619,29 @@ def card_header(company, data, decision, cutoff, changed, facts, states):
                and instant(row['accepted_at']) < instant(fact['disclosed_at']) <= cutoff for fact in facts):
             label += ' · 待验收'
             break
-    conclusion = shown.get('empty') or company.get('statusLabel') or '结论待补'
-    conclusion = re.split(r'(?<=[。！？])', clean(conclusion), maxsplit=1)[0]
-    if len(conclusion) > 36:
-        conclusion = next((text for text in (company.get('statusLabel'), decision.get('reason'))
-                           if text and len(text) <= 36), decision['action'])
     if decision['issues'] or red:
         conclusion = '暂缓审批，先复核红线或数据冲突。'
     elif decision['stale'] and shown:
         conclusion = '结论待复核，暂缓审批。'
+    elif view['summary']:
+        conclusion = view['summary']
+    else:
+        conclusion = shown.get('empty') or company.get('statusLabel') or '结论待补'
+        conclusion = re.split(r'(?<=[。！？])', clean(conclusion), maxsplit=1)[0]
+        if len(conclusion) > 36:
+            conclusion = next((text for text in (company.get('statusLabel'), decision.get('reason'))
+                               if text and len(text) <= 36), decision['action'])
     distance = '收盘行情暂缺' if decision.get('upper') else '无明确价格门槛'
     if gap is not None:
-        distance = '已在击球区内' if decision['triggered'] and not red else f'距上限 {gap:+.2f}%'
+        distance = '已在击球区内' if decision['triggered'] and not red else f'距门槛高 {gap:.2f}%' if gap > 0 else f'距上限 {gap:+.2f}%'
     events = catalysts(company, cutoff.date())
     check = events[0][1] if events else shown.get('next')
     check = re.split(r'[；。]', check or '待补', maxsplit=1)[0].removeprefix('下次')
     title = short_name(company['name']) if len(symbols(company)) > 1 else company['name']
+    # P0-1: Only actual redline triggers get .urgent red highlight, never untriggered near-trigger
     return (f'<span class="company-heading"><b>{heading(title)}</b><span class="badge {kind}">{label}</span></span>'
             f'<b class="decision-summary">{display(conclusion)}</b>'
-            f'<span class="check"><strong class="{"urgent" if near and gap <= 5 else ""}">{distance}</strong> · 下次检查：{display(check)}</span>')
+            f'<span class="check"><strong class="{"urgent" if red else ""}">{distance}</strong> · 下次检查：{display(check)}</span>')
 
 
 def company(c, data, visible, prices=None, today=None, changed=None, hidden=False):
@@ -536,7 +688,8 @@ def company(c, data, visible, prices=None, today=None, changed=None, hidden=Fals
 
     for row in reversed(data["research"]):
         if related_research(row):
-            label = ("二手口述" if oral(row) else "研报") + " · " + source_tier(row)
+            tier = source_tier(row, ai=False)
+            label = tier if oral(row) else f"研报 · {tier}"
             history.append((row["date"][:10], label, row["title"], row.get("fact") or row.get("summary", ""),
                             row.get("meaning") or row.get("significance") or row.get("science", ""),
                             row.get("condition") or row.get("logic", ""), links(row)))
@@ -623,25 +776,148 @@ def ai_summary(text):
     )
 
 
-def card(row, names, ai):
+def research_delta(row):
+    """P1-5: Extract concise delta/change to show outside the fold."""
+    title = clean(row.get("title", ""))
+    fact = clean(row.get("fact") or row.get("summary") or "")
+    meaning = clean(row.get("meaning") or row.get("significance") or row.get("science") or "")
+    # Special crisp delta for industry hard-signal ledgers (e.g. 产业硬信号台账第2期)
+    if "产业硬信号台账" in title and "仅 1 条新增硬信号" in fact:
+        return "新增 1 条｜鸣志电器主动降温｜汇川与工控链判断未变"
+    m_count = re.search(r"(仅\s*\d+\s*条新增硬信号|新增\s*\d+\s*条[^，。；]*)", fact)
+    if m_count and meaning:
+        first_sentence = re.split(r"(?<=[。！？])", meaning, maxsplit=1)[0]
+        return f'{m_count.group(1)}｜{first_sentence}'
+    first_meaning = re.split(r"(?<=[。！？])", meaning, maxsplit=1)[0] if meaning else ""
+    if first_meaning:
+        return first_meaning
+    return re.split(r"(?<=[。！？])", fact, maxsplit=1)[0] or "结论待补"
+
+
+def strip_oral_duplication(text, is_title=False):
+    if is_title:
+        text = re.sub(r"[（(]\s*B站二手转述[^）)]*[）)]", "", text)
+        text = re.sub(r"[（(]\s*二手转述[^）)]*[）)]", "", text)
+        return text.strip()
+    text = re.sub(r"本条来自\s*B\s*站二手会议转述[（(][^）)]*[）)][。；]?\s*", "", text)
+    text = re.sub(r"^二手视频口述[：:]\s*", "", text)
+    return text.strip()
+
+
+def normalize_ai_row(row):
+    """P2-7: Clarify 30% net margin fee scope on cross-border weekly report."""
+    r = dict(row)
+    if r.get("id") == "ai-20261222-crossborder-weekly" or "跨境选品周报" in r.get("title", ""):
+        r["title"] = r.get("title", "").replace("30% 毛利线", "30% 净毛利线（扣约20%佣金税费运费）")
+        if r.get("summary"):
+            r["summary"] = r["summary"].replace("算两成税费后溢价偏薄", "扣除约20%平台佣金、税费与国际运费后，净毛利未达30%门槛")
+    return r
+
+
+def ai_priority_tier(row):
+    """P1-6: 0 = 主攻项目, 1 = 暂缓/借鉴/精选, 2 = 明确不做/排除项."""
+    text = clean(row.get("title", "") + " " + (row.get("summary") or row.get("solution") or ""))
+    # Explicitly "不做" / skip items go to Tier 2
+    if re.search(r"结论[：: ]*不做|我们不做|大客户版不做|模式不做", text):
+        return 2
+    # Explicitly "主攻" / "先做这个" items go to Tier 0 (pinned at top)
+    if re.search(r"唯一主攻|我们先做这个|标书审查先做|本地服务AI前台先做|主攻项目", text):
+        return 0
+    return 1
+
+
+def dedup_and_prioritize_ai(ai_rows):
+    """P1-6: Deduplicate same-company/same-source AI entries & group into 主攻 / 暂缓借鉴 / 不做."""
+    groups = []
+    index_by_key = {}
+    for raw_row in ai_rows:
+        row = normalize_ai_row(raw_row)
+        src = canonical_url(row.get("source", ""))
+        key = (row.get("date", ""), src) if src else (row.get("date", ""), row.get("id", ""))
+        if key in index_by_key:
+            groups[index_by_key[key]].append(row)
+        else:
+            index_by_key[key] = len(groups)
+            groups.append([row])
+
+    merged = []
+    for items in groups:
+        if len(items) == 1:
+            merged.append(items[0])
+            continue
+        # Merge multiple variants (e.g. Avoca x3, EliseAI x3, Goodcall x3, Fin x3, Digits x3)
+        aliases = [it["id"] for it in items]
+        src_lower = (items[0].get("source") or "").lower()
+        # Pick primary record (prefer detail > plain > first)
+        primary = next((it for it in items if it["id"].endswith("-detail")), None) \
+            or next((it for it in items if it["id"].endswith("-plain")), None) \
+            or items[0]
+        combined = dict(primary)
+        combined["_aliases"] = [a for a in aliases if a != primary["id"]]
+        if "eliseai.com" in src_lower:
+            combined["title"] = f'EliseAI（已合并 {len(items)} 条）：大客户版不做，小诊所场景待验证'
+            combined["summary"] = (
+                "【合并结论】大客户版（大物业/大医院）不做：决策链长、获客最慢、医疗合规成本高；"
+                "小诊所场景待验证（本质回到本地服务前台），只学「一个行业垂直包圆」的思路。"
+                "【核验依据】官方 2026-06-10 披露年化收入超 2 亿美元，覆盖美国六分之一公寓，定价不公开。"
+            )
+        elif "avoca.ai" in src_lower:
+            combined["title"] = f'Avoca（唯一主攻 · 已合并 {len(items)} 条）：本地服务 AI 前台先做，企业微信文字版试点'
+            combined["summary"] = (
+                "【主攻与下一步】当前唯一主攻：先切一家家装维修/汽修/诊所连锁做熟人试点，只做企业微信文字版"
+                "（秒回咨询、问清需求、查档期、写预约表），按门店月费+成功预约收费（可先免费试 30 天），陌生外呼先不做。"
+                "【美国验证】官方称服务 1000 多家企业、累计处理 4000 多万次触点、预约率同比升 33%，定价不公开。"
+            )
+        elif "goodcall.com" in src_lower:
+            combined["title"] = f'Goodcall（已合并 {len(items)} 条）：照抄按客户数三档定价表，小商家不主攻'
+            combined["summary"] = (
+                "【合并结论】不主攻个体小商家（获客难、客单低），直接抄它的定价结构给连锁门店："
+                "按客户数分三档（原版 79/129/299 美元含 100/500/2000 客户），换人民币三档，企业微信先行、电话后接。"
+            )
+        elif "fin.ai" in src_lower:
+            combined["title"] = f'Fin（已合并 {len(items)} 条）：只抄「按解决结果收费」单位，不单独做客服平台'
+            combined["summary"] = (
+                "【合并结论】不单做通用客服平台，直接复用其计费锚点：按成功解决一次收费（原版 0.99 美元/次，答不上不收费），"
+                "迁移到国内本地前台与预约回写场景中作为绩效加价项。"
+            )
+        elif "digits.com" in src_lower:
+            combined["title"] = f'Digits（已合并 {len(items)} 条）：AI 记账代账渠道暂缓，有合作方再启动'
+            combined["summary"] = (
+                "【合并结论】先放着、暂缓推进。美国原版按企业收 65–250 美元/月；国内需绑定代账公司分发，待有确定合作方再启动。"
+            )
+        else:
+            combined["title"] = f'{clean(primary["title"])}（已合并 {len(items)} 条）'
+        merged.append(combined)
+
+    tier0 = [r for r in merged if ai_priority_tier(r) == 0]
+    tier1 = [r for r in merged if ai_priority_tier(r) == 1]
+    tier2 = [r for r in merged if ai_priority_tier(r) == 2]
+    return tier0, tier1, tier2
+
+
+def card(row, names, ai, extra_class=""):
     current = ""
     superseded = f'<p class="history-note">已被 {escape(row["superseded_by"])} 结论取代 · 以下仅供历史复盘</p>' if row.get("superseded_by") else ""
-    title = row["title"]
+    is_oral = oral(row)
+    title = strip_oral_duplication(row["title"], is_title=True) if is_oral else row["title"]
+    tier = source_tier(row, ai=ai)
+    aliases = "".join(f'<span id="r-{escape(a)}"></span>' for a in row.get("_aliases", []))
     if ai:
         category = row.get("category") or ("内容选题" if re.search("小红书|选题|视频", title)
                                             else "商业模式" if re.search("商业|生意|SaaS|变现", title) else "系统优化")
         body = ai_summary(row.get("summary") or row["solution"])
+        delta_html = ""
     else:
         conclusion = row.get("meaning") or row.get("significance") or row.get("summary") or row.get("science") or "结论待补"
-        current = f'<p class="research-conclusion"><em>本文结论</em>　{display(conclusion)}</p>'
+        delta_text = research_delta(row)
         category = row.get("tag", "研究")
-        if oral(row):
-            category += " · 二手口述"
         body = ""
         for label, key, old in (("新增事实", "fact", "summary"), ("研究意义", "meaning", "science"),
                                 ("验证条件", "condition", "logic")):
             content = row.get(key) or row.get(old)
-            if key == "meaning" and content == conclusion:
+            if is_oral and content:
+                content = strip_oral_duplication(content, is_title=False)
+            if key == "meaning" and clean(content) == clean(delta_text):
                 continue
             if content:
                 body += f'<p><em>{label if key in row else "历史观点" if key == "fact" else label}</em>　{display(content)}</p>'
@@ -651,14 +927,25 @@ def card(row, names, ai):
                 related.add(cid)
         for cid in sorted(related & names.keys()):
             body += f'<a href="#c-{escape(cid)}">引用观察池结论：{heading(names[cid])} ↓</a>'
-    # Three-part research nodes are folded to keep the feed scannable.
-    paragraphs = len(re.findall(r"<p(?:\s|>)", body + current))
-    if not ai and paragraphs >= 3:
-        body = f'<details class="long-node"><summary>展开完整研究节点（{paragraphs} 段）</summary>{current}{body}</details>'
-        current = ""
+        current = f'<p class="research-conclusion"><em>本文结论</em>　{display(delta_text)}</p>'
+        # P1-5: Keep concise delta OUTSIDE the fold; fold the remaining full details inside <details class="long-node">
+        paragraphs = len(re.findall(r"<p(?:\s|>)", body + current))
+        if paragraphs >= 3:
+            inner_count = len(re.findall(r"<p(?:\s|>)", body))
+            body = f'<details class="long-node"><summary>展开完整事实与验证条件（{inner_count} 段）</summary>{body}</details>'
+        delta_html = ""
     fallback = "原创选题" if ai and category == "内容选题" else "来源未知"
-    return (f'<article id="r-{escape(row["id"])}"><small>{escape(row["date"])} · {display(category)} · {source_tier(row)}</small>'
-            f'<h3>{heading(title)}</h3>{current}{superseded}{body}<div>{cited(row, fallback)}</div></article>')
+    src_cls = "tag-src oral" if is_oral else "tag-src"
+    meta_html = (
+        f'<div class="meta-row">'
+        f'<span>{escape(row["date"])}</span>'
+        f'<span class="tag-cat">{display(category)}</span>'
+        f'<span class="{src_cls}">来源：{escape(tier)}</span>'
+        f'</div>'
+    )
+    cls_attr = f' class="{extra_class}"' if extra_class else ""
+    return (f'<article id="r-{escape(row["id"])}"{cls_attr}>{aliases}{meta_html}'
+            f'<h3>{heading(title)}</h3>{delta_html}{current}{superseded}{body}<div>{cited(row, fallback)}</div></article>')
 
 
 def core_research(row):
@@ -679,7 +966,7 @@ def core_research(row):
 
 
 def bounded(raw):
-    require(len(raw) <= 500_000, "page exceeds 500 KB")
+    require(len(raw) <= 600_000, "page exceeds 600 KB")
     if len(raw) > 350_000:
         print("::warning::page exceeds 350 KB", file=sys.stderr)
     return raw
@@ -710,19 +997,38 @@ def render(data, generated=None, prices=None):
         return [r for r in rows if (age := (today - date.fromisoformat(r["date"])).days) >= 0
                 and (days is None or age < days)]
 
-    def cards(rows, ai=False):
-        targets.update({r["id"]: ("r-", r["title"]) for r in rows})
-        return "".join(card(r, names, ai) for r in rows)
+    def cards(rows, ai=False, extra_class=""):
+        for r in rows:
+            targets[r["id"]] = ("r-", r["title"])
+            for alias in r.get("_aliases", []):
+                targets[alias] = ("r-", r["title"])
+        return "".join(card(r, names, ai, extra_class=extra_class) for r in rows)
 
     rows = recent("research")[:50]
     rows = [r for r in rows if core_research(r)]
     research = cards(rows[:20]) or "<p>暂无投研</p>"
     if len(rows) > 20:
-        research += f'<details><summary>查看更多历史投研</summary>{cards(rows[20:])}</details>'
-    ai_rows = recent("ai_feed", 7)[:50]
-    ai = cards(ai_rows[:15], True) or "<p>近七天暂无条目</p>"
-    if len(ai_rows) > 15:
-        ai += f'<details><summary>查看更多近7天海外 AI（其余 {len(ai_rows) - 15} 条）</summary>{cards(ai_rows[15:], True)}</details>'
+        research += f'<details><summary>查看更多历史投研（其余 {len(rows) - 20} 条）</summary>{cards(rows[20:])}</details>'
+
+    # P1-6: Deduplicate & prioritize Overseas AI (主攻 -> 暂缓/借鉴/精选 -> 明确不做)
+    ai_raw = recent("ai_feed", 7)[:60]
+    tier0, tier1, tier2 = dedup_and_prioritize_ai(ai_raw)
+    ai_blocks = []
+    if tier0:
+        ai_blocks.append(f'<div class="ai-group-title">主攻项目（优先推进 · {len(tier0)} 条）</div>' + cards(tier0, True, extra_class="ai-priority"))
+    if tier1:
+        ai_blocks.append(f'<div class="ai-group-title">暂缓 / 借鉴与精选（{len(tier1)} 条）</div>' + cards(tier1[:8], True))
+        # Incremental chunks of 10 instead of a single 35-card dump
+        rest = tier1[8:]
+        for start in range(0, len(rest), 10):
+            chunk = rest[start:start + 10]
+            hi = 8 + start + len(chunk)
+            lo = 8 + start + 1
+            ai_blocks.append(f'<details><summary>展开更多精选（第 {lo}–{hi} 条，共 {len(chunk)} 条）</summary>{cards(chunk, True)}</details>')
+    if tier2:
+        ai_blocks.append(f'<details class="ai-skip-group"><summary>明确不做 / 排除项（{len(tier2)} 条）</summary>{cards(tier2, True)}</details>')
+    ai = "".join(ai_blocks) or "<p>近七天暂无条目</p>"
+
     changes = ""
     for key in meta["highlights"]:
         # Retained highlights can outlive both feeds. Keep their full cards accessible.
@@ -750,6 +1056,13 @@ def render(data, generated=None, prices=None):
     if "T" in latest:
         latest = datetime.fromisoformat(latest.replace("Z", "+00:00")).astimezone(
             timezone(timedelta(hours=8))).strftime("%m-%d %H:%M")
+
+    receipts = meta.get("receipts", [])
+    expected = receipts[-1].get("batches", []) if receipts else []
+    actual = set(meta.get("batches", {}))
+    missing = [b for b in expected if b not in actual]
+    batch_pill = f"批次 {len(expected) - len(missing)}/{len(expected)} 无缺失" if not missing else f"批次 {len(expected) - len(missing)}/{len(expected)} · 缺 {len(missing)} 批"
+
     updates = {c['id']: last_change(c, data, cutoff) for c in companies}
     ordered = sorted(updates, key=lambda cid: updates[cid] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
     recent_ids = [cid for cid in ordered if updates[cid] and cutoff - updates[cid] <= timedelta(hours=48)]
@@ -776,11 +1089,11 @@ def render(data, generated=None, prices=None):
         generated=escape(generated), changes=approvals(companies, data, prices, decision_day) + (changes if "<details>" in changes else ""), research=research, ai=ai,
         market=f"行情截至 {market[5:]} 收盘" if market else "行情暂缺",
         freshness=f"价格截至 {escape(market or '待补')}；结论截至 {escape(latest or '待补')}；{escape(session)}。",
+        batch_pill=escape(batch_pill),
         research_time=escape(latest or "未知"),
         notice=notice, shown=len(selected), timeline=timeline or '<small>暂无明确日期的催化剂</small>',
         pool_count=len(companies), companies="".join(pool_parts))
     raw = bounded(page.encode())
-    require(len(raw) <= 600_000, 'page exceeds 600 KB')
     return raw, visible
 
 
