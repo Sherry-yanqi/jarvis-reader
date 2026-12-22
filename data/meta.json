@@ -284,6 +284,10 @@
     "sync-20261222-1330": {
       "hash": "d67762ff3ecc6fadd9983a357885147b629782c20688be4dcf68495fd3805778",
       "accepted_at": "2026-12-22T05:31:51Z"
+    },
+    "ai-daily-20261222-1615": {
+      "hash": "fbc56b19e564e6984cb1c9e80bc809c6981278cb00aa8e853b70747b449fc892",
+      "accepted_at": "2026-12-22T09:10:23Z"
     }
   },
   "receipts": [
@@ -1413,12 +1417,12 @@
     }
   ],
   "highlights": [
-    "ai-20261222-us-avoca-detail",
-    "ai-20261222-cn-bid-review",
-    "ai-20261222-salesforce-agent-pricing"
+    "ai-20261222-03",
+    "ai-20261222-01",
+    "ai-20261222-02"
   ],
-  "as_of": "2026-12-22T05:30:00Z",
+  "as_of": "2026-12-22T08:11:55Z",
   "market_date": "2026-12-22",
-  "session": "交易日",
-  "partial": true
+  "session": null,
+  "partial": false
 }
