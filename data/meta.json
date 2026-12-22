@@ -272,6 +272,10 @@
     "sync-20261222-0852": {
       "hash": "93c12b6e72cd05047a596476aec49069543b85e7aa2252c227ca203b3c3c0258",
       "accepted_at": "2026-12-22T01:37:20Z"
+    },
+    "sync-20261222-1144": {
+      "hash": "f01da9cf879ab8abf41d678c0a35de320d70863dbdf4a82e41f2e0cc8f0fae5e",
+      "accepted_at": "2026-12-22T04:48:23Z"
     }
   },
   "receipts": [
@@ -1260,12 +1264,12 @@
     }
   ],
   "highlights": [
-    "ai-20261222-x-agent-handoff",
-    "ai-20261222-x-shared-rules",
-    "ai-20261222-x-os-sandbox"
+    "res-20261222-bili-siyuan-compute",
+    "res-20261222-bili-moutai-ms",
+    "res-20261222-bili-china-macro-gs"
   ],
-  "as_of": "2026-12-22T00:50:00Z",
+  "as_of": "2026-12-22T03:43:00Z",
   "market_date": "2026-12-22",
   "session": "交易日",
-  "partial": true
+  "partial": false
 }
