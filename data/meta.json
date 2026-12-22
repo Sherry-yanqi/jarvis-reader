@@ -276,6 +276,10 @@
     "sync-20261222-1144": {
       "hash": "f01da9cf879ab8abf41d678c0a35de320d70863dbdf4a82e41f2e0cc8f0fae5e",
       "accepted_at": "2026-12-22T04:48:23Z"
+    },
+    "sync-20261222-1256": {
+      "hash": "d5009a4bd1603f1c56b31b61774dbeda2da48bbd9b016866903342cbb75ee479",
+      "accepted_at": "2026-12-22T05:14:42Z"
     }
   },
   "receipts": [
@@ -1310,12 +1314,12 @@
     }
   ],
   "highlights": [
-    "res-20261222-bili-siyuan-compute",
-    "res-20261222-bili-moutai-ms",
-    "res-20261222-bili-china-macro-gs"
+    "ai-20261222-us-avoca-frontdesk",
+    "ai-20261222-us-fin-outcome",
+    "ai-20261222-us-goodcall-per-customer"
   ],
-  "as_of": "2026-12-22T03:43:00Z",
+  "as_of": "2026-12-22T04:56:00Z",
   "market_date": "2026-12-22",
-  "session": "交易日",
-  "partial": false
+  "session": null,
+  "partial": true
 }

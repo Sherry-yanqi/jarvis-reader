@@ -1162,5 +1162,55 @@
     "source": "https://x.com/JorgeGalindo/status/2135068159870660652",
     "batch": "sync-20261222-0852",
     "accepted_at": "2026-12-22T01:37:20Z"
+  },
+  {
+    "category": "商业模式",
+    "date": "2026-12-22",
+    "id": "ai-20261222-us-avoca-frontdesk",
+    "source": "https://www.avoca.ai/",
+    "summary": "【美国验证】官方称1000多家服务企业在用，累计处理4000多万次客户触点，接咨询、查档期、直接写工单。官方不公开价格。【国内复制】高。先做一个行业，渠道用企业微信和微信，按门店月费加成功预约收费。陌生外呼先不做。评分8.8。",
+    "title": "美国本地服务AI前台跑通：Avoca服务1000多家企业，国内先切家装维修和诊所",
+    "batch": "sync-20261222-1256",
+    "accepted_at": "2026-12-22T05:14:42Z"
+  },
+  {
+    "category": "商业模式",
+    "date": "2026-12-22",
+    "id": "ai-20261222-us-goodcall-per-customer",
+    "source": "https://www.goodcall.com/pricing?utm_source=appscribed.com&utm_medium=referral&utm_campaign=ai-receptionist",
+    "summary": "【美国验证】官方定价79美元含100位不同客户，129美元含500位，299美元含2000位，超量每位0.15到0.79美元。【国内复制】高。诊所、律所、教培、家政先用企业微信接待预约，按服务客户数收费，电话渠道后接并核合规。评分8.6。",
+    "title": "Goodcall按客户数收费不按分钟：月费79美元含100位客户，商家账算得清",
+    "batch": "sync-20261222-1256",
+    "accepted_at": "2026-12-22T05:14:42Z"
+  },
+  {
+    "category": "商业模式",
+    "date": "2026-12-22",
+    "id": "ai-20261222-us-fin-outcome",
+    "source": "https://fin.ai/pricing",
+    "summary": "【美国验证】官方定价每次结果0.99美元，语音1.99美元，每月最低49美元含50次。答不上、失败或客户要人工不收费。【国内复制】高。先切软件服务商和品牌私域，把解决、预约、查清进度定义写死再收费。评分8.7。",
+    "title": "Fin按解决结果收费：每次0.99美元，答不上不收费，国内客服可照抄收费单位",
+    "batch": "sync-20261222-1256",
+    "accepted_at": "2026-12-22T05:14:42Z"
+  },
+  {
+    "category": "商业模式",
+    "date": "2026-12-22",
+    "id": "ai-20261222-us-digits-accounting",
+    "source": "https://digits.com/ai-info/",
+    "summary": "【美国验证】官方定价每家企业每月65、100或250美元，不按人数收费，含记账对账报表。会计机构版按客户企业收费。【国内复制】中高。不替换财务软件，先给代账公司做流水发票分类、对账、月报和异常清单，人工复核保留。评分8.3。",
+    "title": "Digits按企业收费做AI记账：每月65到250美元，国内借代账公司分发",
+    "batch": "sync-20261222-1256",
+    "accepted_at": "2026-12-22T05:14:42Z"
+  },
+  {
+    "category": "商业模式",
+    "date": "2026-12-22",
+    "id": "ai-20261222-us-eliseai-vertical",
+    "source": "https://eliseai.com/blog/eliseai-hits-200m-arr-after-five-consecutive-years-of-100-growth-across-housing-and-healthcare",
+    "summary": "【美国验证】官方2026-06-10宣布年化经常性收入超2亿美元，覆盖美国六分之一公寓，处理咨询维修续租并进入医疗预约。官方不公开单价。【国内复制】中。连锁诊所和养老机构可试，长租物业付费弱、决策链长，先不主攻。评分8.2。",
+    "title": "EliseAI垂直运营做到2亿美元年化收入：只做住房医疗，国内成交慢排后面",
+    "batch": "sync-20261222-1256",
+    "accepted_at": "2026-12-22T05:14:42Z"
   }
 ]
