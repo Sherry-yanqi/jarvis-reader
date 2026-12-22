@@ -1261,6 +1261,52 @@
       "commits": {
         "sync-20261222-0852": "04ee1215a630212b4d11a1da88cb74e8ba4830e8"
       }
+    },
+    {
+      "revision": "3297cdaec9d21c452cef003c21a296374d5eb166",
+      "visible": [],
+      "batches": [
+        "v21-smoke-20261216-01",
+        "bili-backfill-20261216-01",
+        "bili-robot-archive-20261216-02",
+        "obs-fix-20261216-01",
+        "metrics-repair-20261217",
+        "sync-20261217-0008",
+        "sync-20261217-0052",
+        "ai-daily-20261217-0136",
+        "sync-bili-20261217-0205",
+        "sync-xiaobai-20261217-0246",
+        "forecast-baofeng-20261217-0636",
+        "forecast-5stocks-custom-20261217-1004",
+        "new3-picks-20261217-1515",
+        "decision-all11-history-20261217-1515",
+        "sync-zijin-redteam-20261217-1542",
+        "sync-grok-x-20261218-0049",
+        "sync-muse-fixed-20261218-0051",
+        "ai-daily-20261218-0122",
+        "sync-bili-20261218-0146",
+        "sync-bili-nosub-20261218-0205",
+        "research-20261218-2004",
+        "sync-muse-radar-20261218-2124",
+        "ai-daily-20261219-0913",
+        "sync-20261219-1105-fix",
+        "sync-20261220-0845",
+        "ai-daily-20261220-0930",
+        "sync-20261220-2245-fix2",
+        "sync-20261221-muse1218-v2",
+        "sync-20261221-muse-radar",
+        "ai-daily-20261221-1610",
+        "sync-20261221-morning-fix",
+        "sync-20261222-0845",
+        "sync-20261222-0852",
+        "sync-20261222-1144"
+      ],
+      "page_sha256": "47b28d323badea1887b7597d7afe3ef3e9f167a6d97c04b5b4ab8f57a97f6508",
+      "published_at": "2026-12-22T04:48:52Z",
+      "run": "50975190303",
+      "commits": {
+        "sync-20261222-1144": "3297cdaec9d21c452cef003c21a296374d5eb166"
+      }
     }
   ],
   "highlights": [
