@@ -296,6 +296,10 @@
     "sync-20261222-2032": {
       "hash": "437e05f14d22dbbe3461c4197a6558beab8eb1ebd35adc93cfad1b24194bedd0",
       "accepted_at": "2026-12-22T12:37:56Z"
+    },
+    "sync-20261222-2225": {
+      "hash": "e37d5b0eb57033188b5b736c280d0a499356da17030747db2c9a233c23fd588b",
+      "accepted_at": "2026-12-22T14:27:47Z"
     }
   },
   "receipts": [
@@ -1526,11 +1530,12 @@
     }
   ],
   "highlights": [
-    "res-20261222-cmb-buy-review",
-    "res-20261222-innolight-buy-review"
+    "bili-20261222-bca-2027-v2",
+    "bili-20261222-comm-spring-v2",
+    "bili-20261222-cxmt-zte-v2"
   ],
-  "as_of": "2026-12-22T12:32:00Z",
+  "as_of": "2026-12-22T14:24:00Z",
   "market_date": "2026-12-22",
   "session": "交易日",
-  "partial": true
+  "partial": false
 }
