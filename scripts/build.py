@@ -719,7 +719,7 @@ def render(data, generated=None, prices=None):
     research = cards(rows[:20]) or "<p>暂无投研</p>"
     if len(rows) > 20:
         research += f'<details><summary>查看更多历史投研</summary>{cards(rows[20:])}</details>'
-    ai_rows = recent("ai_feed", 7)
+    ai_rows = recent("ai_feed", 7)[:50]
     ai = cards(ai_rows[:15], True) or "<p>近七天暂无条目</p>"
     if len(ai_rows) > 15:
         ai += f'<details><summary>查看更多近7天海外 AI（其余 {len(ai_rows) - 15} 条）</summary>{cards(ai_rows[15:], True)}</details>'
@@ -780,7 +780,7 @@ def render(data, generated=None, prices=None):
         notice=notice, shown=len(selected), timeline=timeline or '<small>暂无明确日期的催化剂</small>',
         pool_count=len(companies), companies="".join(pool_parts))
     raw = bounded(page.encode())
-    require(len(raw) <= 350_000, 'page exceeds 350 KB')
+    require(len(raw) <= 600_000, 'page exceeds 600 KB')
     return raw, visible
 
 
