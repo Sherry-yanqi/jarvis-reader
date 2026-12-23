@@ -31,9 +31,10 @@ def scan():
 
 def check_page(page, data):
     meta = data['meta']
-    expected = meta['receipts'][-1]['batches']
+    receipt_batches = meta['receipts'][-1]['batches']
+    require(len(receipt_batches) > 0 and len(receipt_batches) == len(set(receipt_batches)), '应到批次为空或重复')
+    expected = list(dict.fromkeys([*receipt_batches, *meta['batches']]))
     count = len(expected)
-    require(count > 0 and count == len(set(expected)), '应到批次为空或重复')
     received = len(set(expected).intersection(meta['batches']))
     require(received == count, f'同步批次缺失：应到 {count}，实到 {received}')
     status = f'同步批次完整性：应到 {count} 批 / 实到 {received} 批；无缺失'
