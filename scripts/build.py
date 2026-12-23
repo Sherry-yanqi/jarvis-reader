@@ -539,8 +539,9 @@ def approvals(companies, data, prices, today):
         else:
             groups['当日新增研究'].append(f'<p><a href="#r-{escape(r["id"])}">{heading(r_title)}</a></p>')
     receipts = data["meta"].get("receipts", [])
-    expected = receipts[-1].get("batches", []) if receipts else []
+    receipt_batches = receipts[-1].get("batches", []) if receipts else []
     actual = set(data["meta"].get("batches", {}))
+    expected = list(dict.fromkeys([*receipt_batches, *data["meta"].get("batches", {})])) if receipt_batches else []
     missing = [batch for batch in expected if batch not in actual]
     integrity = (f'<p class="batch-status">同步批次完整性：应到 {len(expected)} 批 / 实到 '
                 f'{len(expected) - len(missing)} 批' +
@@ -1032,8 +1033,9 @@ def render(data, generated=None, prices=None):
             timezone(timedelta(hours=8))).strftime("%m-%d %H:%M")
 
     receipts = meta.get("receipts", [])
-    expected = receipts[-1].get("batches", []) if receipts else []
+    receipt_batches = receipts[-1].get("batches", []) if receipts else []
     actual = set(meta.get("batches", {}))
+    expected = list(dict.fromkeys([*receipt_batches, *meta.get("batches", {})])) if receipt_batches else []
     missing = [b for b in expected if b not in actual]
     batch_pill = f"批次 {len(expected) - len(missing)}/{len(expected)} 无缺失" if not missing and expected else f"批次 {len(expected) - len(missing)}/{len(expected)} · 缺 {len(missing)} 批"
 
