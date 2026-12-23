@@ -49,6 +49,7 @@ class DecisionLoop(unittest.TestCase):
             self.assertEqual(symbols({'name':code}),['sh'+code])
 
     def test_shared_decisions_and_history(self):
+        self.data["meta"]["session"] = "周末休市"
         page=render(self.data,prices=self.prices)[0].decode()
         for label in ('价格触发（待买入）','距击球上限 5% 内','距击球上限 10% 内','结论变更','红线临近或冲突暂缓','新入选或剔除','48h 只看变化','净值待补','已被 2026-12-18 结论取代','价格截至 2026-12-18','周末休市','原发日期'):
             self.assertIn(label,page)

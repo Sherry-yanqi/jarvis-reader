@@ -1,0 +1,86 @@
+{
+  "decisions": [
+    {
+      "ids": [
+        "ai-20261222-us-avoca-detail",
+        "ai-20261222-us-avoca-frontdesk",
+        "ai-20261222-us-avoca-plain"
+      ],
+      "title": "Avoca 与门店预约",
+      "basis": "同一企业的三种摘要只算一份证据。国内付费意向尚未核实。",
+      "next": "找一家门店核对漏接咨询量、预约转化和试点意向。",
+      "stop": "没有可接入的预约流程或负责人拒绝试点。",
+      "status": "candidate",
+      "date": "2026-12-22",
+      "until": "2026-12-29"
+    },
+    {
+      "ids": [
+        "ai-20261222-cn-bid-review"
+      ],
+      "title": "标书审查的付费需求",
+      "basis": "公开询价和代写报价不能证明审查服务的成交价。",
+      "next": "用公开样本验证漏项检查，记录独立审查的付费意向。",
+      "stop": "只有代写需求或需要接触未脱敏材料。",
+      "status": "candidate",
+      "date": "2026-12-22",
+      "until": "2026-12-29"
+    },
+    {
+      "ids": [
+        "ai-20261222-us-goodcall-detail",
+        "ai-20261222-us-goodcall-per-customer",
+        "ai-20261222-us-goodcall-plain"
+      ],
+      "title": "Goodcall 按客户数计费",
+      "basis": "企业报价仅作定价参考。",
+      "next": "核对同一客户重复咨询的计费口径。",
+      "stop": "无法稳定识别重复客户。",
+      "status": "reference",
+      "date": "2026-12-22",
+      "until": "2026-12-29"
+    },
+    {
+      "ids": [
+        "ai-20261222-us-fin-detail",
+        "ai-20261222-us-fin-outcome",
+        "ai-20261222-us-fin-plain"
+      ],
+      "title": "Fin 按结果计费",
+      "basis": "厂商的计费示例不能证明本地毛利。",
+      "next": "定义成功预约与取消的结算规则。",
+      "stop": "无法核对最终结果。",
+      "status": "reference",
+      "date": "2026-12-22",
+      "until": "2026-12-29"
+    },
+    {
+      "ids": [
+        "ai-20261222-us-digits-detail",
+        "ai-20261222-us-digits-accounting",
+        "ai-20261222-us-digits-plain"
+      ],
+      "title": "Digits 与代账合作",
+      "basis": "缺少明确的合作渠道。",
+      "next": "先验证渠道与数据边界。",
+      "stop": "需要将原始财务资料发送外部。",
+      "status": "hold",
+      "date": "2026-12-22",
+      "until": "2026-12-29"
+    },
+    {
+      "ids": [
+        "ai-20261222-us-eliseai-detail",
+        "ai-20261222-us-eliseai-vertical",
+        "ai-20261222-us-eliseai-plain"
+      ],
+      "title": "EliseAI 的垂直服务模式",
+      "basis": "大客户交付成本和本地获客周期仍不清楚。",
+      "next": "仅比较小规模的预约流程。",
+      "stop": "需要大范围系统改造或医疗数据。",
+      "status": "hold",
+      "date": "2026-12-22",
+      "until": "2026-12-29"
+    }
+  ]
+}

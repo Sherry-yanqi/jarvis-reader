@@ -174,7 +174,7 @@ class Rules(unittest.TestCase):
             d = merge(d, batch(str(i), as_of=at, research=news, ai_feed=ai), at)
             page, _ = render(d)
             sizes.append(len(page))
-        self.assertEqual(page.count(b"<article "), 65)
+        self.assertEqual(page.count(b"<article "), 50 + 3 * 7)  # distinct items despite shared source
         self.assertLessEqual(max(sizes), 300000)
         self.assertEqual(len(d["research"]), 19+1095)
         self.assertEqual(len(d["ai_feed"]), 31+1095)

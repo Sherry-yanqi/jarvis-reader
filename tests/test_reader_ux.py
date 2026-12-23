@@ -88,6 +88,7 @@ class ReaderUX(unittest.TestCase):
         data = load()
         data['meta']['as_of'] = '2026-12-22T00:00:00Z'
         data.update(research=[], observations=[], predictions=[], evaluations=[])
+        data["meta"]["highlights"] = []  # filter fixture has no retained research
         for row in data['companies']:
             row['updates'] = []
             row['decision']['date'] = '2026-12-20'
@@ -138,7 +139,8 @@ class ReaderUX(unittest.TestCase):
         self.assertIn('近触发 · 0', approvals([bank], data, {}, stamp.date()))
         html = approvals([bank], data, prices, stamp.date())
         self.assertIn('近触发 · 1', html)
-        self.assertIn('class="urgent">招商银行 +5.00%', html)
+        self.assertIn("招商银行距门槛高 5.00%", html)
+        self.assertNotIn('class="urgent">招商银行', html)
         bank['decision'].update(upper=43, redline_price=42)
         html = approvals([bank], data, prices, stamp.date())
         self.assertIn('红线触发 · 1', html)

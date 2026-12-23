@@ -35,34 +35,34 @@ def oral(row):
 
 
 def source_tier(row, ai=False):
-    value = " ".join([row.get("source", "")] + [x.get("url", "") for x in row.get("links", [])]).lower()
+    value = urlsplit(canonical_url(row.get("source", ""))).hostname or ""
     if oral(row):
         return "二手转述 · 原件待核"
     if not value.strip():
         return "编辑判断" if ai else "未核实"
-    if any(domain in value for domain in ("hkex.com.hk", "cninfo.com.cn", "sse.com.cn", "szse.cn", "sec.gov", "gov.cn")):
+    if any(value == domain or value.endswith("." + domain) for domain in ("hkex.com.hk", "cninfo.com.cn", "sse.com.cn", "szse.cn", "sec.gov", "gov.cn")):
         return "一手公告"
-    if any(domain in value for domain in ("mercari.com", "smzdm.com", "goofish.com", "taobao.com", "jd.com", "amazon.")):
+    if any(value == domain or value.endswith("." + domain) for domain in ("mercari.com", "smzdm.com", "goofish.com", "taobao.com", "jd.com", "amazon.com")):
         return "平台挂牌"
-    if any(domain in value for domain in (
-        "x.com/", "twitter.com/", "reddit.com", "news.ycombinator.com", "github.com",
+    if any(value == domain or value.endswith("." + domain) for domain in (
+        "x.com", "twitter.com/", "reddit.com", "news.ycombinator.com", "github.com",
         "github.io", "youtube.com", "youtu.be", "zhihu.com", "substack.com",
         "simonwillison.net", "datasette.io", "hamel.dev", "idlewords.com",
         "oneusefulthing.org", "paul.koeck.dev", "fast.ai", "macin.top", "cpengx.cn",
     )):
         return "社区/专栏"
-    if any(domain in value for domain in (
+    if any(value == domain or value.endswith("." + domain) for domain in (
         "avoca.ai", "eliseai.com", "goodcall.com", "fin.ai", "digits.com",
         "salesforce.com", "anthropic.com", "asana.com", "betteryeah.com",
         "cloud.google.com", "developers.googleblog.com", "research.google",
         "blog.github.com", "letsjourney.io",
     )):
         return "企业自述"
-    if any(domain in value for domain in ("siliconangle.com", "techcrunch.com", "theverge.com", "wired.com")):
+    if any(value == domain or value.endswith("." + domain) for domain in ("siliconangle.com", "techcrunch.com", "theverge.com", "wired.com")):
         return "科技媒体"
-    if any(domain in value for domain in ("eastmoney.com", "jrj.com.cn", "cls.cn", "yicai.com", "caixin.com", "reuters.com", "bloomberg.com")):
+    if any(value == domain or value.endswith("." + domain) for domain in ("eastmoney.com", "jrj.com.cn", "cls.cn", "yicai.com", "caixin.com", "reuters.com", "bloomberg.com")):
         return "机构研报" if not ai else "财经媒体"
-    return "企业自述" if ai else "机构研报"
+    return "来源待核"
 
 
 def source(s, label="原始来源 ↗"):
@@ -546,6 +546,8 @@ def approvals(companies, data, prices, today):
                 f'{len(expected) - len(missing)} 批' +
                 (f'；缺失：{escape("、".join(missing))}' if missing else '；无缺失') + '</p>')
 
+    if not expected:
+        integrity = '<p class="batch-status">同步批次完整性：缺少发布清单，待核对</p>'
     approval_html = ''.join(approval_cards) or '<p class="approval-confirm">今日无待审批标的</p>'
     near_text = '、'.join(near_items[:3]) + (f' 等 {len(near_items)} 项' if len(near_items) > 3 else '') if near_items else '暂无'
     red_text = '、'.join(red_items[:3]) + (f' 等 {len(red_items)} 项' if len(red_items) > 3 else '') if red_items else '暂无'
@@ -814,85 +816,52 @@ def normalize_ai_row(row):
     return r
 
 
-def ai_priority_tier(row):
-    """P1-6: 0 = 主攻项目, 1 = 暂缓/借鉴/精选, 2 = 明确不做/排除项."""
-    text = clean(row.get("title", "") + " " + (row.get("summary") or row.get("solution") or ""))
-    # Explicitly "不做" / skip items go to Tier 2
-    if re.search(r"结论[：: ]*不做|我们不做|大客户版不做|模式不做", text):
-        return 2
-    # Explicitly "主攻" / "先做这个" items go to Tier 0 (pinned at top)
-    if re.search(r"唯一主攻|我们先做这个|标书审查先做|本地服务AI前台先做|主攻项目", text):
-        return 0
-    return 1
+def editorial_plan():
+    return json.loads((ROOT / "scripts/reader_priorities.json").read_text(encoding="utf-8"))
 
 
-def dedup_and_prioritize_ai(ai_rows):
-    """P1-6: Deduplicate same-company/same-source AI entries & group into 主攻 / 暂缓借鉴 / 不做."""
-    groups = []
-    index_by_key = {}
-    for raw_row in ai_rows:
-        row = normalize_ai_row(raw_row)
+def dedup_and_prioritize_ai(ai_rows, today=None, plan=None):
+    """Only explicitly linked variants of one source may share a card."""
+    plan = editorial_plan() if plan is None else plan
+    today = today or date.today()
+    by_id = {}
+    for rule in plan["decisions"]:
+        require(rule["status"] in ("active", "candidate", "reference", "hold"), "unknown priority")
+        require(rule["ids"] and date.fromisoformat(rule["date"]) <= date.fromisoformat(rule["until"]),
+                "bad decision dates")
+        for key in rule["ids"]:
+            require(key not in by_id, "duplicate editorial id")
+            by_id[key] = rule
+    def current(rule):
+        return rule["date"] <= today.isoformat() <= rule["until"]
+    require(sum(r["status"] == "active" and current(r) for r in plan["decisions"]) <= 1,
+            "multiple current priorities")
+    groups = {}
+    for item in ai_rows:
+        row = normalize_ai_row(item)
+        rule = by_id.get(row["id"])
         src = canonical_url(row.get("source", ""))
-        key = (row.get("date", ""), src) if src else (row.get("date", ""), row.get("id", ""))
-        if key in index_by_key:
-            groups[index_by_key[key]].append(row)
-        else:
-            index_by_key[key] = len(groups)
-            groups.append([row])
-
-    merged = []
-    for items in groups:
-        if len(items) == 1:
-            merged.append(items[0])
-            continue
-        # Merge multiple variants (e.g. Avoca x3, EliseAI x3, Goodcall x3, Fin x3, Digits x3)
-        aliases = [it["id"] for it in items]
-        src_lower = (items[0].get("source") or "").lower()
-        # Pick primary record (prefer detail > plain > first)
-        primary = next((it for it in items if it["id"].endswith("-detail")), None) \
-            or next((it for it in items if it["id"].endswith("-plain")), None) \
-            or items[0]
-        combined = dict(primary)
-        combined["_aliases"] = [a for a in aliases if a != primary["id"]]
-        if "eliseai.com" in src_lower:
-            combined["title"] = f'EliseAI（已合并 {len(items)} 条）：大客户版不做，小诊所场景待验证'
-            combined["summary"] = (
-                "【合并结论】大客户版（大物业/大医院）不做：决策链长、获客最慢、医疗合规成本高；"
-                "小诊所场景待验证（本质回到本地服务前台），只学「一个行业垂直包圆」的思路。"
-                "【核验依据】官方 2026-06-10 披露年化收入超 2 亿美元，覆盖美国六分之一公寓，定价不公开。"
-            )
-        elif "avoca.ai" in src_lower:
-            combined["title"] = f'Avoca（唯一主攻 · 已合并 {len(items)} 条）：本地服务 AI 前台先做，企业微信文字版试点'
-            combined["summary"] = (
-                "【主攻与下一步】当前唯一主攻：先切一家家装维修/汽修/诊所连锁做熟人试点，只做企业微信文字版"
-                "（秒回咨询、问清需求、查档期、写预约表），按门店月费+成功预约收费（可先免费试 30 天），陌生外呼先不做。"
-                "【美国验证】官方称服务 1000 多家企业、累计处理 4000 多万次触点、预约率同比升 33%，定价不公开。"
-            )
-        elif "goodcall.com" in src_lower:
-            combined["title"] = f'Goodcall（已合并 {len(items)} 条）：照抄按客户数三档定价表，小商家不主攻'
-            combined["summary"] = (
-                "【合并结论】不主攻个体小商家（获客难、客单低），直接抄它的定价结构给连锁门店："
-                "按客户数分三档（原版 79/129/299 美元含 100/500/2000 客户），换人民币三档，企业微信先行、电话后接。"
-            )
-        elif "fin.ai" in src_lower:
-            combined["title"] = f'Fin（已合并 {len(items)} 条）：只抄「按解决结果收费」单位，不单独做客服平台'
-            combined["summary"] = (
-                "【合并结论】不单做通用客服平台，直接复用其计费锚点：按成功解决一次收费（原版 0.99 美元/次，答不上不收费），"
-                "迁移到国内本地前台与预约回写场景中作为绩效加价项。"
-            )
-        elif "digits.com" in src_lower:
-            combined["title"] = f'Digits（已合并 {len(items)} 条）：AI 记账代账渠道暂缓，有合作方再启动'
-            combined["summary"] = (
-                "【合并结论】先放着、暂缓推进。美国原版按企业收 65–250 美元/月；国内需绑定代账公司分发，待有确定合作方再启动。"
-            )
-        else:
-            combined["title"] = f'{clean(primary["title"])}（已合并 {len(items)} 条）'
-        merged.append(combined)
-
-    tier0 = [r for r in merged if ai_priority_tier(r) == 0]
-    tier1 = [r for r in merged if ai_priority_tier(r) == 1]
-    tier2 = [r for r in merged if ai_priority_tier(r) == 2]
-    return tier0, tier1, tier2
+        group = rule["ids"][0] if rule and src else row["id"]
+        groups.setdefault((row["date"], group, src), []).append(row)
+    tiers = ([], [], [])
+    for items in groups.values():
+        row = dict(items[0])
+        rule = by_id.get(row["id"])
+        tier = 1
+        if rule:
+            row = dict(min(items, key=lambda r: rule["ids"].index(r["id"])))
+            row["_aliases"] = [r["id"] for r in items if r["id"] != row["id"]]
+            active = current(rule)
+            label = {"active": "已选方向", "candidate": "候选", "reference": "参考",
+                     "hold": "暂缓"}[rule["status"]] if active else "需复核"
+            tier = 0 if active and rule["status"] == "active" else 2 if label == "暂缓" else 1
+            row["title"] = label + " · " + rule["title"]
+            if len(items) > 1:
+                row["title"] += f"（已合并 {len(items)} 条）"
+            row["summary"] = ("【依据】" + rule["basis"] + "【下一步】" + rule["next"]
+                              + "【复核期限】" + rule["until"] + "。失效条件为" + rule["stop"])
+        tiers[tier].append(row)
+    return tiers
 
 
 def card(row, names, ai, extra_class=""):
@@ -966,7 +935,7 @@ def core_research(row):
 
 
 def bounded(raw):
-    require(len(raw) <= 600_000, "page exceeds 600 KB")
+    require(len(raw) <= 500_000, "page exceeds 500 KB")
     if len(raw) > 350_000:
         print("::warning::page exceeds 350 KB", file=sys.stderr)
     return raw
@@ -1012,12 +981,12 @@ def render(data, generated=None, prices=None):
 
     # P1-6: Deduplicate & prioritize Overseas AI (主攻 -> 暂缓/借鉴/精选 -> 明确不做)
     ai_raw = recent("ai_feed", 7)[:60]
-    tier0, tier1, tier2 = dedup_and_prioritize_ai(ai_raw)
+    tier0, tier1, tier2 = dedup_and_prioritize_ai(ai_raw, decision_day)
     ai_blocks = []
     if tier0:
         ai_blocks.append(f'<div class="ai-group-title">主攻项目（优先推进 · {len(tier0)} 条）</div>' + cards(tier0, True, extra_class="ai-priority"))
     if tier1:
-        ai_blocks.append(f'<div class="ai-group-title">暂缓 / 借鉴与精选（{len(tier1)} 条）</div>' + cards(tier1[:8], True))
+        ai_blocks.append(f'<div class="ai-group-title">候选、参考与精选（{len(tier1)} 条）</div>' + cards(tier1[:8], True))
         # Incremental chunks of 10 instead of a single 35-card dump
         rest = tier1[8:]
         for start in range(0, len(rest), 10):
@@ -1026,7 +995,12 @@ def render(data, generated=None, prices=None):
             lo = 8 + start + 1
             ai_blocks.append(f'<details><summary>展开更多精选（第 {lo}–{hi} 条，共 {len(chunk)} 条）</summary>{cards(chunk, True)}</details>')
     if tier2:
-        ai_blocks.append(f'<details class="ai-skip-group"><summary>明确不做 / 排除项（{len(tier2)} 条）</summary>{cards(tier2, True)}</details>')
+        ai_blocks.append(f'<details class="ai-skip-group"><summary>暂缓项目（{len(tier2)} 条）</summary>{cards(tier2, True)}</details>')
+    current_ids = {r["id"] for r in ai_raw if r["date"] == today.isoformat()}
+    picks = [r for r in tier1 if r["id"] in current_ids]
+    if picks:
+        links_today = "".join(f'<p><a href="#r-{escape(r["id"])}">{heading(r["title"])}</a></p>' for r in picks)
+        ai_blocks.insert(0, '<details><summary>本期内容索引</summary>' + links_today + '</details>')
     ai = "".join(ai_blocks) or "<p>近七天暂无条目</p>"
 
     changes = ""
@@ -1061,8 +1035,10 @@ def render(data, generated=None, prices=None):
     expected = receipts[-1].get("batches", []) if receipts else []
     actual = set(meta.get("batches", {}))
     missing = [b for b in expected if b not in actual]
-    batch_pill = f"批次 {len(expected) - len(missing)}/{len(expected)} 无缺失" if not missing else f"批次 {len(expected) - len(missing)}/{len(expected)} · 缺 {len(missing)} 批"
+    batch_pill = f"批次 {len(expected) - len(missing)}/{len(expected)} 无缺失" if not missing and expected else f"批次 {len(expected) - len(missing)}/{len(expected)} · 缺 {len(missing)} 批"
 
+    if not expected:
+        batch_pill = "批次待核对"
     updates = {c['id']: last_change(c, data, cutoff) for c in companies}
     ordered = sorted(updates, key=lambda cid: updates[cid] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
     recent_ids = [cid for cid in ordered if updates[cid] and cutoff - updates[cid] <= timedelta(hours=48)]
@@ -1086,7 +1062,7 @@ def render(data, generated=None, prices=None):
     timeline = ''.join(f'<p><time>{day}</time> <a href="#c-{escape(cid)}">{heading(short_name(names[cid]))}</a> {display(text)}</p>'
                        for day, cid, text in sorted(events))
     page = Template((ROOT / "templates/index.html.tmpl").read_text()).substitute(
-        generated=escape(generated), changes=approvals(companies, data, prices, decision_day) + (changes if "<details>" in changes else ""), research=research, ai=ai,
+        generated=escape(generated), changes=approvals(companies, data, prices, decision_day) + (changes if changes.startswith("<") else ""), research=research, ai=ai,
         market=f"行情截至 {market[5:]} 收盘" if market else "行情暂缺",
         freshness=f"价格截至 {escape(market or '待补')}；结论截至 {escape(latest or '待补')}；{escape(session)}。",
         batch_pill=escape(batch_pill),
