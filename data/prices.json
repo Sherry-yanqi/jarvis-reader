@@ -1,17 +1,13 @@
 {
   "version": 1,
-  "attempted_at": "2026-12-22T09:10:27.179400+00:00",
+  "attempted_at": "2026-12-23T10:27:12.060755+00:00",
   "quotes": {
     "sz300750": {
-      "date": "2026-12-22",
-      "close": 207.76,
-      "change_pct": -0.4981,
+      "date": "2026-12-23",
+      "close": 209.72,
+      "change_pct": 0.9434,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 246.66
-        },
         {
           "date": "2026-11-12",
           "close": 240.0
@@ -127,20 +123,20 @@
         {
           "date": "2026-12-22",
           "close": 207.76
+        },
+        {
+          "date": "2026-12-23",
+          "close": 209.72
         }
       ],
       "source": "Tencent"
     },
     "sh600036": {
-      "date": "2026-12-22",
-      "close": 42.93,
-      "change_pct": 0.9643,
+      "date": "2026-12-23",
+      "close": 43.92,
+      "change_pct": 2.3061,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 42.56
-        },
         {
           "date": "2026-11-12",
           "close": 42.63
@@ -256,20 +252,20 @@
         {
           "date": "2026-12-22",
           "close": 42.93
+        },
+        {
+          "date": "2026-12-23",
+          "close": 43.92
         }
       ],
       "source": "Tencent"
     },
     "sz300760": {
-      "date": "2026-12-22",
-      "close": 183.55,
-      "change_pct": 0.8516,
+      "date": "2026-12-23",
+      "close": 182.98,
+      "change_pct": -0.3105,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 176.79
-        },
         {
           "date": "2026-11-12",
           "close": 177.51
@@ -385,20 +381,20 @@
         {
           "date": "2026-12-22",
           "close": 183.55
+        },
+        {
+          "date": "2026-12-23",
+          "close": 182.98
         }
       ],
       "source": "Tencent"
     },
     "sh600989": {
-      "date": "2026-12-22",
-      "close": 21.57,
-      "change_pct": 0.7473,
+      "date": "2026-12-23",
+      "close": 21.58,
+      "change_pct": 0.0464,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 20.98
-        },
         {
           "date": "2026-11-12",
           "close": 20.46
@@ -514,20 +510,20 @@
         {
           "date": "2026-12-22",
           "close": 21.57
+        },
+        {
+          "date": "2026-12-23",
+          "close": 21.58
         }
       ],
       "source": "Tencent"
     },
     "sz300124": {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "close": 57.91,
-      "change_pct": 0.9589,
+      "change_pct": 0.0,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 55.1
-        },
         {
           "date": "2026-11-12",
           "close": 53.11
@@ -643,20 +639,20 @@
         {
           "date": "2026-12-22",
           "close": 57.91
+        },
+        {
+          "date": "2026-12-23",
+          "close": 57.91
         }
       ],
       "source": "Tencent"
     },
     "sz002415": {
-      "date": "2026-12-22",
-      "close": 35.95,
-      "change_pct": 0.1114,
+      "date": "2026-12-23",
+      "close": 36.34,
+      "change_pct": 1.0848,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 34.25
-        },
         {
           "date": "2026-11-12",
           "close": 33.88
@@ -772,20 +768,20 @@
         {
           "date": "2026-12-22",
           "close": 35.95
+        },
+        {
+          "date": "2026-12-23",
+          "close": 36.34
         }
       ],
       "source": "Tencent"
     },
     "hk00700": {
-      "date": "2026-12-22",
-      "close": 344.6,
-      "change_pct": -1.3738,
+      "date": "2026-12-23",
+      "close": 360.6,
+      "change_pct": 4.6431,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 409.6
-        },
         {
           "date": "2026-11-12",
           "close": 398.8
@@ -901,20 +897,20 @@
         {
           "date": "2026-12-22",
           "close": 344.6
+        },
+        {
+          "date": "2026-12-23",
+          "close": 360.6
         }
       ],
       "source": "Tencent"
     },
     "hk09988": {
-      "date": "2026-12-22",
-      "close": 81.5,
-      "change_pct": -3.4932,
+      "date": "2026-12-23",
+      "close": 83.85,
+      "change_pct": 2.8834,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 100.6
-        },
         {
           "date": "2026-11-12",
           "close": 93.8
@@ -1030,20 +1026,20 @@
         {
           "date": "2026-12-22",
           "close": 81.5
+        },
+        {
+          "date": "2026-12-23",
+          "close": 83.85
         }
       ],
       "source": "Tencent"
     },
     "hk03690": {
-      "date": "2026-12-22",
-      "close": 68.35,
-      "change_pct": -1.2996,
+      "date": "2026-12-23",
+      "close": 70.95,
+      "change_pct": 3.804,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 72.85
-        },
         {
           "date": "2026-11-12",
           "close": 72.1
@@ -1159,20 +1155,20 @@
         {
           "date": "2026-12-22",
           "close": 68.35
+        },
+        {
+          "date": "2026-12-23",
+          "close": 70.95
         }
       ],
       "source": "Tencent"
     },
     "hk06082": {
-      "date": "2026-12-22",
-      "close": 15.05,
-      "change_pct": -11.7302,
+      "date": "2026-12-23",
+      "close": 14.92,
+      "change_pct": -0.8638,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 21.28
-        },
         {
           "date": "2026-11-12",
           "close": 22.48
@@ -1288,20 +1284,20 @@
         {
           "date": "2026-12-22",
           "close": 15.05
+        },
+        {
+          "date": "2026-12-23",
+          "close": 14.92
         }
       ],
       "source": "Tencent"
     },
     "hk09660": {
-      "date": "2026-12-22",
-      "close": 3.665,
-      "change_pct": -2.7851,
+      "date": "2026-12-23",
+      "close": 3.535,
+      "change_pct": -3.5471,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 3.895
-        },
         {
           "date": "2026-11-12",
           "close": 3.855
@@ -1417,20 +1413,20 @@
         {
           "date": "2026-12-22",
           "close": 3.665
+        },
+        {
+          "date": "2026-12-23",
+          "close": 3.535
         }
       ],
       "source": "Tencent"
     },
     "hk00981": {
-      "date": "2026-12-22",
-      "close": 45.94,
-      "change_pct": -6.588,
+      "date": "2026-12-23",
+      "close": 44.48,
+      "change_pct": -3.1781,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 49.0
-        },
         {
           "date": "2026-11-12",
           "close": 48.74
@@ -1546,20 +1542,20 @@
         {
           "date": "2026-12-22",
           "close": 45.94
+        },
+        {
+          "date": "2026-12-23",
+          "close": 44.48
         }
       ],
       "source": "Tencent"
     },
     "hk09880": {
-      "date": "2026-12-22",
-      "close": 76.55,
-      "change_pct": -2.4841,
+      "date": "2026-12-23",
+      "close": 73.35,
+      "change_pct": -4.1803,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 76.6
-        },
         {
           "date": "2026-11-12",
           "close": 74.5
@@ -1675,20 +1671,20 @@
         {
           "date": "2026-12-22",
           "close": 76.55
+        },
+        {
+          "date": "2026-12-23",
+          "close": 73.35
         }
       ],
       "source": "Tencent"
     },
     "hk02525": {
-      "date": "2026-12-22",
-      "close": 16.99,
-      "change_pct": 1.4328,
+      "date": "2026-12-23",
+      "close": 17.18,
+      "change_pct": 1.1183,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 15.07
-        },
         {
           "date": "2026-11-12",
           "close": 14.4
@@ -1804,20 +1800,20 @@
         {
           "date": "2026-12-22",
           "close": 16.99
+        },
+        {
+          "date": "2026-12-23",
+          "close": 17.18
         }
       ],
       "source": "Tencent"
     },
     "hk09678": {
-      "date": "2026-12-22",
-      "close": 49.02,
-      "change_pct": -8.7151,
+      "date": "2026-12-23",
+      "close": 48.92,
+      "change_pct": -0.204,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 54.7
-        },
         {
           "date": "2026-11-12",
           "close": 53.15
@@ -1933,20 +1929,20 @@
         {
           "date": "2026-12-22",
           "close": 49.02
+        },
+        {
+          "date": "2026-12-23",
+          "close": 48.92
         }
       ],
       "source": "Tencent"
     },
     "hk02513": {
-      "date": "2026-12-22",
-      "close": 486.4,
-      "change_pct": -13.9115,
+      "date": "2026-12-23",
+      "close": 452.6,
+      "change_pct": -6.949,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 499.2
-        },
         {
           "date": "2026-11-12",
           "close": 454.0
@@ -2062,20 +2058,20 @@
         {
           "date": "2026-12-22",
           "close": 486.4
+        },
+        {
+          "date": "2026-12-23",
+          "close": 452.6
         }
       ],
       "source": "Tencent"
     },
     "hk00100": {
-      "date": "2026-12-22",
-      "close": 226.6,
-      "change_pct": -8.4814,
+      "date": "2026-12-23",
+      "close": 241.0,
+      "change_pct": 6.3548,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 180.1
-        },
         {
           "date": "2026-11-12",
           "close": 166.0
@@ -2191,20 +2187,20 @@
         {
           "date": "2026-12-22",
           "close": 226.6
+        },
+        {
+          "date": "2026-12-23",
+          "close": 241.0
         }
       ],
       "source": "Tencent"
     },
     "sh601899": {
-      "date": "2026-12-22",
-      "close": 24.78,
-      "change_pct": 0.0,
+      "date": "2026-12-23",
+      "close": 24.86,
+      "change_pct": 0.3228,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 27.86
-        },
         {
           "date": "2026-11-12",
           "close": 26.78
@@ -2320,20 +2316,20 @@
         {
           "date": "2026-12-22",
           "close": 24.78
+        },
+        {
+          "date": "2026-12-23",
+          "close": 24.86
         }
       ],
       "source": "Tencent"
     },
     "hk02899": {
-      "date": "2026-12-22",
-      "close": 24.62,
-      "change_pct": -0.0812,
+      "date": "2026-12-23",
+      "close": 24.9,
+      "change_pct": 1.1373,
       "currency": "HKD",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 28.94
-        },
         {
           "date": "2026-11-12",
           "close": 27.94
@@ -2449,20 +2445,20 @@
         {
           "date": "2026-12-22",
           "close": 24.62
+        },
+        {
+          "date": "2026-12-23",
+          "close": 24.9
         }
       ],
       "source": "Tencent"
     },
     "sz300308": {
-      "date": "2026-12-22",
-      "close": 401.43,
-      "change_pct": -9.9084,
+      "date": "2026-12-23",
+      "close": 375.83,
+      "change_pct": -6.3772,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 542.0
-        },
         {
           "date": "2026-11-12",
           "close": 508.9
@@ -2578,20 +2574,20 @@
         {
           "date": "2026-12-22",
           "close": 401.43
+        },
+        {
+          "date": "2026-12-23",
+          "close": 375.83
         }
       ],
       "source": "Tencent"
     },
     "sh601872": {
-      "date": "2026-12-22",
-      "close": 15.24,
-      "change_pct": 1.8717,
+      "date": "2026-12-23",
+      "close": 15.23,
+      "change_pct": -0.0656,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 16.25
-        },
         {
           "date": "2026-11-12",
           "close": 15.67
@@ -2707,20 +2703,20 @@
         {
           "date": "2026-12-22",
           "close": 15.24
+        },
+        {
+          "date": "2026-12-23",
+          "close": 15.23
         }
       ],
       "source": "Tencent"
     },
     "sh512890": {
-      "date": "2026-12-22",
-      "close": 1.237,
-      "change_pct": 0.8972,
+      "date": "2026-12-23",
+      "close": 1.246,
+      "change_pct": 0.7276,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 1.23
-        },
         {
           "date": "2026-11-12",
           "close": 1.229
@@ -2836,20 +2832,20 @@
         {
           "date": "2026-12-22",
           "close": 1.237
+        },
+        {
+          "date": "2026-12-23",
+          "close": 1.246
         }
       ],
       "source": "Tencent"
     },
     "sh513180": {
-      "date": "2026-12-22",
-      "close": 0.445,
-      "change_pct": -2.1978,
+      "date": "2026-12-23",
+      "close": 0.449,
+      "change_pct": 0.8989,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 0.505
-        },
         {
           "date": "2026-11-12",
           "close": 0.491
@@ -2965,20 +2961,20 @@
         {
           "date": "2026-12-22",
           "close": 0.445
+        },
+        {
+          "date": "2026-12-23",
+          "close": 0.449
         }
       ],
       "source": "Tencent"
     },
     "sh513500": {
-      "date": "2026-12-22",
-      "close": 2.572,
-      "change_pct": 0.7442,
+      "date": "2026-12-23",
+      "close": 2.566,
+      "change_pct": -0.2333,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 2.662
-        },
         {
           "date": "2026-11-12",
           "close": 2.649
@@ -3094,20 +3090,20 @@
         {
           "date": "2026-12-22",
           "close": 2.572
+        },
+        {
+          "date": "2026-12-23",
+          "close": 2.566
         }
       ],
       "source": "Tencent"
     },
     "sh601816": {
-      "date": "2026-12-22",
-      "close": 5.37,
-      "change_pct": 1.3208,
+      "date": "2026-12-23",
+      "close": 5.47,
+      "change_pct": 1.8622,
       "currency": "CNY",
       "history": [
-        {
-          "date": "2026-11-11",
-          "close": 5.2
-        },
         {
           "date": "2026-11-12",
           "close": 5.18
@@ -3223,6 +3219,10 @@
         {
           "date": "2026-12-22",
           "close": 5.37
+        },
+        {
+          "date": "2026-12-23",
+          "close": 5.47
         }
       ],
       "source": "Tencent"
