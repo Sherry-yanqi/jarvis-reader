@@ -304,6 +304,10 @@
     "sync-20261222-2235": {
       "hash": "1d3db1093770658f3c6d437e614629a35115a3b628d9a34c8c4dc5d847d5769d",
       "accepted_at": "2026-12-22T14:43:03Z"
+    },
+    "sync-20261223-1300": {
+      "hash": "1a14b17cb09f54181b3170ce97dda2024392ee63169b4f1cab3950685f4c4a38",
+      "accepted_at": "2026-12-23T05:03:49Z"
     }
   },
   "receipts": [
@@ -1690,12 +1694,12 @@
     }
   ],
   "highlights": [
-    "res-20261222-industry-signal-02",
-    "ai-20261222-crossborder-weekly",
-    "ai-20261222-resale-smzdm"
+    "res-20261223-match-s6088-jp",
+    "res-20261223-gpt-ada-scenarios",
+    "ai-20261223-agent-false-ok"
   ],
-  "as_of": "2026-12-22T14:34:00Z",
-  "market_date": "2026-12-22",
+  "as_of": "2026-12-23T05:00:00Z",
+  "market_date": "2026-12-23",
   "session": "交易日",
   "partial": false
 }
