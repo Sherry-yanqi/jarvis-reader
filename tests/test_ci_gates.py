@@ -44,8 +44,14 @@ class GateTests(unittest.TestCase):
     def test_page_rejects_inconsistent_counts_and_terms(self):
         data = {'meta': {'receipts': [{'batches': ['first']}], 'batches': {'first': {}}},
                 'companies': [{}]}
-        page = '<div class="company">同步批次完整性：应到 1 批 / 实到 1 批；无缺失</div>'
-        for broken in (page * 2, page.replace('实到 1', '实到 0'), page.replace('company', ''),
+        status = (
+            '同步批次完整性：历史批次完整度 已入库 1 / 1 批（已发布回执 1 批，全部在库）；'
+            '近 24 小时 [Jarvis-Sync] 源转包覆盖度 未提供源清单（无法确认是否漏转）'
+        )
+        page = f'<div class="company"><p class="batch-status warn">{status}</p></div>'
+        check_page(page, data)
+        for broken in (page * 2, page.replace('已入库 1 / 1', '已入库 0 / 1'), page.replace('company', ''),
+                       page.replace('未提供源清单（无法确认是否漏转）', '无缺失'),
                        page + 'MI净息差AX', page + '平均售价（平均售价）'):
             with self.assertRaises(ValueError):
                 check_page(broken, data)

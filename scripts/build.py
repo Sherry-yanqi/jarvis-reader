@@ -9,6 +9,7 @@ from html import escape
 from string import Template
 from .fetch_prices import symbols, valid_quote
 from .decisions import effective
+from .integrity import resolve_market_date, summarize_integrity
 from .validate import ROOT, load, now, require, url
 
 def clean(s):
@@ -480,7 +481,7 @@ def signals(decision):
     return red, gap, near
 
 
-def approvals(companies, data, prices, today):
+def approvals(companies, data, prices, today, integrity_info=None):
     groups = {k: [] for k in ('价格触发（待买入）', '距击球上限 5% 内', '距击球上限 10% 内', '结论变更', '红线临近或冲突暂缓', '新入选或剔除')}
     approval_cards = []
     near_items = []
@@ -538,13 +539,13 @@ def approvals(companies, data, prices, today):
             groups['当日新增研究'].append(f'<p><a href="#{anchor}">{heading(r_title)}</a></p>')
         else:
             groups['当日新增研究'].append(f'<p><a href="#r-{escape(r["id"])}">{heading(r_title)}</a></p>')
-    receipts = data["meta"].get("receipts", [])
-    expected = receipts[-1].get("batches", []) if receipts else []
-    actual = set(data["meta"].get("batches", {}))
-    missing = [batch for batch in expected if batch not in actual]
-    integrity = (f'<p class="batch-status">同步批次完整性：应到 {len(expected)} 批 / 实到 '
-                f'{len(expected) - len(missing)} 批' +
-                (f'；缺失：{escape("、".join(missing))}' if missing else '；无缺失') + '</p>')
+    info = integrity_info or summarize_integrity(
+        data["meta"],
+        reference_time=data["meta"].get("as_of"),
+        market_date=resolve_market_date(data, prices),
+    )
+    status_cls = f'batch-status {info["severity"]}' if info["severity"] != "ok" else "batch-status"
+    integrity = f'<p class="{status_cls}">{escape(info["status_text"])}</p>'
 
     approval_html = ''.join(approval_cards) or '<p class="approval-confirm">今日无待审批标的</p>'
     near_text = '、'.join(near_items[:3]) + (f' 等 {len(near_items)} 项' if len(near_items) > 3 else '') if near_items else '暂无'
@@ -855,10 +856,10 @@ def dedup_and_prioritize_ai(ai_rows):
         combined = dict(primary)
         combined["_aliases"] = [a for a in aliases if a != primary["id"]]
         if "eliseai.com" in src_lower:
-            combined["title"] = f'EliseAI（已合并 {len(items)} 条）：大客户版不做，小诊所场景待验证'
+            combined["title"] = f'EliseAI（已合并 {len(items)} 条）：大客户版不做，小诊所场景待核实'
             combined["summary"] = (
                 "【合并结论】大客户版（大物业/大医院）不做：决策链长、获客最慢、医疗合规成本高；"
-                "小诊所场景待验证（本质回到本地服务前台），只学「一个行业垂直包圆」的思路。"
+                "小诊所场景待核实（本质回到本地服务前台），只学「一个行业垂直包圆」的思路。"
                 "【核验依据】官方 2026-06-10 披露年化收入超 2 亿美元，覆盖美国六分之一公寓，定价不公开。"
             )
         elif "avoca.ai" in src_lower:
@@ -1057,11 +1058,9 @@ def render(data, generated=None, prices=None):
         latest = datetime.fromisoformat(latest.replace("Z", "+00:00")).astimezone(
             timezone(timedelta(hours=8))).strftime("%m-%d %H:%M")
 
-    receipts = meta.get("receipts", [])
-    expected = receipts[-1].get("batches", []) if receipts else []
-    actual = set(meta.get("batches", {}))
-    missing = [b for b in expected if b not in actual]
-    batch_pill = f"批次 {len(expected) - len(missing)}/{len(expected)} 无缺失" if not missing else f"批次 {len(expected) - len(missing)}/{len(expected)} · 缺 {len(missing)} 批"
+    integrity_info = summarize_integrity(meta, reference_time=generated, market_date=market)
+    batch_pill = integrity_info["pill_text"]
+    batch_pill_cls = f' {integrity_info["severity"]}' if integrity_info["severity"] != "ok" else ""
 
     updates = {c['id']: last_change(c, data, cutoff) for c in companies}
     ordered = sorted(updates, key=lambda cid: updates[cid] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
@@ -1086,10 +1085,10 @@ def render(data, generated=None, prices=None):
     timeline = ''.join(f'<p><time>{day}</time> <a href="#c-{escape(cid)}">{heading(short_name(names[cid]))}</a> {display(text)}</p>'
                        for day, cid, text in sorted(events))
     page = Template((ROOT / "templates/index.html.tmpl").read_text()).substitute(
-        generated=escape(generated), changes=approvals(companies, data, prices, decision_day) + (changes if "<details>" in changes else ""), research=research, ai=ai,
+        generated=escape(generated), changes=approvals(companies, data, prices, decision_day, integrity_info=integrity_info) + (changes if "<details>" in changes else ""), research=research, ai=ai,
         market=f"行情截至 {market[5:]} 收盘" if market else "行情暂缺",
         freshness=f"价格截至 {escape(market or '待补')}；结论截至 {escape(latest or '待补')}；{escape(session)}。",
-        batch_pill=escape(batch_pill),
+        batch_pill=escape(batch_pill), batch_pill_cls=batch_pill_cls,
         research_time=escape(latest or "未知"),
         notice=notice, shown=len(selected), timeline=timeline or '<small>暂无明确日期的催化剂</small>',
         pool_count=len(companies), companies="".join(pool_parts))

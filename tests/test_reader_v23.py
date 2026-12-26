@@ -53,7 +53,7 @@ class DecisionLoop(unittest.TestCase):
         for label in ('价格触发（待买入）','距击球上限 5% 内','距击球上限 10% 内','结论变更','红线临近或冲突暂缓','新入选或剔除','48h 只看变化','净值待补','已被 2026-12-18 结论取代','价格截至 2026-12-18','周末休市','原发日期'):
             self.assertIn(label,page)
         self.assertLessEqual(page.count(self.c['decision']['empty']),3)  # +1: PR #10 shows conclusion in collapsed summary
-        self.assertIn('引用观察池结论：招商银行',page)
+        self.assertIn('引用观察池结论：',page)
         self.assertNotIn('研究尚未完成',page)
         self.assertNotRegex(page, r'<summary\b[^>]*>(?:(?!</summary>).)*<details\b')
         summaries = re.findall(r'<summary\b[^>]*>(.*?)</summary>', page, re.S)

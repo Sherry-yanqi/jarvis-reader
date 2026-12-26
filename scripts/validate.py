@@ -137,8 +137,30 @@ def ids(items):
     return set(items)
 
 
+def check_sync_coverage(cov, batch_as_of):
+    shape(cov, "expected_sources packaged_sources", "window_hours missing_sources as_of")
+    expected = cov["expected_sources"]
+    packaged = cov["packaged_sources"]
+    require(type(expected) is int and 0 <= expected <= 10000, "invalid expected_sources")
+    require(type(packaged) is int and 0 <= packaged <= expected, "invalid packaged_sources")
+    if "window_hours" in cov:
+        window = cov["window_hours"]
+        require(type(window) is int and 1 <= window <= 168, "invalid window_hours")
+    if "as_of" in cov:
+        timestamp(cov["as_of"])
+        require(cov["as_of"] <= batch_as_of, "sync_coverage as_of exceeds batch as_of")
+    if "missing_sources" in cov:
+        missing = cov["missing_sources"]
+        require(type(missing) is list and len(missing) <= expected - packaged, "invalid missing_sources")
+        seen = set()
+        for item in missing:
+            text(item)
+            require(item not in seen, "duplicate missing_source")
+            seen.add(item)
+
+
 def check(batch, companies):
-    shape(batch, "batch_id as_of", " ".join(FIELDS) + " highlights market_date session partial")
+    shape(batch, "batch_id as_of", " ".join(FIELDS) + " highlights market_date session partial sync_coverage")
     ident(batch["batch_id"])
     timestamp(batch["as_of"])
     if "highlights" in batch:
@@ -151,6 +173,8 @@ def check(batch, companies):
     if "market_date" in batch:
         day(batch["market_date"])
         require(batch["market_date"] <= batch["as_of"][:10])
+    if "sync_coverage" in batch:
+        check_sync_coverage(batch["sync_coverage"], batch["as_of"])
     for kind, fields in FIELDS.items():
         rows = batch.get(kind, [])
         require(type(rows) is list)
