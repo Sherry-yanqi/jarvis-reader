@@ -23,6 +23,45 @@ FIELDS = {
 }
 OPS = (">=", "<=", ">", "<", "==")
 CATEGORIES = ("系统优化", "商业模式", "内容选题")
+SOURCE_TIERS = {
+    "一手公告": "一手公告",
+    "机构研报": "机构研报",
+    "二手转述": "二手转述",
+    "未核实": "未核实",
+    "first_hand": "一手公告",
+    "institutional": "机构研报",
+    "second_hand": "二手转述",
+    "unverified": "未核实",
+}
+CHANGE_TYPES = {
+    "新事实": "新事实",
+    "结论变更": "结论变更",
+    "价格触发": "价格触发",
+    "红线临近": "红线临近",
+    "无变化": "无变化",
+    "new_fact": "新事实",
+    "conclusion_change": "结论变更",
+    "price_trigger": "价格触发",
+    "redline_near": "红线临近",
+    "none": "无变化",
+}
+ACTIVE_CHANGE_TYPES = ("新事实", "结论变更", "价格触发", "红线临近")
+FOOTNOTE_STATUSES = ("已被取代", "superseded", "历史脚注", "证据补充")
+CARD_OPTIONAL_FIELDS = (
+    "source_tier published_at original_date verified change_type "
+    "active_conclusion conflict_resolution trigger_price invalidation_line "
+    "next_check_date conclusion_history "
+    "topic_key metric_key superseded_by footnotes"
+)
+OPTIONAL_FIELDS = {
+    "research": CARD_OPTIONAL_FIELDS,
+    "ai_feed": CARD_OPTIONAL_FIELDS,
+    "predictions": "supersedes_id",
+    "observations": (
+        "comment source_tier published_at original_date verified change_type "
+        "topic_key metric_key superseded_by footnotes"
+    ),
+}
 
 
 BANNED = (
@@ -159,10 +198,48 @@ def check_sync_coverage(cov, batch_as_of):
             seen.add(item)
 
 
+def check_conclusion_history(entries, batch_day):
+    require(type(entries) is list and len(entries) <= 50, "invalid conclusion_history")
+    for item in entries:
+        shape(item, "date conclusion", "reason source previous")
+        day(item["date"])
+        require(item["date"] <= batch_day, "future conclusion_history date")
+        text(item["conclusion"])
+        if "reason" in item:
+            text(item["reason"])
+        if "previous" in item:
+            text(item["previous"])
+        if "source" in item:
+            url(item["source"])
+
+
+def check_footnotes(entries, batch_day):
+    require(type(entries) is list and len(entries) <= 20, "invalid footnotes")
+    for item in entries:
+        if type(item) is str:
+            text(item)
+            continue
+        shape(item, "note", "id date label source status")
+        text(item["note"])
+        if "id" in item:
+            ident(item["id"])
+        if "date" in item:
+            day(item["date"])
+            require(item["date"] <= batch_day, "future footnote date")
+        if "label" in item:
+            text(item["label"])
+        if "source" in item:
+            url(item["source"])
+        if "status" in item:
+            require(type(item["status"]) is str and item["status"] in FOOTNOTE_STATUSES,
+                    "invalid footnote status")
+
+
 def check(batch, companies):
     shape(batch, "batch_id as_of", " ".join(FIELDS) + " highlights market_date session partial sync_coverage")
     ident(batch["batch_id"])
     timestamp(batch["as_of"])
+    batch_day = batch["as_of"][:10]
     if "highlights" in batch:
         ids(batch["highlights"])
         require(len(batch["highlights"]) <= 3)
@@ -172,7 +249,7 @@ def check(batch, companies):
         require(batch["session"] in ("交易日", "周末休市", "节假日休市") and "market_date" in batch)
     if "market_date" in batch:
         day(batch["market_date"])
-        require(batch["market_date"] <= batch["as_of"][:10])
+        require(batch["market_date"] <= batch_day)
     if "sync_coverage" in batch:
         check_sync_coverage(batch["sync_coverage"], batch["as_of"])
     for kind, fields in FIELDS.items():
@@ -183,8 +260,11 @@ def check(batch, companies):
             if kind == "predictions" and "withdrawal" in row:
                 shape(row, "prediction_id supersedes_id withdrawal")
             else:
-                optional = {"predictions": "supersedes_id", "observations": "comment"}.get(kind, "")
+                optional = OPTIONAL_FIELDS.get(kind, "")
                 shape(row, fields, optional)
+            if "published_at" in row and "original_date" in row:
+                require(row["published_at"] == row["original_date"],
+                        "conflicting published_at and original_date")
             for key, value in row.items():
                 if key in ("threshold", "tolerance", "falsify_threshold", "value"):
                     require(type(value) in (int, float) and abs(value) <= 10**15 and math.isfinite(value))
@@ -192,17 +272,37 @@ def check(batch, companies):
                         require(value >= 0)
                 elif key == "companies":
                     require(ids(value) <= companies)
+                elif key == "verified":
+                    require(type(value) is bool, "invalid verified")
+                elif key == "change_type":
+                    require(value is None or (type(value) is str and value in CHANGE_TYPES),
+                            "invalid change_type")
+                elif key == "source_tier":
+                    require(type(value) is str and value in SOURCE_TIERS, "invalid source_tier")
+                elif key == "trigger_price":
+                    if type(value) in (int, float):
+                        require(abs(value) <= 10**15 and math.isfinite(value), "invalid trigger_price")
+                    else:
+                        text(value)
+                elif key == "conclusion_history":
+                    check_conclusion_history(value, batch_day)
+                elif key == "footnotes":
+                    check_footnotes(value, batch_day)
                 else:
                     text(value)
-                    if key in ("id", "prediction_id", "supersedes_id"):
+                    if key in ("id", "prediction_id", "supersedes_id", "topic_key", "metric_key"):
                         ident(value)
                     elif key == "source":
                         url(value)
                     elif key == "company":
                         require(value in companies)
-                    elif key == "date":
+                    elif key in ("date", "published_at", "original_date"):
                         day(value)
-                        require(value <= batch["as_of"][:10])
+                        require(value <= batch_day)
+                    elif key == "next_check_date":
+                        day(value)
+                    elif key == "superseded_by":
+                        require(value != row.get("id"), "self supersession")
                     elif key in ("deadline", "disclosed_at"):
                         timestamp(value)
                     elif key == "stage":
@@ -211,6 +311,9 @@ def check(batch, companies):
                         require(value in CATEGORIES)
                     elif key.endswith("operator"):
                         require(value in OPS)
+            if "source_tier" in row and row.get("verified") is True:
+                require(SOURCE_TIERS[row["source_tier"]] != "未核实",
+                        "unverified source cannot be marked verified")
 
 
 def day(s):
