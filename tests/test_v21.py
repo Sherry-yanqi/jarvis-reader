@@ -129,8 +129,10 @@ class Rules(unittest.TestCase):
         for bad in ("javascript:alert(1)", "data:text/html,test", "https://host/\"onload="):
             with self.assertRaises(ValueError):
                 merge(load(), batch(as_of=T, research=[dict(row, source=bad)]), T)
-        with self.assertRaises(ValueError):
-            bounded(bytes(500001))
+        with patch("sys.stderr"):
+            self.assertEqual(len(bounded(bytes(600000))), 600000)
+        with self.assertRaisesRegex(ValueError, "page exceeds 600 KB"):
+            bounded(bytes(600001))
         with patch("sys.stderr") as err:
             bounded(bytes(350001))
             self.assertTrue(err.write.called)
@@ -170,11 +172,11 @@ class Rules(unittest.TestCase):
             at = day+"T12:00:00Z"
             news = [article(f"r{i}-{j}", day) for j in range(3)]
             ai = [dict(id=f"a{i}-{j}", date=day, title="新技术", category="系统优化",
-                       summary="方法", source="https://example.org") for j in range(3)]
+                       summary="方法", source=f"https://example.org/{i}-{j}") for j in range(3)]
             d = merge(d, batch(str(i), as_of=at, research=news, ai_feed=ai), at)
             page, _ = render(d)
             sizes.append(len(page))
-        self.assertEqual(page.count(b"<article "), 65)
+        self.assertEqual(page.count(b"<article "), 71)
         self.assertLessEqual(max(sizes), 300000)
         self.assertEqual(len(d["research"]), 19+1095)
         self.assertEqual(len(d["ai_feed"]), 31+1095)

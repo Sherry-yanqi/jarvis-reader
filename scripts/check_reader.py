@@ -1,7 +1,11 @@
+from html import escape
+import json
 import re
 import subprocess
 import sys
 
+from .fetch_prices import symbols
+from .integrity import resolve_market_date, summarize_integrity
 from .validate import ROOT, load, require
 
 
@@ -29,20 +33,42 @@ def scan():
     return int(bool(hits))
 
 
-def check_page(page, data):
+def check_page(page, data, prices=None):
     meta = data['meta']
-    expected = meta['receipts'][-1]['batches']
-    count = len(expected)
-    require(count > 0 and count == len(set(expected)), '应到批次为空或重复')
-    received = len(set(expected).intersection(meta['batches']))
-    require(received == count, f'同步批次缺失：应到 {count}，实到 {received}')
-    status = f'同步批次完整性：应到 {count} 批 / 实到 {received} 批；无缺失'
-    require(page.count('同步批次完整性') == 1 and status in page, '同步批次完整性显示错误')
+    if prices is None and any(symbols(c) for c in data.get('companies', [])):
+        try:
+            prices = json.loads((ROOT / 'data/prices.json').read_text()).get('quotes', {})
+        except (OSError, ValueError, AttributeError):
+            prices = {}
+    market = resolve_market_date(data, prices)
+    info = summarize_integrity(meta, reference_time=meta.get('as_of'), market_date=market)
+    require(not info['has_duplicate_receipt_batches'], '回执批次存在重复')
+    require(info['expected_history_count'] > 0 and info['received_history_count'] > 0, '已入库批次为空')
+    require(
+        not info['missing_history'],
+        f"历史同步批次缺失：应到 {info['expected_history_count']}，实到 {info['received_history_count']}，缺失：{'、'.join(info['missing_history'])}",
+    )
+    expected_status = escape(info['status_text'])
+    require(page.count('同步批次完整性') == 1 and expected_status in page, '同步批次完整性显示错误')
+    if 'class="batch-pill' in page:
+        require(escape(info['pill_text']) in page, '页头批次覆盖状态显示错误')
+    if info['coverage_state'] != 'complete':
+        require(
+            not re.search(r'<p class="batch-status[^"]*">[^<]*无缺失', page)
+            and not re.search(r'<span class="batch-pill[^"]*">[^<]*无缺失', page),
+            '未确认近 24 小时源转包覆盖度时不得标注无缺失',
+        )
+    if info['coverage_state'] == 'missing':
+        require(
+            False,
+            f"近 {info['window_hours']} 小时 [Jarvis-Sync] 源转包缺失：应转 {info['expected_sources']} 源，已转 {info['packaged_sources']} 源",
+        )
     companies = page.count('class="company"')
-    require(companies == len(data['companies']), '观察池卡片数不符')
+    active_companies = sum(1 for c in data['companies'] if c.get('active', True))
+    require(companies == active_companies, '观察池卡片数不符')
     for term in ('MI净息差AX', '平均售价（平均售价）'):
         require(term.casefold() not in page.casefold(), f'术语误替换：{term}')
-    print(f'{status}；观察池 {companies}；术语误替换 0')
+    print(f"{info['status_text']}；观察池 {companies}；术语误替换 0")
 
 
 if __name__ == '__main__':

@@ -74,10 +74,12 @@ class AuditFixes(unittest.TestCase):
         q = prices[symbols(c)[0]]
         self.assertIn(format(q['close'], '.4f'), price_strip(c, prices))
         self.assertIn("净值待补", price_strip(c, {}))
+        from datetime import timedelta
+        next_day = date.fromisoformat(q['date']) + timedelta(days=1)
         c = dict(c, decision=dict(c['decision'], upper=100, lower=0))
-        html = approvals([c], data, prices, date(2026, 12, 19))
+        html = approvals([c], data, prices, next_day)
         self.assertIn(format(q["close"], ".4f"), html)
-        panel = company(c, data, [], prices, date(2026, 12, 19))
+        panel = company(c, data, [], prices, next_day)
         self.assertIn("现价 " + format(q["close"], ".4f"), panel)
         self.assertIn("击球上限 100.0000", panel)
         self.assertIn(q['date'][5:] + ' 收盘', html)

@@ -55,6 +55,18 @@ def merge(data, batch, at=None):
             meta.update(market_date=batch.get("market_date"), session=batch.get("session"))
         else:
             meta["session"] = None
+        if "sync_coverage" in batch:
+            cov = batch["sync_coverage"]
+            meta["sync_coverage"] = {
+                "window_hours": cov.get("window_hours", 24),
+                "expected_sources": cov["expected_sources"],
+                "packaged_sources": cov["packaged_sources"],
+                "missing_sources": list(cov.get("missing_sources", [])),
+                "as_of": cov.get("as_of", batch["as_of"]),
+                "batch_id": bid,
+            }
+        elif "sync_coverage" in meta:
+            meta["sync_coverage"] = None
     meta["batches"][bid] = dict(hash=fingerprint, accepted_at=at)
     evaluate(result, at)
     immutable(data, result)

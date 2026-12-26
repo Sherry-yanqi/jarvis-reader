@@ -1,9 +1,10 @@
 import copy
+import html
 import re
 import unittest
 from datetime import date
 from unittest.mock import patch
-from scripts.build import render, decision_panel, approvals, links, company, price_strip
+from scripts.build import render, decision_panel, approvals, links, company, price_strip, heading
 from scripts.decisions import effective, conflicts
 from scripts.fetch_prices import symbols
 from scripts.validate import load, check_decision_semantics
@@ -53,7 +54,19 @@ class DecisionLoop(unittest.TestCase):
         for label in ('价格触发（待买入）','距击球上限 5% 内','距击球上限 10% 内','结论变更','红线临近或冲突暂缓','新入选或剔除','48h 只看变化','净值待补','已被 2026-12-18 结论取代','价格截至 2026-12-18','周末休市','原发日期'):
             self.assertIn(label,page)
         self.assertLessEqual(page.count(self.c['decision']['empty']),3)  # +1: PR #10 shows conclusion in collapsed summary
-        self.assertIn('引用观察池结论：招商银行',page)
+        active_names = {
+            html.escape(c['id']): c['name']
+            for c in self.data['companies']
+            if c.get('active', True)
+        }
+        ref_count = page.count('引用观察池结论：')
+        self.assertGreater(ref_count, 0)
+        refs = re.findall(r'<a href="#c-([^"]+)">引用观察池结论：([^<]+) ↓</a>', page)
+        self.assertEqual(len(refs), ref_count)
+        for cid, label in refs:
+            self.assertIn(cid, active_names)
+            self.assertEqual(label, heading(active_names[cid]))
+            self.assertIn(f'id="c-{cid}"', page)
         self.assertNotIn('研究尚未完成',page)
         self.assertNotRegex(page, r'<summary\b[^>]*>(?:(?!</summary>).)*<details\b')
         summaries = re.findall(r'<summary\b[^>]*>(.*?)</summary>', page, re.S)
