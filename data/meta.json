@@ -308,6 +308,10 @@
     "sync-20261223-1300": {
       "hash": "1a14b17cb09f54181b3170ce97dda2024392ee63169b4f1cab3950685f4c4a38",
       "accepted_at": "2026-12-23T05:03:49Z"
+    },
+    "sync-20261226-1330": {
+      "hash": "82370306e8f76ea4d1de6edb4c818b60aa70916b0e5cd6f4b47ec530d4fbb563",
+      "accepted_at": "2026-12-26T05:40:20Z"
     }
   },
   "receipts": [
@@ -1904,12 +1908,12 @@
     }
   ],
   "highlights": [
-    "res-20261223-match-s6088-jp",
-    "res-20261223-gpt-ada-scenarios",
-    "ai-20261223-agent-false-ok"
+    "res-20261225-robot-cooling-ledger",
+    "res-20261224-catl-profit-quality",
+    "ai-20261226-rule-role-conflict"
   ],
-  "as_of": "2026-12-23T05:00:00Z",
-  "market_date": "2026-12-23",
-  "session": "交易日",
+  "as_of": "2026-12-26T05:30:00Z",
+  "market_date": "2026-12-25",
+  "session": "周末休市",
   "partial": false
 }
