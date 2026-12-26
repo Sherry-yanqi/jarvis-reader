@@ -129,7 +129,9 @@ class Rules(unittest.TestCase):
         for bad in ("javascript:alert(1)", "data:text/html,test", "https://host/\"onload="):
             with self.assertRaises(ValueError):
                 merge(load(), batch(as_of=T, research=[dict(row, source=bad)]), T)
-        with self.assertRaises(ValueError):
+        with patch("sys.stderr"):
+            self.assertEqual(len(bounded(bytes(600000))), 600000)
+        with self.assertRaisesRegex(ValueError, "page exceeds 600 KB"):
             bounded(bytes(600001))
         with patch("sys.stderr") as err:
             bounded(bytes(350001))
