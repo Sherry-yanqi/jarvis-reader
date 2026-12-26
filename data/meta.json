@@ -312,6 +312,10 @@
     "sync-20261226-1330": {
       "hash": "82370306e8f76ea4d1de6edb4c818b60aa70916b0e5cd6f4b47ec530d4fbb563",
       "accepted_at": "2026-12-26T05:40:20Z"
+    },
+    "sync-20261226-2145": {
+      "hash": "e875e758515a675135f0bcbed3bc15ca15d7469af8919d34cb1e61eb9346fe52",
+      "accepted_at": "2026-12-26T14:10:21Z"
     }
   },
   "receipts": [
@@ -1963,11 +1967,11 @@
     }
   ],
   "highlights": [
-    "res-20261225-robot-cooling-ledger",
-    "res-20261224-catl-profit-quality",
-    "ai-20261226-rule-role-conflict"
+    "res-20261226-ms-robot-almanac-v1",
+    "res-20261226-bili-rare-earth",
+    "res-20261226-bili-goldman-cn-review"
   ],
-  "as_of": "2026-12-26T05:30:00Z",
+  "as_of": "2026-12-26T14:00:00Z",
   "market_date": "2026-12-25",
   "session": "周末休市",
   "partial": false
