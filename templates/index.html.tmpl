@@ -51,8 +51,41 @@ aside{padding:12px;background:#edf6f3;border-radius:10px;margin:12px 0}footer{pa
 .signal-bar a.urgent{color:#b41d2c;font-weight:700}
 .meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:#506869;margin-bottom:4px}
 .tag-cat{background:#edf6f3;color:#126760;padding:1px 7px;border-radius:999px;font-weight:600}
-.tag-src{background:#f1f3f6;color:#465467;padding:1px 7px;border-radius:999px}
-.tag-src.oral{background:#fff4e4;color:#894000;font-weight:600}
+.tag-src{background:#f1f3f6;color:#465467;padding:1px 7px;border-radius:999px;font-weight:600}
+.tag-src.oral{background:#fff4e4;color:#894000}
+.tag-date{color:#506869}
+.tag-ver{padding:1px 6px;border-radius:999px;font-weight:600}
+.tag-ver.verified{background:#e7f6ee;color:#12714e}
+.tag-ver.unverified{background:#fff4e4;color:#894000}
+.tag-chg{background:#e8f1fb;color:#155397;padding:1px 7px;border-radius:999px;font-weight:600}
+.tag-chg.archive{background:#eef1f3;color:#606b72}
+.decision-sheet{margin:8px 0 12px}
+.ds-block{background:#fff;border:1px solid #d7e2dc;border-radius:14px;padding:12px 14px;margin:10px 0}
+.ds-block.ds-empty{background:#f7faf8;padding:10px 14px}
+.ds-block h3{margin:0 0 8px;font-size:15px;color:#143b3c;display:flex;align-items:baseline;justify-content:space-between}
+.ds-block h3 small{font-size:12px;color:#526763;font-weight:600}
+.ds-empty-note{margin:0;font-size:13px;color:#506869}
+.ds-item{border-left:3px solid #126760;background:#fafcfa;border-radius:8px;padding:9px 11px;margin:7px 0}
+.ds-item.urgent-item{border-left-color:#b41d2c;background:#fff8f7}
+.ds-item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ds-item-head a{padding:0;font-weight:700}
+.ds-tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#edf6f3;color:#126760;white-space:nowrap}
+.urgent-item .ds-tag{background:#fde9e7;color:#b41d2c}
+.ds-grid{display:grid;gap:3px;font-size:13px;color:#34484b}
+.ds-grid span{display:block;line-height:1.5}
+.tier-counts{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:#506869;background:#fff;border:1px solid #e0e6df;border-radius:10px;padding:8px 12px;margin:8px 0}
+.tier-counts b{color:#143b3c}
+.card-contract{display:grid;gap:3px;font-size:13px;background:#f5f9f7;border:1px solid #dce7e2;border-radius:8px;padding:8px 10px;margin:8px 0;color:#2c4245}
+.evidence-chain,.card-footnotes{font-size:13px;background:#f8faf9;border-left:3px solid #238477;border-radius:6px;padding:8px 10px;margin:8px 0}
+.card-footnotes{border-left-color:#894000;background:#fffbf5}
+.evidence-chain ul,.card-footnotes ul,.conclusion-history ul{margin:4px 0 0;padding-left:18px}
+.fn-status{display:inline-block;font-size:11px;font-weight:700;padding:0 5px;border-radius:4px;background:#fff0dc;color:#894000}
+.clue-pool,.archive-pool{border-style:dashed;border-color:#c6d4ce}
+.tech-status{margin-top:12px;padding:10px 14px;background:#f7f9f8;border-color:#d7e2dc;font-size:13px}
+.tech-status summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:#506869;font-weight:600}
+.tech-status .batch-pill{background:#e7f2ee;color:#143b3c;border-color:#b8d8cf}
+.tech-status .batch-pill.warn{background:#fff4e4;color:#894000;border-color:#e5b878}
+.tech-status .batch-pill.alert{background:#fde9e7;color:#b41d2c;border-color:#e89b9b}
 .urgent{color:#b41d2c;font-weight:700}
 .return-bar{display:inline-flex;align-items:center;gap:6px;margin:8px 0 4px;padding:7px 12px;font-size:13px;font-weight:600;background:#edf6f3;color:#126760;border:1px solid #b8d8cf;border-radius:8px;cursor:pointer}
 #changes-only{cursor:pointer;font:inherit;font-size:14px}#changes-only[aria-pressed=true]{background:#145b54;color:white}
@@ -85,6 +118,9 @@ nav a[aria-current]{box-shadow:inset 0 -3px currentColor;color:#155397}
  .approval-cond,.decision-summary,.research-conclusion,.approval-price,.ai-group-title,.overview-head{color:#e7eeeb}
  .signal-bar{background:#1c2e32;color:#c0cbd0}.signal-bar a{color:#a8d5ce}
  .tag-cat{background:#1f3d39;color:#80ded0}.tag-src{background:#2a373f;color:#c8d6df}.tag-src.oral{background:#402a16;color:#ffd59c}
+ .tag-ver.verified{background:#193d2d;color:#85e8a9}.tag-ver.unverified{background:#402a16;color:#ffd59c}.tag-chg{background:#172f51;color:#aed6ff}.tag-chg.archive{background:#2a333b;color:#b0bcc4}
+ .ds-block,.tier-counts,.tech-status{background:#1c2c30;border-color:#526763}.ds-block.ds-empty{background:#18262a}.ds-block h3,.tier-counts b{color:#e7eeeb}.ds-item{background:#18262a}.ds-item.urgent-item{background:#2d1d20}.ds-grid,.ds-empty-note,.card-contract{color:#c0cbd0}.card-contract,.evidence-chain{background:#1a2d2e;border-color:#3b5c58}.card-footnotes{background:#2a241b;border-left-color:#ffaf56}.fn-status{background:#402a16;color:#ffd59c}
+ .tech-status .batch-pill{background:#213d3b;color:#d9f7ee;border-color:#3f6d67}.tech-status .batch-pill.warn{background:#402a16;color:#ffd59c;border-color:#895520}.tech-status .batch-pill.alert{background:#421c20;color:#ffb4b4;border-color:#8a3038}
  .return-bar{background:#213d3b;color:#80ded0;border-color:#3f6d67}
  small,summary span,.history-note,.quote time,.quote span,.flat,footer,h2 small,.approval-confirm,.meta-row{color:#d1dce6}a,em,.ai-part strong,.approval-row-top strong{color:#80ded0}
  .positive,nav a[aria-current]{background:#172f51;color:#aed6ff;border-color:#76baff}
@@ -97,17 +133,17 @@ nav a[aria-current]{box-shadow:inset 0 -3px currentColor;color:#155397}
 </head>
 <body><main>
 <header><small>JARVIS　 /　 RESEARCH　 2.4</small><h1>研究日报</h1>
-<div class="header-meta"><span>$freshness</span><span class="batch-pill$batch_pill_cls">$batch_pill</span></div>
+<div class="header-meta"><span>$freshness</span></div>
 <time hidden id="stamp">$generated</time><div id="age"></div></header>
 <nav><a href="#today">今日</a><a href="#pool">个股观察池</a><a href="#research">核心研报</a><a href="#ai">海外 AI</a></nav>
-<section id="today"><h2>今日决策</h2><small>仅红线触发标红；近触发为距门槛 10% 内提示</small>$changes</section>
+<section id="today"><h2>今日决策单</h2><small>30 秒决策首屏：仅展示四类变化（新事实 / 结论变更 / 价格触发 / 红线临近）</small>$changes</section>
 <section id="timeline"><h2>未来 30 天催化剂</h2>$timeline</section>
 <section id="pool"><h2>个股观察池 <small>共 $pool_count 个观察对象</small></h2>
 <button id="changes-only" type="button" aria-pressed="true">48h 只看变化 · 查看全部</button><span id="shown" aria-live="polite">显示 $shown 张</span>
 <small id="notice">$notice</small>$companies</section>
 <section id="research"><h2>核心研报</h2>$research</section>
 <section id="ai"><h2>海外 AI <small>近 7 天</small></h2>$ai</section>
-<footer>运营说明 · 原判时间以 UTC 记录。历史观点保留原判，不代表已验证。来源以原文为准，验真仅比较指定指标，不构成交易建议。</footer>
+<footer>运营说明 · 原判时间以 UTC 记录。历史观点保留原判，不代表已验证。来源以原文为准，验真仅比较指定指标，不构成交易建议。$tech_status</footer>
 </main>
 <script>
 const toggle=document.querySelector('#changes-only');
