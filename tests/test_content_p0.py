@@ -10,6 +10,7 @@ from scripts.content_p0 import (
     canonical_source_tier,
     count_duplicate_metric_cards,
     dedup_research_rows,
+    evaluate_early_signal,
     extract_invalidation_line,
     is_core_admissible,
     resolve_change_type,
@@ -73,13 +74,14 @@ class ContentP0Tests(unittest.TestCase):
             blocks,
             ["must-read", "actionable", "do-not-touch", "conclusion-changes", "catalysts-7d"],
         )
-        # On 44 historical batches without verification_status:
+        # On historical batches without verification_status:
         # front screen clearly states 今日无新增已证实结论变更 while mechanical floor stays visible
         self.assertIn("今日无新增已证实结论变更", today_sec)
         self.assertIn("机械行情近触发", today_sec)
         self.assertIn("红线临近", today_sec)
+        self.assertIn("无新动作：", today_sec)
 
-        # Historical 44 batches NEVER enter core top 5 (0 articles in core-top5)
+        # Historical batches NEVER enter core top 5 (0 articles in core-top5)
         core_top5 = _extract_div(res_sec, "core-top5")
         self.assertEqual(core_top5.count("<article"), 0)
         self.assertIn("核心前五未证实 <b>0</b>", res_sec)
@@ -139,7 +141,55 @@ class ContentP0Tests(unittest.TestCase):
                 article("gate-partial-missing", day),
                 title="行业专题：部分证实缺未证实段",
                 verification_status="部分证实",
+                evidence_links=["https://www.hkexnews.hk/listedco/listconews/sehk/2026/1227/partial-m.pdf"],
                 verified_items=["已核对出货量同比增 15%"],
+                change_type="新事实",
+                companies=[],
+            ),
+            # 4b. Blocker 1: Claimed 部分证实 WITHOUT evidence_links (even with verified+unverified items) -> FORBIDDEN
+            dict(
+                article("gate-partial-no-ev", day),
+                title="行业专题：部分证实缺独立证据链接禁入核心",
+                verification_status="部分证实",
+                verified_items=["自述已核对订单增长 18%"],
+                unverified_items=["明年产能扩张待披露"],
+                change_type="新事实",
+                companies=[],
+            ),
+            # 4c. Blocker 1: Claimed 部分证实 with evidence_links == card source (self-citation) -> FORBIDDEN
+            dict(
+                article("gate-partial-self-cite", day),
+                title="行业专题：部分证实自引 source 禁入核心",
+                source="https://www.hkexnews.hk/listedco/listconews/sehk/2026/1227/self.pdf",
+                verification_status="部分证实",
+                evidence_links=["https://www.hkexnews.hk/listedco/listconews/sehk/2026/1227/self.pdf"],
+                verified_items=["披露三季报收入增长 12%"],
+                unverified_items=["管理层口述明年翻倍"],
+                change_type="新事实",
+                companies=[],
+            ),
+            # 4d. Blocker 1: Claimed 已证实 with evidence_links == card source (including fragment/slash normalization) -> FORBIDDEN
+            dict(
+                article("gate-verified-self-cite", day),
+                title="行业专题：已证实自引 source 禁入核心",
+                source="https://www.cninfo.com.cn/new/disclosure/detail?id=999",
+                verification_status="已证实",
+                evidence_links=["https://www.cninfo.com.cn/new/disclosure/detail?id=999#sec1"],
+                verified_items=["自引自身链接试图洗白"],
+                change_type="新事实",
+                companies=[],
+            ),
+            # 4e. Blocker 1: Claimed 已证实 with evidence_links mixing card source + another link -> FORBIDDEN
+            dict(
+                article("gate-verified-mixed-self", day),
+                title="行业专题：已证实混入自身 source 禁入核心",
+                source="https://example.org/self-post",
+                verification_status="已证实",
+                evidence_links=[
+                    "https://example.org/self-post/",
+                    "https://www.cninfo.com.cn/new/disclosure/detail?id=101",
+                ],
+                verified_items=["混入自引链接"],
                 change_type="新事实",
                 companies=[],
             ),
@@ -215,6 +265,19 @@ class ContentP0Tests(unittest.TestCase):
         falsified_box = _extract_div(res_sec, "falsified-corrections")
         clue_part = res_sec.split('<details class="clue-pool">', 1)[1]
 
+        # Direct unit checks on Blocker 1 self-citation and partial-without-evidence gates
+        by_rid = {r["id"]: r for r in rows}
+        v_p_no_ev = resolve_verification(by_rid["gate-partial-no-ev"])
+        self.assertFalse(v_p_no_ev["core_eligible"])
+        self.assertTrue(v_p_no_ev["downgraded"])
+        self.assertIn("缺独立证据链接", v_p_no_ev["downgrade_reason"])
+        for sc_id in ("gate-partial-self-cite", "gate-verified-self-cite", "gate-verified-mixed-self"):
+            v_sc = resolve_verification(by_rid[sc_id])
+            self.assertFalse(v_sc["core_eligible"], sc_id)
+            self.assertTrue(v_sc["downgraded"], sc_id)
+            self.assertTrue(v_sc["self_cited_evidence"], sc_id)
+            self.assertIn("与卡片 source 相同", v_sc["downgrade_reason"], sc_id)
+
         # ONLY valid 已证实 and valid 部分证实 enter core top 5
         self.assertIn('id="r-gate-valid-verified"', core_top5)
         self.assertIn('id="r-gate-valid-partial"', core_top5)
@@ -223,6 +286,10 @@ class ContentP0Tests(unittest.TestCase):
             "gate-claimed-no-ev",
             "gate-claimed-no-vi",
             "gate-partial-missing",
+            "gate-partial-no-ev",
+            "gate-partial-self-cite",
+            "gate-verified-self-cite",
+            "gate-verified-mixed-self",
             "gate-pending-complete",
             "gate-pending-incomplete",
             "gate-unverifiable",
@@ -239,9 +306,23 @@ class ContentP0Tests(unittest.TestCase):
         self.assertIn("未证实项（不参与动作建议）", core_top5)
 
         # Downgraded & unverifiable & incomplete pending reside in clue-pool with explicit downgrade note
-        for in_clue in ("gate-no-status", "gate-claimed-no-ev", "gate-claimed-no-vi", "gate-partial-missing", "gate-pending-incomplete", "gate-unverifiable"):
+        for in_clue in (
+            "gate-no-status",
+            "gate-claimed-no-ev",
+            "gate-claimed-no-vi",
+            "gate-partial-missing",
+            "gate-partial-no-ev",
+            "gate-partial-self-cite",
+            "gate-verified-self-cite",
+            "gate-verified-mixed-self",
+            "gate-pending-incomplete",
+            "gate-unverifiable",
+        ):
             self.assertIn(f'id="r-{in_clue}"', clue_part, in_clue)
         self.assertIn("标已证实但缺独立证据链接，已自动降级禁入核心", clue_part)
+        self.assertIn("标部分证实但缺独立证据链接，已自动降级禁入核心", clue_part)
+        self.assertIn("标部分证实但独立证据链接与卡片 source 相同（禁止自引），已自动降级禁入核心", clue_part)
+        self.assertIn("标已证实但独立证据链接与卡片 source 相同（禁止自引），已自动降级禁入核心", clue_part)
         self.assertIn("待验证缺证伪线，降入线索池", clue_part)
 
         # Complete 待验证 enters pending-verification & catalysts-7d
@@ -414,14 +495,71 @@ class ContentP0Tests(unittest.TestCase):
                 "source_research_type": "行业专家访谈纪要转述",
                 "core_claim": "新品良率爬坡至 85%",
                 "price_valuation_position": "历史估值 18% 分位",
+                "independent_corroboration": "下游两家封装厂反馈良率同步改善",
+                "fundamental_floor": "主业经营现金流连续四年为正",
                 "verification_metric": "下月月度出货量 >= 50 万件",
+                "verification_date": "2027-01-10",
                 "falsification_condition": "出货量低于 30 万件证伪",
                 "action_tier": "可以小仓试",
                 "trial_deadline": "2027-01-10",
                 "trial_falsification_line": "良率回落至 70% 以下退出",
             },
         )
-        # Gate 1 incomplete: missing price_valuation_position -> excluded from early-signals, demoted to clue-pool
+        # Blocker 2: 可以小仓试 missing fundamental_floor -> auto-downgraded to 只观察, NEVER shows 可以小仓试
+        es_trial_no_floor = dict(
+            article("es-trial-no-floor", day),
+            title="早期信号：缺基本面兜底不得试仓",
+            companies=[],
+            early_signal={
+                "source_research_type": "产业调研纪要转述",
+                "core_claim": "新客户打样进入终审",
+                "price_valuation_position": "股价处于近三年 15% 分位",
+                "independent_corroboration": "上游设备商交货单印证扩产",
+                "verification_metric": "下月拿到正式量产定点公告",
+                "verification_date": "2027-01-12",
+                "falsification_condition": "下月底前未公告定点则证伪",
+                "action_tier": "可以小仓试",
+                "trial_cap": "单标的试仓不超过 2%",
+                "trial_deadline": "2027-01-12",
+                "trial_falsification_line": "跌破 12 元或延期即退出",
+            },
+        )
+        # Blocker 2: 可以小仓试 missing independent_corroboration -> auto-downgraded to 只观察, NEVER shows 可以小仓试
+        es_trial_no_corr = dict(
+            article("es-trial-no-corr", day),
+            title="早期信号：缺独立侧证不得试仓",
+            companies=[],
+            early_signal={
+                "source_research_type": "券商路演纪要转述",
+                "core_claim": "出口订单四季度超预期",
+                "price_valuation_position": "市盈率处于历史 14% 分位",
+                "fundamental_floor": "账面净资产覆盖市值 90% 且股息率 4%",
+                "verification_metric": "海关出口月度数据同比增长 >= 20%",
+                "verification_date": "2027-01-14",
+                "falsification_condition": "海关出口数据转负即证伪",
+                "action_tier": "可以小仓试",
+                "trial_cap": "单标的试仓不超过 2%",
+                "trial_deadline": "2027-01-14",
+                "trial_falsification_line": "出口同比转负即退出",
+            },
+        )
+        # Blocker 2: Gate 1 missing verification_date -> demoted directly to clue pool
+        es_missing_vdate = dict(
+            article("es-missing-vdate", day),
+            title="早期信号：缺验证日期直接降线索池",
+            companies=[],
+            early_signal={
+                "source_research_type": "供应链访谈转述",
+                "core_claim": "某环节加工费触底企稳",
+                "price_valuation_position": "估值处于近五年 20% 分位",
+                "independent_corroboration": "行业报价平台周度报价止跌",
+                "fundamental_floor": "现金流覆盖短期负债",
+                "verification_metric": "月度加工费反弹 >= 5%",
+                "falsification_condition": "加工费跌破前期低点证伪",
+                "action_tier": "只观察",
+            },
+        )
+        # Gate 1 incomplete: missing price_valuation_position & verification_date -> demoted to clue-pool
         es_gossip = dict(
             article("es-gossip", day),
             title="早期信号：缺价格估值位置降入线索池",
@@ -435,9 +573,35 @@ class ContentP0Tests(unittest.TestCase):
             },
         )
 
+        # Direct unit checks on evaluate_early_signal for Blocker 2
+        ev_no_vdate = evaluate_early_signal(es_missing_vdate)
+        self.assertFalse(ev_no_vdate["qualified"])
+        self.assertIn("验证日期", ev_no_vdate["missing_gate1"])
+        ev_no_floor = evaluate_early_signal(es_trial_no_floor)
+        self.assertTrue(ev_no_floor["qualified"])
+        self.assertEqual(ev_no_floor["effective_action"], "只观察")
+        self.assertTrue(ev_no_floor["trial_downgraded"])
+        self.assertIn("基本面兜底", ev_no_floor["trial_downgrade_reason"])
+        ev_no_corr = evaluate_early_signal(es_trial_no_corr)
+        self.assertTrue(ev_no_corr["qualified"])
+        self.assertEqual(ev_no_corr["effective_action"], "只观察")
+        self.assertTrue(ev_no_corr["trial_downgraded"])
+        self.assertIn("独立侧证", ev_no_corr["trial_downgrade_reason"])
+
         merged = merge(
             copy.deepcopy(self.data),
-            batch("sync-early-signals", as_of=at, research=[es_trial_ok, es_trial_downgrade, es_gossip]),
+            batch(
+                "sync-early-signals",
+                as_of=at,
+                research=[
+                    es_trial_ok,
+                    es_trial_downgrade,
+                    es_trial_no_floor,
+                    es_trial_no_corr,
+                    es_missing_vdate,
+                    es_gossip,
+                ],
+            ),
             at,
         )
         page = render(merged)[0].decode()
@@ -452,12 +616,13 @@ class ContentP0Tests(unittest.TestCase):
         # Mandatory disclaimer + physical isolation from core-top5 and today's confirmed conclusion changes
         self.assertIn("转述调研不是公告", es_sec)
         self.assertIn("与核心前五物理隔离", es_sec)
-        self.assertIn('id="r-es-trial-ok"', es_sec)
-        self.assertIn('id="r-es-trial-down"', es_sec)
-        self.assertNotIn('id="r-es-gossip"', es_sec)
+        for in_es in ("es-trial-ok", "es-trial-down", "es-trial-no-floor", "es-trial-no-corr"):
+            self.assertIn(f'id="r-{in_es}"', es_sec, in_es)
+        for out_es in ("es-missing-vdate", "es-gossip"):
+            self.assertNotIn(f'id="r-{out_es}"', es_sec, out_es)
 
         # Neither early signal card leaks into core-top5 or today's confirmed conclusion changes
-        for eid in ("es-trial-ok", "es-trial-down", "es-gossip"):
+        for eid in ("es-trial-ok", "es-trial-down", "es-trial-no-floor", "es-trial-no-corr", "es-missing-vdate", "es-gossip"):
             self.assertNotIn(f'id="r-{eid}"', core_top5)
             self.assertNotIn(f'href="#r-{eid}"', ds)
 
@@ -471,6 +636,7 @@ class ContentP0Tests(unittest.TestCase):
             "5. 验证指标与证伪条件",
             "6. 行动三档与试仓约束",
             "行动：可以小仓试",
+            "验证日期 2027-01-15",
             "试仓上限：单标的试仓不超过总观察额度 2%",
             "试仓期限：2027-01-15",
             "试仓证伪线：跌破 16.5 元或合同负债转负即刻退出",
@@ -479,13 +645,21 @@ class ContentP0Tests(unittest.TestCase):
         ):
             self.assertIn(expected, card_ok)
 
-        # Gate 2 auto-downgrade on es-trial-down
-        card_down = es_sec.split('id="r-es-trial-down"', 1)[1].split("</article>", 1)[0]
-        self.assertIn("行动：只观察", card_down)
-        self.assertIn("缺试仓上限，已自动降档为「只观察」", card_down)
+        # Gate 2 auto-downgrade: missing trial_cap / fundamental_floor / independent_corroboration NEVER display 可以小仓试
+        for cid, expected_reason in (
+            ("es-trial-down", "缺试仓上限，已自动降档为「只观察」"),
+            ("es-trial-no-floor", "缺基本面兜底，已自动降档为「只观察」"),
+            ("es-trial-no-corr", "缺独立侧证，已自动降档为「只观察」"),
+        ):
+            card_html = es_sec.split(f'id="r-{cid}"', 1)[1].split("</article>", 1)[0]
+            self.assertIn("行动：只观察", card_html, cid)
+            self.assertIn(expected_reason, card_html, cid)
+            self.assertNotIn("可以小仓试", card_html, cid)
 
-        # Gate 1 failure demoted to clue pool
+        # Gate 1 failures (missing verification_date or price_valuation_position) demoted to clue pool
         clue_part = res_sec.split('<details class="clue-pool">', 1)[1]
+        self.assertIn('id="r-es-missing-vdate"', clue_part)
+        self.assertIn("早期信号入池四件不全（缺验证日期），降入线索池", clue_part)
         self.assertIn('id="r-es-gossip"', clue_part)
         self.assertIn("早期信号入池四件不全", clue_part)
 
@@ -785,8 +959,9 @@ console.log(JSON.stringify({ day1, day2 }));
         )
         check(batch("sync-val-ok", as_of=at, research=[full_card], observations=[full_obs]), self.companies)
 
-        # Negative validation checks
+        # Negative validation checks (both 10 composite-card fields AND verification / early_signal fields)
         bad_cases = [
+            # Verification & early_signal negative cases
             dict(full_card, verification_status="非法档位"),
             dict(full_card, evidence_links=["https://sherry-yanqi.github.io/loop"]),
             dict(full_card, evidence_links=[{"url": "https://example.org/x", "unknown": 1}]),
@@ -804,10 +979,46 @@ console.log(JSON.stringify({ day1, day2 }));
             dict(full_card, early_signal={"unknown_key": "bad"}),
             dict(full_card, early_signal={"core_claim": "我的成本价 10 元"}),
             dict(full_card, source_tier="未核实", verified=True),
+            # Composite card 10-field & dedup negative cases (retained from original P0 suite)
+            dict(full_card, source_tier="未知等级"),
+            dict(full_card, verified="yes"),
+            dict(full_card, published_at="2026-12-28", original_date="2026-12-28"),
+            dict(full_card, published_at="2026-12-25", original_date="2026-12-26"),
+            dict(full_card, change_type="随便分类"),
+            dict(full_card, trigger_price=True),
+            dict(full_card, trigger_price=float("nan")),
+            dict(full_card, next_check_date="2026-13-40"),
+            dict(full_card, active_conclusion="我的持仓加仓"),
+            dict(full_card, invalidation_line="联系 test@example.org"),
+            dict(full_card, superseded_by="val-full-01"),
+            dict(full_card, topic_key="bad key with spaces"),
+            dict(full_card, conclusion_history=[{"date": "2026-12-28", "conclusion": "未来日期"}]),
+            dict(full_card, conclusion_history=[{"date": "2026-12-20", "conclusion": "ok", "source": "https://sherry-yanqi.github.io/x"}]),
+            dict(full_card, conclusion_history=[{"date": "2026-12-20", "conclusion": "ok", "unknown": "x"}]),
+            dict(full_card, footnotes=[{"note": "ok", "status": "非法状态"}]),
+            dict(full_card, footnotes=[{"note": "ok", "unknown": 1}]),
         ]
         for bad_row in bad_cases:
             with self.subTest(bad_row=bad_row), self.assertRaises(ValueError):
                 check(batch("bad-val", as_of=at, research=[bad_row]), self.companies)
+
+        # Verify full composite card renders all 10 composite fields + verification fields cleanly
+        merged_comp = merge(copy.deepcopy(self.data), batch("sync-val-render", as_of=at, research=[full_card]), at)
+        page_comp = render(merged_comp, generated=at)[0].decode()
+        rendered_card = page_comp.split('<article id="r-val-full-01"', 1)[1].split("</article>", 1)[0]
+        for expected in (
+            "来源：一手公告",
+            "原发日期 2026-12-26",
+            ">已证实<",
+            "40–43 元",
+            "订单增速跌破 10% 失效",
+            "2026-12-30",
+            "以交易所正式公告为准",
+            "结论变更记录（1 条）",
+            "三季报现金流转正",
+            "估算口径已被正式公告取代",
+        ):
+            self.assertIn(expected, rendered_card)
 
         # Predictions must STILL reject published_at
         with self.assertRaises(ValueError):
@@ -827,3 +1038,119 @@ console.log(JSON.stringify({ day1, day2 }));
         html = card(legacy_row, {}, False)
         self.assertIn("来源：未核实", html)
         self.assertIn(">未证实<", html)
+
+    def test_p0_2_archive_sinking_and_p0_4_explicit_metric_topic_superseded_merge(self):
+        """Retains valid P0-2 no-change archive sinking, 7d next_check_date window,
+        and P0-4 explicit metric_key / topic_key / superseded_by merge assertions."""
+        day = "2026-12-27"
+        at = "2026-12-27T12:00:00Z"
+
+        # 1. Real baseline dedup keeps duplicate same-day metric/topic active cards at 0
+        core = [r for r in reversed(self.data["research"]) if core_research(r)][:50]
+        deduped_real = dedup_research_rows(core)
+        self.assertEqual(count_duplicate_metric_cards(deduped_real), 0)
+
+        # 2. P0-2 no-change archive sinking (research + ai_feed) & 7d next_check_date catalyst window
+        rows = [
+            dict(article("p0-chg-none", day), title="常规周度综述无变化", change_type="无变化", companies=[]),
+            dict(article("p0-chg-null", day), title="空变化归档条目", change_type=None, companies=[]),
+            _verified_card(
+                "p0-cat-in",
+                day,
+                title="七日内检查节点样例",
+                next_check_date="2026-12-30",
+            ),
+            _verified_card(
+                "p0-cat-out",
+                day,
+                title="超七日检查节点样例",
+                next_check_date="2027-01-20",
+            ),
+            # 3. P0-4 explicit metric_key / topic_key / superseded_by merge
+            dict(
+                article("m-est", day),
+                title="纳指估算溢价 14.1%",
+                fact="估算溢价约 14.1%。",
+                metric_key="etf-513100-prem",
+                source_tier="机构研报",
+                verified=False,
+                companies=[],
+            ),
+            dict(
+                article("m-off", day),
+                title="纳指官方净值溢价 14.4%",
+                fact="官方净值计算溢价约 14.4%。",
+                metric_key="etf-513100-prem",
+                source_tier="一手公告",
+                verified=True,
+                companies=[],
+            ),
+            dict(article("t-1", day), title="机器人上游叙事", topic_key="robot-chain-test", companies=[]),
+            dict(
+                article("t-2", day),
+                title="机器人降温公告",
+                topic_key="robot-chain-test",
+                source="https://www.cninfo.com.cn/new/disclosure/detail?id=9",
+                source_tier="一手公告",
+                companies=[],
+            ),
+            dict(article("s-old", day), title="旧版估算口径", superseded_by="s-new", companies=[]),
+            dict(article("s-new", day), title="新版官方口径", companies=[]),
+        ]
+        ai_rows = [
+            dict(
+                id="p0-ai-none",
+                date=day,
+                title="日常工具无变化记录",
+                category="系统优化",
+                summary="常规维护记录。",
+                source="https://example.org/ai-none",
+                change_type="none",
+            ),
+            dict(
+                id="p0-ai-cat-in",
+                date=day,
+                title="七日内检查节点样例",
+                category="系统优化",
+                summary="【值不值用】待 12-30 复核。",
+                source="https://example.org/ai-cat-in",
+                next_check_date="2026-12-30",
+            ),
+            dict(
+                id="p0-ai-cat-out",
+                date=day,
+                title="超七日检查节点样例",
+                category="系统优化",
+                summary="【值不值用】明年 1 月下旬复核。",
+                source="https://example.org/ai-cat-out",
+                next_check_date="2027-01-20",
+            ),
+        ]
+
+        deduped = dedup_research_rows(rows[4:])
+        self.assertEqual(count_duplicate_metric_cards(deduped), 0)
+        self.assertEqual({r["id"] for r in deduped}, {"m-off", "t-2", "s-new"})
+        m_card = next(r for r in deduped if r["id"] == "m-off")
+        self.assertIn("m-est", m_card["_aliases"])
+        self.assertEqual(m_card["_merged_footnotes"][0]["status"], "已被取代")
+
+        merged = merge(copy.deepcopy(self.data), batch("sync-p0-arch-dedup", as_of=at, research=rows, ai_feed=ai_rows), at)
+        page = render(merged, generated=at)[0].decode()
+        today_sec = page.split('<section id="today">', 1)[1].split("</section>", 1)[0]
+        ds = today_sec.split('<details class="approval-drawer">', 1)[0]
+        self.assertNotIn("常规周度综述无变化", ds)
+        self.assertNotIn("空变化归档条目", ds)
+        cat_block = ds.split('data-block="catalysts-7d"', 1)[1]
+        self.assertIn("2026-12-30", cat_block)
+        self.assertNotIn("2027-01-20", cat_block)
+
+        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
+        archive_part = res_sec.split('<details class="archive-pool">', 1)[1]
+        self.assertIn("p0-chg-none", archive_part)
+        self.assertIn("p0-chg-null", archive_part)
+        self.assertIn('id="r-m-off"', res_sec)
+        self.assertNotIn('<article id="r-m-est"', res_sec)
+        self.assertNotIn('<article id="r-s-old"', res_sec)
+
+        ai_sec = page.split('<section id="ai">', 1)[1].split("</section>", 1)[0]
+        self.assertIn("p0-ai-none", ai_sec.split('<details class="archive-pool">', 1)[1])

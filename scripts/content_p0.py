@@ -161,13 +161,33 @@ def normalize_text_items(value):
     return []
 
 
-def normalize_evidence_links(row):
-    """Extract strictly explicit independent evidence_links; never fall back to card source."""
+def _canonical_url_key(raw_url):
+    if not isinstance(raw_url, str) or not raw_url.strip():
+        return ""
+    try:
+        parts = urlsplit(raw_url.strip())
+    except ValueError:
+        return raw_url.strip()
+    scheme = (parts.scheme or "").lower()
+    host = (parts.hostname or "").lower()
+    port = parts.port
+    if (scheme == "http" and port == 80) or (scheme == "https" and port == 443):
+        port = None
+    netloc = f"{host}:{port}" if port else host
+    path = (parts.path or "").rstrip("/") or "/"
+    query = parts.query or ""
+    return f"{scheme}://{netloc}{path}" + (f"?{query}" if query else "")
+
+
+def audit_evidence_links(row):
+    """Extract independent evidence_links and detect self-citation against card source."""
     raw = row.get("evidence_links")
     if not isinstance(raw, list):
-        return []
+        return [], False
+    source_key = _canonical_url_key(row.get("source"))
     result = []
     seen = set()
+    self_cited = False
     for idx, item in enumerate(raw):
         if isinstance(item, str):
             candidate, label = item.strip(), f"独立证据 {idx + 1}"
@@ -180,10 +200,20 @@ def normalize_evidence_links(row):
             normalized = validate_url(candidate)
         except ValueError:
             continue
-        if normalized not in seen:
-            seen.add(normalized)
+        norm_key = _canonical_url_key(normalized)
+        if source_key and norm_key == source_key:
+            self_cited = True
+            continue
+        if norm_key not in seen:
+            seen.add(norm_key)
             result.append({"url": normalized, "label": label})
-    return result
+    return result, self_cited
+
+
+def normalize_evidence_links(row):
+    """Extract strictly explicit independent evidence_links; never allow card source."""
+    independent, _ = audit_evidence_links(row)
+    return independent
 
 
 def format_source_accuracy(value):
@@ -210,9 +240,11 @@ def evaluate_early_signal(row):
     """Three-gate evaluation for transmuted first-hand research (早期信号区).
 
     Gate 1 (入池四件): source_research_type, core_claim, price_valuation_position,
-        and verification_metric + falsification_condition. Missing any -> clue pool.
-    Gate 2 (试仓三件): action_tier == '可以小仓试' requires trial_cap, trial_deadline,
-        and trial_falsification_line. Missing any -> auto-downgraded to '只观察'.
+        and verification_metric + verification_date + falsification_condition.
+        Missing any -> demoted directly to clue pool.
+    Gate 2 (试仓硬校验): action_tier == '可以小仓试' requires fundamental_floor,
+        independent_corroboration, trial_cap, trial_deadline, and trial_falsification_line.
+        Missing any -> auto-downgraded to '只观察' with explicit reason.
     Gate 3 (物理隔离): Early signal cards NEVER enter core top 5.
     """
     es = row.get("early_signal")
@@ -221,11 +253,15 @@ def evaluate_early_signal(row):
     source_type = (es.get("source_research_type") or "").strip()
     core_claim = (es.get("core_claim") or "").strip()
     price_pos = (es.get("price_valuation_position") or "").strip()
-    corroboration = (es.get("independent_corroboration") or "").strip()
+    raw_corroboration = (es.get("independent_corroboration") or "").strip()
     v_metric = (es.get("verification_metric") or row.get("verification_metric") or "").strip()
     v_date = (es.get("verification_date") or row.get("verification_date") or "").strip()
     falsify_cond = (es.get("falsification_condition") or row.get("falsification_line") or "").strip()
     fundamental_floor = (es.get("fundamental_floor") or "").strip()
+
+    placeholders = {"待补", "待补独立侧证", "无", "暂无"}
+    has_corroboration = bool(raw_corroboration and raw_corroboration not in placeholders)
+    has_fundamental_floor = bool(fundamental_floor and fundamental_floor not in placeholders)
 
     missing_gate1 = []
     if not source_type:
@@ -234,8 +270,12 @@ def evaluate_early_signal(row):
         missing_gate1.append("核心说法")
     if not price_pos:
         missing_gate1.append("价格与估值位置")
-    if not v_metric or not falsify_cond:
-        missing_gate1.append("验证指标与证伪条件")
+    if not v_metric:
+        missing_gate1.append("验证指标")
+    if not v_date:
+        missing_gate1.append("验证日期")
+    if not falsify_cond:
+        missing_gate1.append("证伪条件")
 
     raw_action = EARLY_SIGNAL_ACTIONS.get(es.get("action_tier"), "只观察")
     trial_cap = (es.get("trial_cap") or "").strip()
@@ -247,6 +287,10 @@ def evaluate_early_signal(row):
     trial_downgrade_reason = ""
     if raw_action == "可以小仓试":
         missing_trial = []
+        if not has_fundamental_floor:
+            missing_trial.append("基本面兜底")
+        if not has_corroboration:
+            missing_trial.append("独立侧证")
         if not trial_cap:
             missing_trial.append("试仓上限")
         if not trial_deadline:
@@ -266,11 +310,13 @@ def evaluate_early_signal(row):
         "source_research_type": source_type,
         "core_claim": core_claim,
         "price_valuation_position": price_pos,
-        "independent_corroboration": corroboration or "待补独立侧证",
+        "independent_corroboration": raw_corroboration or "待补独立侧证",
+        "has_independent_corroboration": has_corroboration,
         "verification_metric": v_metric,
         "verification_date": v_date,
         "falsification_condition": falsify_cond,
         "fundamental_floor": fundamental_floor,
+        "has_fundamental_floor": has_fundamental_floor,
         "raw_action": raw_action,
         "effective_action": effective_action,
         "trial_cap": trial_cap,
@@ -287,8 +333,10 @@ def resolve_verification(row):
     """Correctness-first 5-tier verification evaluation.
 
     - Missing verification_status -> defaults to 未证实, forbidden from core top 5.
-    - 已证实 requires BOTH evidence_links and verified_items; missing either -> downgrade.
-    - 部分证实 requires BOTH verified_items and unverified_items; missing either -> downgrade.
+    - 已证实 requires independent evidence_links (none equal to card source) AND verified_items;
+      missing or self-cited -> auto-downgrade, forbidden from core top 5.
+    - 部分证实 requires independent evidence_links (none equal to card source) AND BOTH
+      verified_items and unverified_items; missing or self-cited -> auto-downgrade, forbidden from core top 5.
     - 待验证 requires ALL THREE of verification_metric, verification_date, falsification_line;
       missing any -> demote to clue pool.
     - 不可验证 -> clue pool (folded).
@@ -297,7 +345,7 @@ def resolve_verification(row):
     """
     raw = row.get("verification_status")
     raw_status = VERIFICATION_STATUSES.get(raw) if isinstance(raw, str) else None
-    ev_links = normalize_evidence_links(row)
+    ev_links, self_cited_evidence = audit_evidence_links(row)
     v_items = normalize_text_items(row.get("verified_items"))
     u_items = normalize_text_items(row.get("unverified_items"))
     v_metric = (row.get("verification_metric") or "").strip()
@@ -324,17 +372,19 @@ def resolve_verification(row):
         elif not is_early_qualified:
             clue_pool = True
     elif raw_status == "已证实":
-        missing = []
-        if not ev_links:
-            missing.append("独立证据链接")
+        reasons = []
+        if self_cited_evidence:
+            reasons.append("独立证据链接与卡片 source 相同（禁止自引）")
+        elif not ev_links:
+            reasons.append("缺独立证据链接")
         if not v_items:
-            missing.append("已证实项")
-        if not missing:
+            reasons.append("缺已证实项")
+        if not reasons:
             effective_status = "已证实"
             core_eligible = not is_early_qualified
         else:
             downgraded = True
-            downgrade_reason = f"标已证实但缺{'与'.join(missing)}，已自动降级禁入核心"
+            downgrade_reason = f"标已证实但{'且'.join(reasons)}，已自动降级禁入核心"
             if pending_complete:
                 effective_status = "待验证"
                 pending_eligible = not is_early_qualified
@@ -342,17 +392,21 @@ def resolve_verification(row):
                 effective_status = "不可验证"
                 clue_pool = not is_early_qualified
     elif raw_status == "部分证实":
-        missing = []
+        reasons = []
+        if self_cited_evidence:
+            reasons.append("独立证据链接与卡片 source 相同（禁止自引）")
+        elif not ev_links:
+            reasons.append("缺独立证据链接")
         if not v_items:
-            missing.append("已证实项")
+            reasons.append("缺已证实项")
         if not u_items:
-            missing.append("未证实项")
-        if not missing:
+            reasons.append("缺未证实项")
+        if not reasons:
             effective_status = "部分证实"
             core_eligible = not is_early_qualified
         else:
             downgraded = True
-            downgrade_reason = f"标部分证实但缺{'与'.join(missing)}，已自动降级禁入核心"
+            downgrade_reason = f"标部分证实但{'且'.join(reasons)}，已自动降级禁入核心"
             if pending_complete:
                 effective_status = "待验证"
                 pending_eligible = not is_early_qualified
@@ -394,6 +448,7 @@ def resolve_verification(row):
         "early_signal": es_eval,
         "is_early_qualified": is_early_qualified,
         "evidence_links": ev_links,
+        "self_cited_evidence": self_cited_evidence,
         "verified_items": v_items,
         "unverified_items": u_items,
         "verification_metric": v_metric,
@@ -680,37 +735,40 @@ def _merge_group_verification(winner, group):
     winner["source_tier"] = lowest_tier
 
     vers = [(r, resolve_verification(r)) for r in group]
+    winner_source_key = _canonical_url_key(winner.get("source"))
     all_confirmed = all(v["effective_status"] == "已证实" for _, v in vers)
     any_confirmed = any(v["effective_status"] in ("已证实", "部分证实") and v["verified_items"] for _, v in vers)
 
-    if all_confirmed:
-        winner["verification_status"] = "已证实"
-        winner["verified"] = True
+    def _collect_ev():
         merged_ev = []
-        merged_vi = []
-        seen_urls = set()
+        seen_keys = set()
         for _, v in vers:
             for link in v["evidence_links"]:
-                if link["url"] not in seen_urls:
-                    seen_urls.add(link["url"])
+                key = _canonical_url_key(link["url"])
+                if winner_source_key and key == winner_source_key:
+                    continue
+                if key not in seen_keys:
+                    seen_keys.add(key)
                     merged_ev.append(link)
+        return merged_ev
+
+    merged_ev = _collect_ev()
+    if all_confirmed and merged_ev:
+        winner["verification_status"] = "已证实"
+        winner["verified"] = True
+        merged_vi = []
+        for _, v in vers:
             for item in v["verified_items"]:
                 if item not in merged_vi:
                     merged_vi.append(item)
         winner["evidence_links"] = merged_ev
         winner["verified_items"] = merged_vi
-    elif any_confirmed:
+    elif any_confirmed and merged_ev:
         winner["verification_status"] = "部分证实"
         winner["verified"] = False
-        merged_ev = []
         merged_vi = []
         merged_ui = []
-        seen_urls = set()
         for r, v in vers:
-            for link in v["evidence_links"]:
-                if link["url"] not in seen_urls:
-                    seen_urls.add(link["url"])
-                    merged_ev.append(link)
             for item in v["verified_items"]:
                 if item not in merged_vi:
                     merged_vi.append(item)
@@ -722,8 +780,7 @@ def _merge_group_verification(winner, group):
                 note = f"{_clean_text(r.get('title', '未核段'))[:48]}（{display_source_tier(r)} · 未证实）"
                 if note not in merged_ui:
                     merged_ui.append(note)
-        if merged_ev:
-            winner["evidence_links"] = merged_ev
+        winner["evidence_links"] = merged_ev
         winner["verified_items"] = merged_vi
         winner["unverified_items"] = merged_ui
     else:

@@ -35,7 +35,7 @@ highlights 至多三个观察池或研究、AI 条目 ID。较新快照替换置
 | 键名 | 含义 | 类型与允许值 | 条件必填与降级/路由规则 |
 | --- | --- | --- | --- |
 | `verification_status` | 五档证实状态 | 字符串枚举：`已证实`/`verified`、`部分证实`/`partially_verified`、`待验证`/`pending_verification`、`不可验证`/`unverifiable`、`已证伪`/`falsified` | 缺失默认按未证实处理禁入核心前五。仅「已证实」或「部分证实」（均须满足下方条件必填）可进入核心前五；「待验证」入催化剂/待验收栏；「不可验证」入线索池折叠；「已证伪」标红并回链修正旧结论。 |
-| `evidence_links` | 独立证据链接 | 数组（至多 20 条），项为合法 HTTP(S) URL 字符串或 `{url, label?}` 对象 | 标为「已证实」时**条件必填**（至少 1 条独立证据链接，不得以卡片普通 `source` 链接替代）；缺失时自动降级，禁入核心前五。 |
+| `evidence_links` | 独立证据链接 | 数组（至多 20 条），项为合法 HTTP(S) URL 字符串或 `{url, label?}` 对象 | 标为「已证实」或「部分证实」时均**条件必填**（至少 1 条独立证据链接，且任一条均不得与卡片自身的 `source` 相同，防自述或自引洗白）；缺失或与 `source` 相同均自动降级，禁入核心前五。 |
 | `verified_items` | 已证实项 | 公开文本字符串或字符串数组（至多 20 条） | 标为「已证实」或「部分证实」时**条件必填**；缺失时自动降级，禁入核心前五。「部分证实」卡片的动作建议仅基于已证实项。 |
 | `unverified_items` | 未证实项 | 公开文本字符串或字符串数组（至多 20 条） | 标为「部分证实」时**条件必填**（与 `verified_items` 同时齐备并分段展示，明确标注不参与动作建议）；缺失时自动降级，禁入核心前五。 |
 | `verification_metric` | 验证指标 | 公开文本字符串（≤ 1200 字） | 标为「待验证」时与 `verification_date`、`falsification_line` 三件**条件必填**；三件不全自动降入线索池。 |
@@ -55,13 +55,13 @@ highlights 至多三个观察池或研究、AI 条目 ID。较新快照替换置
 | `source_research_type` | 来源与调研类型 | 公开文本；**第一道入池四件之一**。 |
 | `core_claim` | 核心说法 | 公开文本；**第一道入池四件之一**。 |
 | `price_valuation_position` | 当前价格与估值位置 | 公开文本；**第一道入池四件之一**。 |
-| `independent_corroboration` | 独立侧证 | 公开文本（可选；缺失时展示「待补独立侧证」）。 |
-| `verification_metric` | 验证指标 | 公开文本；与证伪条件共同构成**第一道入池四件之一**（可回退读取卡片顶层 `verification_metric`）。 |
-| `verification_date` | 验证日期 | `YYYY-MM-DD`（可选；参与前端北京时间动态到期判定）。 |
+| `independent_corroboration` | 独立侧证 | 公开文本（缺失时展示「待补独立侧证」；选 `可以小仓试` 时**必填硬校验**，缺失自动降档为 `只观察`）。 |
+| `verification_metric` | 验证指标 | 公开文本；与验证日期、证伪条件共同构成**第一道入池四件之一**（可回退读取卡片顶层 `verification_metric`）。 |
+| `verification_date` | 验证日期 | `YYYY-MM-DD`；**第一道入池四件必填项之一**（可回退读取卡片顶层 `verification_date`），缺失直接降入线索池；同时参与前端北京时间动态到期判定。 |
 | `falsification_condition` | 证伪条件 | 公开文本；**第一道入池四件之一**（可回退读取卡片顶层 `falsification_line`）。四件不全自动降入线索池。 |
 | `action_tier` | 行动三档 | 严格枚举：`只观察`/`observe_only`、`可以小仓试`/`small_trial`、`等证实再加`/`wait_for_verification`。 |
-| `trial_cap` / `trial_deadline` / `trial_falsification_line` | 试仓三件（上限 / 期限 / 证伪线） | `trial_cap` 与 `trial_falsification_line` 为公开文本，`trial_deadline` 为 `YYYY-MM-DD`。选 `可以小仓试` 时三件齐备方可通过第二道门，任缺一件自动降档为 `只观察`。 |
-| `fundamental_floor` | 基本面有底说明 | 公开文本（可选）。 |
+| `trial_cap` / `trial_deadline` / `trial_falsification_line` | 试仓三件（上限 / 期限 / 证伪线） | `trial_cap` 与 `trial_falsification_line` 为公开文本，`trial_deadline` 为 `YYYY-MM-DD`。选 `可以小仓试` 时须同时满足 `fundamental_floor`、`independent_corroboration` 与试仓三件（低位量化、基本面有底、独立侧证不冲突），任缺一项自动降档为 `只观察` 并写明降档原因。 |
+| `fundamental_floor` | 基本面有底说明 | 公开文本（选 `可以小仓试` 时**必填硬校验**，缺失自动降档为 `只观察`）。 |
 | `source_accuracy` | 源历史正确率（预留） | 仅展示，不参与准入判定。 |
 
 ### 4. 复合卡核心可选字段（10 项）
@@ -91,7 +91,7 @@ highlights 至多三个观察池或研究、AI 条目 ID。较新快照替换置
 ### 6. 向后兼容说明
 
 - 历史批次省略上述全部字段时，`scripts/validate.py`、`scripts/merge_update.py` 与既有批次摘要计算（SHA256）保持完全一致，不改写任何 `data/*.json` 历史记录。
-- 历史 44 批不携带证实字段的数据统一按未证实处理，不混入今日核心前五；个股观察池长期生效结论（观察状态、触发价、失效线）保留展示，并统一标注「历史结论待复核」及复核日期。
+- 历史 45 批（及后续省略证实字段的批次）统一按未证实处理，不混入今日核心前五；个股观察池长期生效结论（观察状态、触发价、失效线）保留展示，并统一标注「历史结论待复核」及复核日期。
 - 数值为 JSON 数字。运算符支持 >、>=、<、<=、==，绝对容差只放宽预期边界。证伪条件优先且不放宽。相同公司、指标、单位、期间下取最终优先，再取披露时间和 ID 最大者。缺事实或阶段性事实不判成功，到期仍不足则无法验证。更正和撤销均终止旧记录。评价是追加事件，不是投资建议。
 - 提交人不能提供时间证明。系统记录 accepted_at；部署成功回执关联首次可见预测、数据提交与 Pages 运行。事实必须有合法 HTTP(S) 来源，且不同批次并满足 accepted_at ≤ 首次发布 < 公开披露 ≤ 验证期限。脚本检查链接格式，不请求网页或独立核对披露时间。可选复核文件 scripts/disclosures.json 将 digest(完整已入库 observation) 映射到 disclosed_at。没有对应条目时按上述条件裁定；有条目但时间不符则无法验证。复核不能绕过时间或来源检查。
 - 通过 Git 编辑 data/companies.json，按数组顺序展示。每家公司使用唯一 id、name 与 metrics（2–3 个不同的指标名称，与 observations.metric 精确匹配）。active 默认为 true；设为 false 可移出观察池并保留历史。v1 原字段锁定。删除或停用前请同步清理引用该公司的 highlights。邮件不可修改公司配置。

@@ -1052,7 +1052,12 @@ def early_signal_card(row, names, today_iso=""):
         trial_parts.append(f'试仓期限：{escape(es["trial_deadline"])}')
     if es["trial_falsification_line"]:
         trial_parts.append(f'试仓证伪线：{display(es["trial_falsification_line"])}')
-    trial_line = "；".join(trial_parts) if trial_parts else "未触发试仓（仅观察 / 等证实再加）"
+    if es["trial_downgraded"]:
+        trial_line = escape(es["trial_downgrade_reason"])
+    elif trial_parts:
+        trial_line = "；".join(trial_parts)
+    else:
+        trial_line = "未触发试仓（仅观察 / 等证实再加）"
     downgrade_html = f'<div class="downgrade-note">{escape(es["trial_downgrade_reason"])}</div>' if es["trial_downgraded"] else ""
     v_date_note = f' · 验证日期 {escape(es["verification_date"])}' if es["verification_date"] else ""
     related_html = "".join(
@@ -1275,7 +1280,7 @@ def render(data, generated=None, prices=None):
     else:
         early_signals_html = (
             es_disclaimer
-            + '<p class="ds-empty-note">当前暂无符合入池四件门槛（来源与调研类型、核心说法、价格与估值位置、验证指标与证伪条件）的早期信号调研；信息不全的转述已自动降入线索池。</p>'
+            + '<p class="ds-empty-note">当前暂无符合入池四件门槛（来源与调研类型、核心说法、价格与估值位置、验证指标/验证日期/证伪条件）的早期信号调研；信息不全的转述已自动降入线索池。</p>'
         )
 
     all_core = [r for r in recent_research_50 if core_research(r) and r["id"] not in early_signal_ids]
@@ -1373,7 +1378,7 @@ def render(data, generated=None, prices=None):
     research = "".join(research_parts)
 
     # P1-6 + P0-2: Deduplicate & prioritize Overseas AI, sinking explicit no-change cards to archive
-    ai_raw = recent("ai_feed", 7)[:60]
+    ai_raw = recent("ai_feed", 7)[:45]
     ai_archive = [r for r in ai_raw if "change_type" in r and not is_active_change(r)]
     ai_active = [r for r in ai_raw if not ("change_type" in r and not is_active_change(r))]
     tier0, tier1, tier2 = dedup_and_prioritize_ai(ai_active)

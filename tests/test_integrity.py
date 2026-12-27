@@ -22,6 +22,7 @@ class IntegrityTests(unittest.TestCase):
     def test_pre_confirm_build_reflects_newly_ingested_batch_without_lag(self):
         """Simulate publish.prepare() right after ingesting the latest batch before its receipt is appended."""
         data = copy.deepcopy(load())
+        data["meta"].pop("sync_coverage", None)
         base_count = len(data["meta"]["batches"])
         self.assertGreater(base_count, 1)
         latest_bid = list(data["meta"]["batches"])[-1]
@@ -44,6 +45,7 @@ class IntegrityTests(unittest.TestCase):
 
     def test_missing_historical_receipt_batch_is_flagged_and_rejected(self):
         data = copy.deepcopy(load())
+        data["meta"].pop("sync_coverage", None)
         base_count = len(data["meta"]["batches"])
         dropped = list(data["meta"]["batches"])[-1]
         del data["meta"]["batches"][dropped]
@@ -57,10 +59,14 @@ class IntegrityTests(unittest.TestCase):
             check_page(page, data)
 
     def test_current_repo_without_24h_manifest_never_claims_no_missing(self):
-        data = load()
+        real_data = load()
+        real_page = render(real_data)[0].decode()
+        check_page(real_page, real_data)
+
+        data = copy.deepcopy(real_data)
+        data["meta"].pop("sync_coverage", None)
         base_count = len(data["meta"]["batches"])
         receipt_count = len(dict.fromkeys(data["meta"]["receipts"][-1]["batches"]))
-        self.assertNotIn("sync_coverage", data["meta"])
         page = render(data)[0].decode()
         if base_count == receipt_count:
             expected_history = f"已入库 {base_count} / {base_count} 批（已发布回执 {receipt_count} 批，全部在库）"
