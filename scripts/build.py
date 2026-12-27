@@ -1377,12 +1377,49 @@ def render(data, generated=None, prices=None):
         )
     research = "".join(research_parts)
 
-    # P1-6 + P0-2: Deduplicate & prioritize Overseas AI, sinking explicit no-change cards to archive
-    ai_raw = recent("ai_feed", 7)[:45]
-    ai_archive = [r for r in ai_raw if "change_type" in r and not is_active_change(r)]
-    ai_active = [r for r in ai_raw if not ("change_type" in r and not is_active_change(r))]
-    tier0, tier1, tier2 = dedup_and_prioritize_ai(ai_active)
+    # P1-6 + P0-2: Deduplicate & prioritize Overseas AI BEFORE applying [:60] window,
+    # sinking explicit no-change cards to archive and exposing explicit truncation counts.
+    ai_window_limit = 60
+    ai_recent_all = recent("ai_feed", 7)
+    ai_archive = [r for r in ai_recent_all if "change_type" in r and not is_active_change(r)]
+    ai_active = [r for r in ai_recent_all if not ("change_type" in r and not is_active_change(r))]
+    tier0_all, tier1_all, tier2_all = dedup_and_prioritize_ai(ai_active)
+    ai_prioritized = (
+        [(0, r) for r in tier0_all]
+        + [(1, r) for r in tier1_all]
+        + [(2, r) for r in tier2_all]
+    )
+    ai_deduped_total = len(ai_prioritized)
+    ai_kept = ai_prioritized[:ai_window_limit]
+    ai_truncated = max(0, ai_deduped_total - len(ai_kept))
+    tier0 = [r for t, r in ai_kept if t == 0]
+    tier1 = [r for t, r in ai_kept if t == 1]
+    tier2 = [r for t, r in ai_kept if t == 2]
     ai_blocks = []
+    if ai_recent_all:
+        archive_suffix = f"；另归档 {len(ai_archive)} 条无变化" if ai_archive else ""
+        if ai_truncated > 0:
+            merge_note = (
+                f"原始 {len(ai_active)} 条去重合并为 {ai_deduped_total} 条，按优先级排序后截断"
+                if len(ai_active) != ai_deduped_total
+                else "按去重与优先级排序后截断"
+            )
+            window_text = (
+                f"近 7 天共 {ai_deduped_total} 条，已展示 {len(ai_kept)} 条，截断 {ai_truncated} 条"
+                f"（{merge_note}{archive_suffix}）"
+            )
+            ai_blocks.append(f'<div class="ai-window-note truncated" id="ai-window-note">{escape(window_text)}</div>')
+        elif ai_deduped_total > 0:
+            if len(ai_active) != ai_deduped_total:
+                window_text = (
+                    f"近 7 天共 {len(ai_active)} 条（去重合并后 {ai_deduped_total} 条），"
+                    f"已全部展示 {len(ai_kept)} 条，截断 0 条{archive_suffix}"
+                )
+            else:
+                window_text = (
+                    f"近 7 天共 {ai_deduped_total} 条，已全部展示 {len(ai_kept)} 条，截断 0 条{archive_suffix}"
+                )
+            ai_blocks.append(f'<div class="ai-window-note" id="ai-window-note">{escape(window_text)}</div>')
     if tier0:
         ai_blocks.append(f'<div class="ai-group-title">主攻项目（优先推进 · {len(tier0)} 条）</div>' + cards(tier0, True, extra_class="ai-priority"))
     if tier1:

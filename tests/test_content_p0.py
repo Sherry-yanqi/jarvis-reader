@@ -7,6 +7,7 @@ from pathlib import Path
 
 from scripts.build import card, core_research, render
 from scripts.content_p0 import (
+    _canonical_url_key,
     canonical_source_tier,
     count_duplicate_metric_cards,
     dedup_research_rows,
@@ -1154,3 +1155,257 @@ console.log(JSON.stringify({ day1, day2 }));
 
         ai_sec = page.split('<section id="ai">', 1)[1].split("</section>", 1)[0]
         self.assertIn("p0-ai-none", ai_sec.split('<details class="archive-pool">', 1)[1])
+
+    def test_blocker1_self_citation_canonical_normalization_anti_bypass(self):
+        """Blocker 1: scheme switch (https vs http), www vs bare domain, and tracking
+        query (?utm=1 / arbitrary query) MUST all be treated as self-citations (fail-closed)
+        and barred from core top 5."""
+        # Direct unit probes on _canonical_url_key
+        self.assertEqual(
+            _canonical_url_key("https://example.com/a"),
+            _canonical_url_key("http://example.com/a"),
+        )
+        self.assertEqual(
+            _canonical_url_key("https://www.example.com/a"),
+            _canonical_url_key("https://example.com/a"),
+        )
+        self.assertEqual(
+            _canonical_url_key("https://example.com/a"),
+            _canonical_url_key("https://example.com/a?utm=1"),
+        )
+        self.assertEqual(
+            _canonical_url_key("https://WWW.Example.COM:443/a/?utm_source=x&fbclid=9#top"),
+            _canonical_url_key("http://example.com:80/a"),
+        )
+        # Distinct path or distinct host remain distinct (no false collision on unrelated evidence)
+        self.assertNotEqual(
+            _canonical_url_key("https://example.com/a"),
+            _canonical_url_key("https://example.com/b"),
+        )
+        self.assertNotEqual(
+            _canonical_url_key("https://example.com/a"),
+            _canonical_url_key("https://www.cninfo.com.cn/new/disclosure/detail?id=100"),
+        )
+
+        day = "2026-12-27"
+        at = "2026-12-27T12:00:00Z"
+        bypass_rows = [
+            # Variant 1: https vs http
+            dict(
+                article("bypass-scheme-v", day),
+                title="行业专题：协议切换自引绕过样例",
+                source="https://example.com/a",
+                verification_status="已证实",
+                evidence_links=["http://example.com/a"],
+                verified_items=["试图用 http 绕过 https 自引检查"],
+                change_type="新事实",
+                companies=[],
+            ),
+            # Variant 2: www vs bare domain (both directions, tested on 部分证实 too)
+            dict(
+                article("bypass-www-p", day),
+                title="行业专题：www 前缀自引绕过样例",
+                source="https://www.example.com/a",
+                verification_status="部分证实",
+                evidence_links=["https://example.com/a"],
+                verified_items=["试图去掉 www 绕过自引检查"],
+                unverified_items=["尚未核验的远期指引"],
+                change_type="新事实",
+                companies=[],
+            ),
+            dict(
+                article("bypass-bare-to-www", day),
+                title="行业专题：裸域加 www 自引绕过样例",
+                source="https://example.com/a",
+                verification_status="已证实",
+                evidence_links=["https://www.example.com/a"],
+                verified_items=["试图加 www 绕过自引检查"],
+                change_type="新事实",
+                companies=[],
+            ),
+            # Variant 3: tracking parameter ?utm=1 (and combined scheme+www+query)
+            dict(
+                article("bypass-utm-v", day),
+                title="行业专题：跟踪参数自引绕过样例",
+                source="https://example.com/a",
+                verification_status="已证实",
+                evidence_links=["https://example.com/a?utm=1"],
+                verified_items=["试图加 ?utm=1 绕过自引检查"],
+                change_type="新事实",
+                companies=[],
+            ),
+            dict(
+                article("bypass-combined-p", day),
+                title="行业专题：组合变体自引绕过样例",
+                source="https://example.com/a",
+                verification_status="部分证实",
+                evidence_links=["http://www.example.com/a/?utm=1&ref=share#frag"],
+                verified_items=["试图组合变体绕过自引检查"],
+                unverified_items=["待披露细节"],
+                change_type="新事实",
+                companies=[],
+            ),
+            # Control: genuinely independent evidence link MUST still pass into core top 5
+            _verified_card(
+                "bypass-control-valid",
+                day,
+                title="行业专题：真实独立证据对照组",
+                source="https://example.com/a",
+                evidence_links=["https://www.cninfo.com.cn/new/disclosure/detail?id=888"],
+            ),
+        ]
+
+        for row in bypass_rows[:-1]:
+            ver = resolve_verification(row)
+            self.assertTrue(ver["self_cited_evidence"], row["id"])
+            self.assertFalse(ver["core_eligible"], row["id"])
+            self.assertTrue(ver["downgraded"], row["id"])
+            self.assertIn("禁止自引", ver["downgrade_reason"], row["id"])
+            self.assertFalse(is_core_admissible(row), row["id"])
+
+        ctrl_ver = resolve_verification(bypass_rows[-1])
+        self.assertFalse(ctrl_ver["self_cited_evidence"])
+        self.assertTrue(ctrl_ver["core_eligible"])
+
+        merged = merge(copy.deepcopy(self.data), batch("sync-self-cite-bypass", as_of=at, research=bypass_rows), at)
+        page = render(merged, generated=at)[0].decode()
+        check_content(page)
+
+        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
+        core_top5 = _extract_div(res_sec, "core-top5")
+        clue_part = res_sec.split('<details class="clue-pool">', 1)[1]
+
+        self.assertIn('id="r-bypass-control-valid"', core_top5)
+        for blocked_id in (
+            "bypass-scheme-v",
+            "bypass-www-p",
+            "bypass-bare-to-www",
+            "bypass-utm-v",
+            "bypass-combined-p",
+        ):
+            self.assertNotIn(f'id="r-{blocked_id}"', core_top5, blocked_id)
+            self.assertIn(f'id="r-{blocked_id}"', clue_part, blocked_id)
+        self.assertIn("核心前五未证实 <b>0</b>", res_sec)
+
+    def test_blocker2_ai_feed_window_60_dedup_priority_before_truncate_and_notice(self):
+        """Blocker 2: ai_feed restores [:60] window AFTER deduplication and priority sorting,
+        displays explicit truncation count when > 60, and leaves core & early-signal zones intact."""
+        # 1. Real 45-batch baseline: 68 raw recent-7-day items dedup to 59 <= 60 -> 0 silent drops
+        raw_base, _ = render(self.data)
+        self.assertLessEqual(len(raw_base), 600_000)
+        page_base = raw_base.decode()
+        ai_base = page_base.split('<section id="ai">', 1)[1].split("</section>", 1)[0]
+        self.assertIn("近 7 天共 68 条（去重合并后 59 条），已全部展示 59 条，截断 0 条", ai_base)
+        self.assertEqual(ai_base.count("<article "), 59)
+        # 12-21 & 12-22 items are preserved instead of being silently cut at [:45]
+        self.assertIn("Avoca（唯一主攻 · 已合并 3 条）", ai_base)
+        self.assertIn("EliseAI（已合并 3 条）", ai_base)
+
+        # 2. Synthetic >60 dataset: verify dedup & priority sorting happen BEFORE [:60] truncation,
+        #    explicit notice '近 7 天共 N 条，已展示 60 条，截断 M 条' renders, and core/early-signal unaffected.
+        data = copy.deepcopy(self.data)
+        data["ai_feed"] = []
+        data["meta"]["highlights"] = []
+        day = "2026-12-27"
+        at = "2026-12-27T12:00:00Z"
+
+        synth_ai = []
+        # 1 oldest-date (6 days ago) Tier-0 主攻项目 — MUST survive [:60] even though 64 newer items exist!
+        synth_ai.append(
+            dict(
+                id="ai-prio0-oldest",
+                date="2026-12-21",
+                title="主攻项目：最早期高优条目不得被日期截断",
+                category="商业模式",
+                summary="唯一主攻，先做这个试点验证。",
+                source="https://example.org/ai-prio0-oldest",
+            )
+        )
+        # 2 duplicate items on the same date & same URL -> should merge into 1 BEFORE counting/truncating
+        for suffix in ("a", "b"):
+            synth_ai.append(
+                dict(
+                    id=f"ai-dup-{suffix}",
+                    date="2026-12-26",
+                    title=f"重复条目样例 {suffix}",
+                    category="系统优化",
+                    summary="同源同日重复条目，应先去重合并。",
+                    source="https://example.org/ai-dup-same",
+                )
+            )
+        # 61 distinct newer Tier-1 items (dates 2026-12-24..2026-12-27)
+        for i in range(1, 62):
+            d_str = "2026-12-27" if i <= 20 else ("2026-12-26" if i <= 40 else "2026-12-25")
+            synth_ai.append(
+                dict(
+                    id=f"ai-t1-{i:02d}",
+                    date=d_str,
+                    title=f"海外精选条目 {i:02d}",
+                    category="商业模式",
+                    summary=f"精选商业模式拆解样本 {i:02d}。",
+                    source=f"https://example.org/ai-t1-{i:02d}",
+                )
+            )
+        # 3 newest-date Tier-2 明确不做 items — MUST be truncated first (lowest priority) despite newest date!
+        for j in range(1, 4):
+            synth_ai.append(
+                dict(
+                    id=f"ai-t2-skip-{j}",
+                    date=day,
+                    title=f"明确不做条目 {j}",
+                    category="商业模式",
+                    summary="结论：不做，直接排除。",
+                    source=f"https://example.org/ai-t2-skip-{j}",
+                )
+            )
+
+        # Total raw active = 1 + 2 + 61 + 3 = 67; after dedup (2 -> 1) = 66; shown = 60; truncated = 6
+        # Also include 1 verified core card + 1 qualified early signal to confirm both zones stay unaffected
+        core_card = _verified_card("b2-core-ok", day, title="行业专题：ai截断不影响核心前五")
+        es_card = dict(
+            article("b2-es-ok", day),
+            title="早期信号：ai截断不影响早期信号区",
+            companies=[],
+            early_signal={
+                "source_research_type": "供应链草根调研转述",
+                "core_claim": "核心客户排产上修",
+                "price_valuation_position": "估值处于近五年 15% 分位",
+                "independent_corroboration": "上游设备交付周期同步拉长",
+                "verification_metric": "下季订单同比 >= 20%",
+                "verification_date": "2027-01-20",
+                "falsification_condition": "订单同比转负证伪",
+                "action_tier": "只观察",
+            },
+        )
+
+        merged = merge(
+            data,
+            batch("sync-ai-window-60", as_of=at, research=[core_card, es_card], ai_feed=synth_ai),
+            at,
+        )
+        raw, _ = render(merged, generated=at)
+        self.assertLessEqual(len(raw), 600_000)
+        page = raw.decode()
+        check_content(page)
+
+        ai_sec = page.split('<section id="ai">', 1)[1].split("</section>", 1)[0]
+        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
+        es_sec = page.split('<section id="early-signals">', 1)[1].split("</section>", 1)[0]
+        core_top5 = _extract_div(res_sec, "core-top5")
+
+        # Exact truncation notice required by Blocker 2
+        self.assertIn('class="ai-window-note truncated"', ai_sec)
+        self.assertIn("近 7 天共 66 条，已展示 60 条，截断 6 条", ai_sec)
+        self.assertEqual(ai_sec.count("<article "), 60)
+
+        # Priority-0 oldest-date item survived truncation; deduped pair merged before counting;
+        # all 3 newest-date Tier-2 items were truncated because priority sort precedes truncation!
+        self.assertIn('id="r-ai-prio0-oldest"', ai_sec)
+        self.assertIn("已合并 2 条", ai_sec)
+        for j in range(1, 4):
+            self.assertNotIn(f'id="r-ai-t2-skip-{j}"', ai_sec)
+
+        # Core top 5 and Early Signal Zone are completely unaffected
+        self.assertIn('id="r-b2-core-ok"', core_top5)
+        self.assertIn("核心前五未证实 <b>0</b>", res_sec)
+        self.assertIn('id="r-b2-es-ok"', es_sec)

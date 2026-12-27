@@ -162,6 +162,14 @@ def normalize_text_items(value):
 
 
 def _canonical_url_key(raw_url):
+    """Fail-closed canonical URL key for self-citation detection.
+
+    Unifies http/https schemes, lowercases host, strips leading 'www.' and
+    default ports (80/443), normalizes path slashes, and drops query & fragment
+    so same-host same-path variants (scheme switch, www prefix, ?utm=1 or other
+    query parameters) are always treated as self-citations (may over-downgrade,
+    never whitewashes).
+    """
     if not isinstance(raw_url, str) or not raw_url.strip():
         return ""
     try:
@@ -169,14 +177,20 @@ def _canonical_url_key(raw_url):
     except ValueError:
         return raw_url.strip()
     scheme = (parts.scheme or "").lower()
-    host = (parts.hostname or "").lower()
-    port = parts.port
-    if (scheme == "http" and port == 80) or (scheme == "https" and port == 443):
+    if scheme in ("http", "https"):
+        scheme = "http"
+    host = (parts.hostname or "").lower().rstrip(".")
+    if host.startswith("www.") and len(host) > 4:
+        host = host[4:]
+    try:
+        port = parts.port
+    except ValueError:
+        port = None
+    if scheme == "http" and port in (80, 443):
         port = None
     netloc = f"{host}:{port}" if port else host
-    path = (parts.path or "").rstrip("/") or "/"
-    query = parts.query or ""
-    return f"{scheme}://{netloc}{path}" + (f"?{query}" if query else "")
+    path = re.sub(r"/{2,}", "/", parts.path or "").rstrip("/") or "/"
+    return f"{scheme}://{netloc}{path}" if scheme else f"{netloc}{path}"
 
 
 def audit_evidence_links(row):
