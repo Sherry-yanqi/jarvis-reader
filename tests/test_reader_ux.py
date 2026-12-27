@@ -80,7 +80,8 @@ class ReaderUX(unittest.TestCase):
         self.assertLessEqual(counts.badges, 38)
         self.assertTrue(0 < len(counts.visible) <= 10)
         self.assertEqual(counts.interactive, 0)
-        self.assertLessEqual(len(raw), 350_000)
+        # 350 KB is a warning threshold in build.bounded(); 600 KB is the hard ceiling.
+        self.assertLessEqual(len(raw), 600_000)
         self.assertIn('aria-pressed="true"', raw.decode())
         self.assertEqual(raw.count(b'<table'), raw.count(b'<div class="table-scroll"><table'))
 

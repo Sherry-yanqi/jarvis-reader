@@ -38,6 +38,8 @@ def merge(data, batch, at=None):
                 require("withdrawal" not in original and
                         row.get("company", original["company"]) == original["company"])
                 replaced.add(prior)
+            if "superseded_by" in row:
+                require(row["superseded_by"] != key, "self supersession")
             if kind == "observations":
                 require(row["disclosed_at"] <= at)
             stored = dict(row, batch=bid, accepted_at=at)
