@@ -10,16 +10,20 @@ from string import Template
 from .fetch_prices import symbols, valid_quote
 from .content_p0 import (
     TIER_RANK,
+    VERIFICATION_RANK,
     build_decision_sheet,
     canonical_source_tier,
-    count_source_tiers,
+    count_verification_tiers,
     dedup_research_rows,
     display_source_tier,
+    evaluate_early_signal,
     is_active_change,
     is_clue_pool_row,
+    is_core_admissible,
     is_second_hand,
     resolve_change_type,
     resolve_published_at,
+    resolve_verification,
     resolve_verified,
     second_hand_clue_summary,
 )
@@ -445,7 +449,15 @@ def decision_panel(c, data, prices, today, decision=None):
             + (f'<p><em>价格与意见分离提示</em>　{display(view["panel_note"])}</p>' if view.get("panel_note") else '')
         )
 
+    legacy_review_note = ""
+    if d.get("verification_status") not in ("已证实", "部分证实", "verified", "partially_verified"):
+        rev_day = d.get("review_date") or d.get("next_check_date")
+        if not (isinstance(rev_day, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", rev_day)):
+            rev_day = (today + timedelta(days=7)).isoformat()
+        legacy_review_note = f'<small class="legacy-review-tag">历史结论待复核 · 复核日期 {escape(rev_day)}</small>'
+
     return (f'<div class="decision {"stale" if d["blocked"] else ""}">'
+            + legacy_review_note
             + action_block
             + (f'<p>离门槛还差多少：{display(distance)}</p>' if upper else '')
             + (f'<p>经营条件进度（当前值 / 目标值）：{display(progress)}；检查项：{display(clean_decision_text(d["next"]))}</p>' if not upper and progress != '待补' else (f'<p>最近催化剂或下次检查 / 下次检查什么：{display(clean_decision_text(d["next"]))}</p>' if meaningful(d.get('next')) else '')) +
@@ -467,7 +479,8 @@ def signals(decision):
     return red, gap, near
 
 
-def approvals(companies, data, prices, today, integrity_info=None, include_integrity=True, active_research=None):
+def approvals(companies, data, prices, today, integrity_info=None, include_integrity=True,
+              active_research=None, pending_research=None, falsified_research=None):
     groups = {k: [] for k in ('价格触发（待买入）', '距击球上限 5% 内', '距击球上限 10% 内', '结论变更', '红线临近或冲突暂缓', '新入选或剔除')}
     approval_cards = []
     near_items = []
@@ -533,13 +546,16 @@ def approvals(companies, data, prices, today, integrity_info=None, include_integ
     status_cls = f'batch-status {info["severity"]}' if info["severity"] != "ok" else "batch-status"
     integrity = f'<p class="{status_cls}">{escape(info["status_text"])}</p>' if include_integrity else ""
 
-    sheet_research = active_research if active_research is not None else dedup_research_rows(
-        [r for r in reversed(data.get("research", [])) if core_research(r)]
-    )
+    sheet_research = active_research if active_research is not None else [
+        r for r in dedup_research_rows([r for r in reversed(data.get("research", [])) if core_research(r)])
+        if is_core_admissible(r)
+    ]
     decision_sheet = build_decision_sheet(
         companies, data, prices, today, sheet_research, data.get("research", []),
         effective, signals, presentation, company_decision_view,
         catalysts, price, short_name,
+        pending_research=pending_research,
+        falsified_research=falsified_research,
     )
 
     approval_html = ''.join(approval_cards) or '<p class="approval-confirm">今日无待审批标的</p>'
@@ -634,10 +650,16 @@ def card_header(company, data, decision, cutoff, changed, facts, states):
     check = events[0][1] if events else shown.get('next')
     check = re.split(r'[；。]', check or '待补', maxsplit=1)[0].removeprefix('下次')
     title = short_name(company['name']) if len(symbols(company)) > 1 else company['name']
+    legacy_hint = ""
+    if shown.get("verification_status") not in ("已证实", "部分证实", "verified", "partially_verified"):
+        rev_day = shown.get("review_date") or shown.get("next_check_date")
+        if not (isinstance(rev_day, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", rev_day)):
+            rev_day = (cutoff.date() + timedelta(days=7)).isoformat()
+        legacy_hint = f' · 历史结论待复核（{escape(rev_day)}）'
     # P0-1: Only actual redline triggers get .urgent red highlight, never untriggered near-trigger
     return (f'<span class="company-heading"><b>{heading(title)}</b><span class="badge {kind}">{label}</span></span>'
             f'<b class="decision-summary">{display(conclusion)}</b>'
-            f'<span class="check"><strong class="{"urgent" if red else ""}">{distance}</strong> · 下次检查：{display(check)}</span>')
+            f'<span class="check"><strong class="{"urgent" if red else ""}">{distance}</strong> · 下次检查：{display(check)}{legacy_hint}</span>')
 
 
 def company(c, data, visible, prices=None, today=None, changed=None, hidden=False):
@@ -891,8 +913,55 @@ def dedup_and_prioritize_ai(ai_rows):
     return tier0, tier1, tier2
 
 
-def _composite_extras(row):
+def _composite_extras(row, targets=None, today_iso=""):
     parts = []
+    ver = resolve_verification(row)
+
+    if ver["falsified"]:
+        back_id = ver["falsifies_id"] or row.get("superseded_by") or ""
+        back_html = ""
+        if back_id:
+            if targets and back_id in targets:
+                prefix, label = targets[back_id]
+                back_html = f' · <a href="#{prefix}{escape(back_id)}">回链修正旧结论：{heading(label)}</a>'
+            else:
+                prefix = "c-" if back_id.startswith("wl-") else "r-"
+                back_html = f' · <a href="#{prefix}{escape(back_id)}">回链修正旧结论：{escape(back_id)}</a>'
+        parts.append(
+            f'<div class="falsified-banner"><strong>已证伪 · 回链修正旧结论</strong>'
+            f'{back_html}<span>原判断已作废，不再作为有效决策依据</span></div>'
+        )
+
+    if ver["downgraded"] and ver["downgrade_reason"]:
+        parts.append(f'<div class="downgrade-note">{escape(ver["downgrade_reason"])}</div>')
+
+    if ver["evidence_links"]:
+        ev_anchors = " ".join(
+            f'<a target="_blank" rel="noopener noreferrer" href="{escape(item["url"])}">{display(item["label"])} ↗</a>'
+            for item in ver["evidence_links"]
+        )
+        parts.append(f'<div class="ver-evidence"><em>独立证据链接</em> {ev_anchors}</div>')
+
+    if ver["verified_items"]:
+        v_list = "".join(f'<li>{display(item)}</li>' for item in ver["verified_items"])
+        parts.append(f'<div class="ver-seg verified-seg"><strong>已证实项</strong><ul>{v_list}</ul></div>')
+    if ver["unverified_items"]:
+        u_list = "".join(f'<li>{display(item)}</li>' for item in ver["unverified_items"])
+        parts.append(f'<div class="ver-seg unverified-seg"><strong>未证实项（不参与动作建议）</strong><ul>{u_list}</ul></div>')
+
+    if ver["verification_metric"] or ver["verification_date"] or ver["falsification_line"]:
+        v_bits = []
+        if ver["verification_metric"]:
+            v_bits.append(f'<span><em>验证指标</em> {display(ver["verification_metric"])}</span>')
+        if ver["verification_date"]:
+            is_due = bool(today_iso and ver["verification_date"] <= today_iso)
+            badge_cls = "due-badge due-alert" if is_due else "due-badge"
+            badge_txt = f'到期需验收（{ver["verification_date"]}）' if is_due else f'验证日 {ver["verification_date"]}'
+            v_bits.append(f'<span><em>验证日期</em> <b class="{badge_cls}">{escape(badge_txt)}</b></span>')
+        if ver["falsification_line"]:
+            v_bits.append(f'<span><em>证伪线</em> {display(ver["falsification_line"])}</span>')
+        parts.append('<div class="card-contract">' + "".join(v_bits) + '</div>')
+
     contract_bits = []
     if row.get("trigger_price") is not None:
         contract_bits.append(f'<span><em>触发价</em> {display(str(row["trigger_price"]))}</span>')
@@ -902,6 +971,16 @@ def _composite_extras(row):
         contract_bits.append(f'<span><em>下次检查日</em> {escape(row["next_check_date"])}</span>')
     if row.get("conflict_resolution"):
         contract_bits.append(f'<span><em>冲突裁决</em> {display(row["conflict_resolution"])}</span>')
+    if ver["verified_at"]:
+        contract_bits.append(f'<span><em>证实日期</em> {escape(ver["verified_at"])}</span>')
+    if ver["valid_until"]:
+        expired = bool(today_iso and ver["valid_until"] < today_iso)
+        exp_txt = f'证实已过期 · 待复核（有效期 {ver["valid_until"]}）' if expired else f'有效期至 {ver["valid_until"]}'
+        contract_bits.append(f'<span><em>证实有效期</em> <b class="ver-expiry-badge">{escape(exp_txt)}</b></span>')
+    if ver["source_accuracy_display"]:
+        contract_bits.append(
+            f'<span class="src-acc"><em>源历史正确率</em> {display(ver["source_accuracy_display"])}（仅展示，不参与准入）</span>'
+        )
     if contract_bits:
         parts.append('<div class="card-contract">' + "".join(contract_bits) + '</div>')
     chain = row.get("_evidence_chain")
@@ -939,10 +1018,78 @@ def _composite_extras(row):
     return "".join(parts)
 
 
-def card(row, names, ai, extra_class=""):
+def early_signal_card(row, names, today_iso=""):
+    """Render a physically isolated Three-Gate Early Signal card with all 6 fixed fields."""
+    es = evaluate_early_signal(row)
+    pub_date = resolve_published_at(row)
+    due = es["due_date"]
+    is_due = bool(today_iso and due and due <= today_iso)
+    attrs = ""
+    if due:
+        attrs += f' data-verification-date="{escape(due)}" data-due-kind="early-signal"'
+        attrs += f' data-due-state="{"due" if is_due else "pending"}"'
+        attrs += f' data-due-title="{escape(clean(row.get("title", "")))}"'
+        attrs += f' data-due-metric="{escape(clean(es["verification_metric"]))}"'
+        attrs += f' data-due-falsify="{escape(clean(es["trial_falsification_line"] or es["falsification_condition"]))}"'
+    action_cls = {
+        "可以小仓试": "es-action-pill trial",
+        "等证实再加": "es-action-pill wait",
+    }.get(es["effective_action"], "es-action-pill observe")
+    due_badge_html = ""
+    if due:
+        due_txt = "到期需验收 · 未证实降级或退出" if is_due else f"验证期限 {due}"
+        due_cls = "due-badge due-alert" if is_due else "due-badge"
+        due_badge_html = f'<span class="{due_cls}">{escape(due_txt)}</span>'
+    acc_html = (
+        f'<span><em>源历史正确率</em> {display(es["source_accuracy_display"])}（仅展示，不参与准入）</span>'
+        if es["source_accuracy_display"] else ""
+    )
+    floor_html = f' · 基本面托底：{display(es["fundamental_floor"])}' if es["fundamental_floor"] else ""
+    trial_parts = []
+    if es["trial_cap"]:
+        trial_parts.append(f'试仓上限：{display(es["trial_cap"])}')
+    if es["trial_deadline"]:
+        trial_parts.append(f'试仓期限：{escape(es["trial_deadline"])}')
+    if es["trial_falsification_line"]:
+        trial_parts.append(f'试仓证伪线：{display(es["trial_falsification_line"])}')
+    trial_line = "；".join(trial_parts) if trial_parts else "未触发试仓（仅观察 / 等证实再加）"
+    downgrade_html = f'<div class="downgrade-note">{escape(es["trial_downgrade_reason"])}</div>' if es["trial_downgraded"] else ""
+    v_date_note = f' · 验证日期 {escape(es["verification_date"])}' if es["verification_date"] else ""
+    related_html = "".join(
+        f'<a href="#c-{escape(cid)}">引用观察池结论：{heading(names[cid])} ↓</a>'
+        for cid in sorted(set(row.get("companies", [])) & names.keys())
+    )
+    cls_str = "early-signal-card is-due" if is_due else "early-signal-card"
+    return (
+        f'<article id="r-{escape(row["id"])}" class="{cls_str}"{attrs}>'
+        f'<div class="meta-row">'
+        f'<span class="tag-src oral">早期信号 · 转述调研</span>'
+        f'<span class="tag-date">原发日期 {escape(pub_date)}</span>'
+        f'<span class="{action_cls}">行动：{escape(es["effective_action"])}</span>'
+        f'{due_badge_html}'
+        f'</div>'
+        f'<h3>{heading(row["title"])}</h3>'
+        f'{downgrade_html}'
+        f'<div class="es-grid">'
+        f'<span><em>1. 来源与调研类型</em> {display(es["source_research_type"])}</span>'
+        f'{acc_html}'
+        f'<span><em>2. 核心说法</em> {display(es["core_claim"])}</span>'
+        f'<span><em>3. 价格与估值位置</em> {display(es["price_valuation_position"])}{floor_html}</span>'
+        f'<span><em>4. 独立侧证</em> {display(es["independent_corroboration"])}</span>'
+        f'<span><em>5. 验证指标与证伪条件</em> {display(es["verification_metric"])}{v_date_note}；证伪条件：{display(es["falsification_condition"])}</span>'
+        f'<span><em>6. 行动三档与试仓约束</em> {escape(es["effective_action"])}（{trial_line}）</span>'
+        f'</div>'
+        f'{related_html}'
+        f'<div>{links(row, "来源待补")}</div>'
+        f'</article>'
+    )
+
+
+def card(row, names, ai, extra_class="", targets=None, today_iso=""):
     current = ""
     superseded = f'<p class="history-note">已被 {escape(row["superseded_by"])} 结论取代 · 以下仅供历史复盘</p>' if row.get("superseded_by") else ""
     is_oral = oral(row)
+    ver = resolve_verification(row)
     is_verified = resolve_verified(row, ai=ai)
     pub_date = resolve_published_at(row)
     chg_type = resolve_change_type(row)
@@ -988,26 +1135,58 @@ def card(row, names, ai, extra_class=""):
             inner_count = len(re.findall(r"<p(?:\s|>)", body))
             body = f'<details class="long-node"><summary>展开完整事实与验证条件（{inner_count} 段）</summary>{body}</details>'
         delta_html = ""
-    extras = _composite_extras(row)
+    extras = _composite_extras(row, targets=targets, today_iso=today_iso)
     fallback = "原创选题" if ai and category == "内容选题" else "来源未知"
     src_cls = "tag-src oral" if is_oral else "tag-src"
-    ver_cls = "tag-ver verified" if is_verified else "tag-ver unverified"
-    ver_txt = "已核" if is_verified else "未核"
+    eff_status = ver["effective_status"]
+    ver_cls_map = {
+        "已证实": "tag-ver verified",
+        "部分证实": "tag-ver partial",
+        "待验证": "tag-ver pending",
+        "不可验证": "tag-ver unverifiable",
+        "已证伪": "tag-ver falsified",
+        "未证实": "tag-ver unverified",
+    }
+    ver_cls = ver_cls_map.get(eff_status, "tag-ver unverified")
+    ver_txt = eff_status
+    due_attrs = ""
+    card_classes = [c for c in extra_class.split() if c]
+    if ver["falsified"]:
+        card_classes.append("card-falsified")
+    if ver["pending_eligible"] and ver["verification_date"]:
+        v_date = ver["verification_date"]
+        is_due = bool(today_iso and v_date <= today_iso)
+        if is_due:
+            card_classes.append("is-due")
+        due_attrs += (
+            f' data-verification-date="{escape(v_date)}"'
+            f' data-due-state="{"due" if is_due else "pending"}"'
+            f' data-due-title="{escape(clean(title))}"'
+            f' data-due-metric="{escape(clean(ver["verification_metric"]))}"'
+            f' data-due-falsify="{escape(clean(ver["falsification_line"]))}"'
+        )
+    if ver["valid_until"]:
+        due_attrs += f' data-valid-until="{escape(ver["valid_until"])}"'
     chg_html = ""
     if not ai or "change_type" in row:
         chg_cls = "tag-chg archive" if chg_type == "无变化" else "tag-chg"
-        chg_html = f'<span class="{chg_cls}">{escape(chg_type)}</span>'
+        chg_label = "待核结论变更线索" if (is_oral and not is_verified and chg_type == "结论变更") else chg_type
+        chg_html = f'<span class="{chg_cls}">{escape(chg_label)}</span>'
+    ver_html = (
+        f'<span class="{ver_cls}">{escape(ver_txt)}</span>'
+        if (not ai or ver["raw_status"] is not None) else ""
+    )
     meta_html = (
         f'<div class="meta-row">'
         f'<span class="{src_cls}">来源：{escape(tier)}</span>'
         f'<span class="tag-date">原发日期 {escape(pub_date)}</span>'
-        f'<span class="{ver_cls}">{ver_txt}</span>'
+        f'{ver_html}'
         f'{chg_html}'
         f'<span class="tag-cat">{display(category)}</span>'
         f'</div>'
     )
-    cls_attr = f' class="{extra_class}"' if extra_class else ""
-    return (f'<article id="r-{escape(row["id"])}"{cls_attr}>{aliases}{meta_html}'
+    cls_attr = f' class="{" ".join(card_classes)}"' if card_classes else ""
+    return (f'<article id="r-{escape(row["id"])}"{cls_attr}{due_attrs}>{aliases}{meta_html}'
             f'<h3>{heading(title)}</h3>{delta_html}{current}{superseded}{body}{extras}<div>{links(row, fallback)}</div></article>')
 
 
@@ -1060,44 +1239,131 @@ def render(data, generated=None, prices=None):
         return [r for r in rows if (age := (today - date.fromisoformat(r["date"])).days) >= 0
                 and (days is None or age < days)]
 
+    today_iso = decision_day.isoformat()
+    all_targets = dict(targets)
+    for r in data["research"]:
+        all_targets.setdefault(r["id"], ("r-", r["title"]))
+
     def cards(rows, ai=False, extra_class=""):
         for r in rows:
             targets[r["id"]] = ("r-", r["title"])
             for alias in r.get("_aliases", []):
                 targets[alias] = ("r-", r["title"])
-        return "".join(card(r, names, ai, extra_class=extra_class) for r in rows)
+        return "".join(card(r, names, ai, extra_class=extra_class, targets=all_targets, today_iso=today_iso) for r in rows)
 
-    all_core = [r for r in recent("research")[:50] if core_research(r)]
+    recent_research_50 = recent("research")[:50]
+
+    # Three-Gate Early Signal Zone (physically isolated from core top 5)
+    early_signal_rows = [
+        r for r in recent_research_50
+        if (es := evaluate_early_signal(r)) and es["qualified"]
+    ]
+    early_signal_ids = {r["id"] for r in early_signal_rows}
+    for r in early_signal_rows:
+        targets[r["id"]] = ("r-", r["title"])
+
+    es_disclaimer = (
+        '<div class="early-signal-banner">'
+        '转述调研不是公告，原始样本、时间与条件未知，可信度打折、仓位打折；'
+        '本区与核心前五物理隔离，不改正式观察结论。'
+        '</div>'
+    )
+    if early_signal_rows:
+        early_signals_html = es_disclaimer + "".join(
+            early_signal_card(r, names, today_iso=today_iso) for r in early_signal_rows
+        )
+    else:
+        early_signals_html = (
+            es_disclaimer
+            + '<p class="ds-empty-note">当前暂无符合入池四件门槛（来源与调研类型、核心说法、价格与估值位置、验证指标与证伪条件）的早期信号调研；信息不全的转述已自动降入线索池。</p>'
+        )
+
+    all_core = [r for r in recent_research_50 if core_research(r) and r["id"] not in early_signal_ids]
     deduped_core = dedup_research_rows(all_core)
-    tier_counts = count_source_tiers(deduped_core, ai=False)
-    tier_bar = (
-        '<div class="tier-counts">'
-        f'<span>一手公告 <b>{tier_counts["一手公告"]}</b></span>'
-        f'<span>机构研报 <b>{tier_counts["机构研报"]}</b></span>'
-        f'<span>二手转述 <b>{tier_counts["二手转述"]}</b></span>'
-        f'<span>未核实 <b>{tier_counts["未核实"]}</b></span>'
+    ver_counts = count_verification_tiers(deduped_core)
+
+    falsified_rows = [r for r in deduped_core if resolve_verification(r)["falsified"]]
+    pending_rows = [r for r in deduped_core if resolve_verification(r)["pending_eligible"]]
+    core_rows = [r for r in deduped_core if is_core_admissible(r)]
+    core_rows.sort(
+        key=lambda r: (
+            r.get("date", ""),
+            -VERIFICATION_RANK[resolve_verification(r)["effective_status"]],
+            -TIER_RANK[canonical_source_tier(r, ai=False)],
+        ),
+        reverse=True,
+    )
+    core_ids = {r["id"] for r in core_rows}
+    pending_ids = {r["id"] for r in pending_rows}
+    falsified_ids = {r["id"] for r in falsified_rows}
+
+    rest_rows = [
+        r for r in deduped_core
+        if r["id"] not in core_ids and r["id"] not in pending_ids and r["id"] not in falsified_ids
+    ]
+    archive_rows = [r for r in rest_rows if not is_active_change(r)]
+    clue_rows = [r for r in rest_rows if is_active_change(r)]
+    # Pin unverified conclusion-change clues at top of clue pool without ever entering core top 5
+    clue_rows.sort(key=lambda r: 0 if (is_second_hand(r) and resolve_change_type(r) == "结论变更") else 1)
+
+    core_top5 = core_rows[:5]
+    core_unverified_count = sum(1 for r in core_top5 if not resolve_verification(r)["core_eligible"])
+    ver_bar = (
+        '<div class="verification-counts">'
+        f'<span class="core-zero-badge">核心前五未证实 <b>{core_unverified_count}</b></span>'
+        f'<span>已证实 <b>{ver_counts["已证实"]}</b></span>'
+        f'<span>部分证实 <b>{ver_counts["部分证实"]}</b></span>'
+        f'<span>待验证 <b>{ver_counts["待验证"]}</b></span>'
+        f'<span>不可验证 <b>{ver_counts["不可验证"]}</b></span>'
+        f'<span>已证伪 <b>{ver_counts["已证伪"]}</b></span>'
+        f'<span>未证实 <b>{ver_counts["未证实"]}</b></span>'
         '</div>'
     ) if deduped_core else ""
 
-    clue_rows = [r for r in deduped_core if is_clue_pool_row(r, ai=False)]
-    non_clue = [r for r in deduped_core if not is_clue_pool_row(r, ai=False)]
-    archive_rows = [r for r in non_clue if not is_active_change(r)]
-    primary_rows = [r for r in non_clue if is_active_change(r)]
-    primary_rows.sort(
-        key=lambda r: (r.get("date", ""), -TIER_RANK[canonical_source_tier(r, ai=False)]),
-        reverse=True,
-    )
-
-    research_parts = [tier_bar] if tier_bar else []
-    research_parts.append(cards(primary_rows[:20]) or "<p>暂无投研</p>")
-    if len(primary_rows) > 20:
+    research_parts = [ver_bar] if ver_bar else []
+    if falsified_rows:
         research_parts.append(
-            f'<details><summary>查看更多历史投研（其余 {len(primary_rows) - 20} 条）</summary>{cards(primary_rows[20:])}</details>'
+            f'<div class="falsified-box" id="falsified-corrections">'
+            f'<h3>已证伪修正警示（{len(falsified_rows)} 条 · 回链修正旧结论）</h3>'
+            f'{cards(falsified_rows)}</div>'
+        )
+    if core_top5:
+        research_parts.append(
+            f'<div class="core-top5" id="core-top5">'
+            f'<h3>核心前五（仅已证实 / 分段标注部分证实 · 未证实为零）</h3>'
+            f'{cards(core_top5)}</div>'
+        )
+    else:
+        research_parts.append(
+            '<div class="core-top5 core-empty" id="core-top5">'
+            '<h3>核心前五（仅已证实 / 分段标注部分证实 · 未证实为零）</h3>'
+            '<p class="ds-empty-note">今日暂无新增已证实核心结论（历史批次与缺证实状态条目禁入核心前五，已归入下方线索池与历史投研）。</p>'
+            '</div>'
+        )
+    if len(core_rows) > 5:
+        research_parts.append(
+            f'<div class="core-more">{cards(core_rows[5:20])}</div>'
+        )
+    if len(core_rows) > 20:
+        research_parts.append(
+            f'<details><summary>查看更多历史投研（其余 {len(core_rows) - 20} 条）</summary>{cards(core_rows[20:])}</details>'
+        )
+    if pending_rows:
+        research_parts.append(
+            f'<div class="pending-ver-box" id="pending-verification">'
+            f'<h3>催化剂 / 待验收栏（待验证三件齐备 · {len(pending_rows)} 条）</h3>'
+            f'{cards(pending_rows, False, extra_class="pending-card")}</div>'
         )
     if clue_rows:
+        clue_head = cards(clue_rows[:20], False, extra_class="clue-card")
+        clue_tail = (
+            f'<details><summary>查看更多历史投研（其余 {len(clue_rows) - 20} 条）</summary>'
+            f'{cards(clue_rows[20:], False, extra_class="clue-card")}</details>'
+            if len(clue_rows) > 20 else ""
+        )
         research_parts.append(
-            f'<details class="clue-pool"><summary>线索池 · 二手转述与待核线索（{len(clue_rows)} 条，默认折叠，不占核心研报前五）</summary>'
-            f'{cards(clue_rows, False, extra_class="clue-card")}</details>'
+            f'<details class="clue-pool"><summary>线索池 · 未证实 / 不可验证与历史未核投研（{len(clue_rows)} 条，默认折叠，禁入核心前五）</summary>'
+            f'{clue_head}{clue_tail}</details>'
         )
     if archive_rows:
         research_parts.append(
@@ -1193,8 +1459,12 @@ def render(data, generated=None, prices=None):
         generated=escape(generated),
         changes=approvals(
             companies, data, prices, decision_day,
-            integrity_info=integrity_info, include_integrity=False, active_research=primary_rows,
+            integrity_info=integrity_info, include_integrity=False,
+            active_research=core_rows,
+            pending_research=pending_rows,
+            falsified_research=falsified_rows,
         ) + (changes if "<details>" in changes else ""),
+        early_signals=early_signals_html,
         research=research, ai=ai,
         market=f"行情截至 {market[5:]} 收盘" if market else "行情暂缺",
         freshness=f"价格截至 {escape(market or '待补')}；结论截至 {escape(latest or '待补')}；{escape(session)}。",

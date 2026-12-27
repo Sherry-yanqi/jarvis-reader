@@ -47,19 +47,46 @@ CHANGE_TYPES = {
 }
 ACTIVE_CHANGE_TYPES = ("新事实", "结论变更", "价格触发", "红线临近")
 FOOTNOTE_STATUSES = ("已被取代", "superseded", "历史脚注", "证据补充")
+VERIFICATION_STATUSES = {
+    "已证实": "已证实",
+    "部分证实": "部分证实",
+    "待验证": "待验证",
+    "不可验证": "不可验证",
+    "已证伪": "已证伪",
+    "verified": "已证实",
+    "partially_verified": "部分证实",
+    "pending_verification": "待验证",
+    "unverifiable": "不可验证",
+    "falsified": "已证伪",
+}
+EARLY_SIGNAL_ACTIONS = {
+    "只观察": "只观察",
+    "可以小仓试": "可以小仓试",
+    "等证实再加": "等证实再加",
+    "observe_only": "只观察",
+    "small_trial": "可以小仓试",
+    "wait_for_verification": "等证实再加",
+}
+VERIFICATION_OPTIONAL_FIELDS = (
+    "verification_status evidence_links verified_items unverified_items "
+    "verification_metric verification_date falsification_line falsifies_id "
+    "source_accuracy verified_at valid_until"
+)
 CARD_OPTIONAL_FIELDS = (
     "source_tier published_at original_date verified change_type "
     "active_conclusion conflict_resolution trigger_price invalidation_line "
     "next_check_date conclusion_history "
-    "topic_key metric_key superseded_by footnotes"
+    "topic_key metric_key superseded_by footnotes "
+    + VERIFICATION_OPTIONAL_FIELDS
 )
 OPTIONAL_FIELDS = {
-    "research": CARD_OPTIONAL_FIELDS,
+    "research": CARD_OPTIONAL_FIELDS + " early_signal",
     "ai_feed": CARD_OPTIONAL_FIELDS,
     "predictions": "supersedes_id",
     "observations": (
         "comment source_tier published_at original_date verified change_type "
-        "topic_key metric_key superseded_by footnotes"
+        "topic_key metric_key superseded_by footnotes "
+        + VERIFICATION_OPTIONAL_FIELDS
     ),
 }
 
@@ -67,7 +94,7 @@ OPTIONAL_FIELDS = {
 BANNED = (
     "阿尔法 赔率 杀估值 杀盈利 剥采比 净现金 信用利差 卖方一致预期 买方隐含预期 "
     "资本开支 Capex CAPEX 后周期 超配 低配 首次覆盖 赋能 闭环 抓手 底层逻辑 "
-    "PEG PE拟合度 市场一致预期 pct 左侧接飞刀 口径错乱 以官方财报为准 待验证 来源未知 估值倍数重估 传导链"
+    "PEG PE拟合度 市场一致预期 pct 左侧接飞刀 口径错乱 以官方财报为准 来源未知 估值倍数重估 传导链"
 ).split()
 JARGON = re.compile("|".join(map(re.escape, BANNED)) + r"|PE\s+拟合度|从\s+降级为\s+观察|重回\s+条件")
 
@@ -235,6 +262,73 @@ def check_footnotes(entries, batch_day):
                     "invalid footnote status")
 
 
+def check_evidence_links(entries):
+    require(type(entries) is list and len(entries) <= 20, "invalid evidence_links")
+    for item in entries:
+        if type(item) is str:
+            url(item)
+            continue
+        shape(item, "url", "label")
+        url(item["url"])
+        if "label" in item:
+            text(item["label"])
+
+
+def check_text_items(value, field_name):
+    if type(value) is str:
+        text(value)
+        return
+    require(type(value) is list and len(value) <= 20, f"invalid {field_name}")
+    for item in value:
+        text(item)
+
+
+def check_source_accuracy(value):
+    if type(value) is str:
+        text(value)
+        return
+    if type(value) in (int, float):
+        require(0 <= value <= 100 and math.isfinite(value), "invalid source_accuracy")
+        return
+    shape(value, "rate", "correct total note")
+    rate = value["rate"]
+    if type(rate) in (int, float):
+        require(0 <= rate <= 100 and math.isfinite(rate), "invalid source_accuracy rate")
+    else:
+        text(rate)
+    if "correct" in value:
+        require(type(value["correct"]) is int and 0 <= value["correct"] <= 100000,
+                "invalid source_accuracy correct")
+    if "total" in value:
+        require(type(value["total"]) is int and 0 <= value["total"] <= 100000,
+                "invalid source_accuracy total")
+    if "correct" in value and "total" in value:
+        require(value["correct"] <= value["total"], "source_accuracy correct exceeds total")
+    if "note" in value:
+        text(value["note"])
+
+
+def check_early_signal(obj):
+    shape(
+        obj,
+        "",
+        "source_research_type core_claim price_valuation_position "
+        "independent_corroboration verification_metric verification_date "
+        "falsification_condition action_tier trial_cap trial_deadline "
+        "trial_falsification_line fundamental_floor source_accuracy",
+    )
+    for key, value in obj.items():
+        if key == "action_tier":
+            require(type(value) is str and value in EARLY_SIGNAL_ACTIONS,
+                    "invalid early_signal action_tier")
+        elif key in ("verification_date", "trial_deadline"):
+            day(value)
+        elif key == "source_accuracy":
+            check_source_accuracy(value)
+        else:
+            text(value)
+
+
 def check(batch, companies):
     shape(batch, "batch_id as_of", " ".join(FIELDS) + " highlights market_date session partial sync_coverage")
     ident(batch["batch_id"])
@@ -288,18 +382,31 @@ def check(batch, companies):
                     check_conclusion_history(value, batch_day)
                 elif key == "footnotes":
                     check_footnotes(value, batch_day)
+                elif key == "verification_status":
+                    require(type(value) is str and value in VERIFICATION_STATUSES,
+                            "invalid verification_status")
+                elif key == "evidence_links":
+                    check_evidence_links(value)
+                elif key in ("verified_items", "unverified_items"):
+                    check_text_items(value, key)
+                elif key == "source_accuracy":
+                    check_source_accuracy(value)
+                elif key == "early_signal":
+                    check_early_signal(value)
                 else:
                     text(value)
-                    if key in ("id", "prediction_id", "supersedes_id", "topic_key", "metric_key"):
+                    if key in ("id", "prediction_id", "supersedes_id", "topic_key", "metric_key", "falsifies_id"):
                         ident(value)
+                        if key == "falsifies_id":
+                            require(value != row.get("id"), "self falsification")
                     elif key == "source":
                         url(value)
                     elif key == "company":
                         require(value in companies)
-                    elif key in ("date", "published_at", "original_date"):
+                    elif key in ("date", "published_at", "original_date", "verified_at"):
                         day(value)
                         require(value <= batch_day)
-                    elif key == "next_check_date":
+                    elif key in ("next_check_date", "verification_date", "valid_until"):
                         day(value)
                     elif key == "superseded_by":
                         require(value != row.get("id"), "self supersession")
