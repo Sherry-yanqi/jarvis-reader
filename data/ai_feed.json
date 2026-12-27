@@ -1692,5 +1692,75 @@
     "source": "https://www.zhihu.com/question/27986261/answer/337113430",
     "batch": "sync-20261227-0945",
     "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261227-muse-monetization-draft",
+    "date": "2026-12-27",
+    "category": "商业模式",
+    "title": "每日变现成稿包：缺的不是又一个 AI 工具，是没人把重复活改到能验收",
+    "summary": "【值不值用】仅作视野，成稿只供本人挑发，不自动发布。定位是卖30天 AI 工作流改造加按月托管的结果，不卖工具、不卖课。【核心招数】选题是中小商家缺的不是 AI 工具，是没人把记账、对账、周报这类重复活改到能验收。结论：发。小红书诊断版或抖音口播版二选一先测，不要两边同文复制。累计有效一手原话8条，距20条还差12条。咨询与付费试点今日素材中未见已证实记录。小红书4条高互动干货帖评论区，明确问报价、求代搭、求诊断的买家原话为0条。对外稿不报价，不承诺收益。【咱们怎么用】留给本人挑发，不代发。链接是成稿引用的多渠道电商招聘原帖。",
+    "source": "https://x.com/SportsPundette/status/2127784610738389483",
+    "batch": "sync-20261227-2145",
+    "accepted_at": "2026-12-27T14:00:38Z"
+  },
+  {
+    "id": "ai-20261201-x-sportspundette-bookkeeper",
+    "date": "2026-12-27",
+    "category": "商业模式",
+    "title": "多渠道电商招聘兼职财务，并偏好懂 AI 与自动化的人",
+    "summary": "【值不值用】仅作视野，这是变现原话线索里的付费雇佣信号，未明写薪资，也不是已成交需求。【核心招数】Janna Abraham（@SportsPundette）于 2026-12-01 发帖招聘兼职财务，要求懂 QuickBooks Online、多渠道销售、进口商品库存和到岸成本、版税报表，并写明懂 AI 和自动化是加分项。原话：Bonus if you are small biz & AI-adept & understand the importance of automation.【咱们怎么用】只保留线索，不联系对方。",
+    "source": "https://x.com/SportsPundette/status/2127784610738389483",
+    "batch": "sync-20261227-2145",
+    "accepted_at": "2026-12-27T14:00:38Z"
+  },
+  {
+    "id": "ai-20261212-x-kenny-bookkeeping-auto",
+    "date": "2026-12-27",
+    "category": "商业模式",
+    "title": "中小企业主发帖找人，用 AI 改造记账流程",
+    "summary": "【值不值用】仅作视野，这是明确的付费雇佣意向，未明写金额。【核心招数】Kenny Totten（@kenny_totten）于 2026-12-12 发帖，想雇人帮助自动化部分记账，希望对方很擅长 Claude 和 Grok Bot，并有财务背景。原话：Looking to hire someone to help automate some of our bookkeeping.【咱们怎么用】只保留线索，不联系对方。",
+    "source": "https://x.com/kenny_totten/status/2131715482008862915",
+    "batch": "sync-20261227-2145",
+    "accepted_at": "2026-12-27T14:00:38Z"
+  },
+  {
+    "id": "ai-20261129-x-xiaoming-feishu-track",
+    "date": "2026-12-27",
+    "category": "内容选题",
+    "title": "内容运营求助：让 Agent 自动抓取、翻译博主动态，并沉淀到飞书多维表格",
+    "summary": "【值不值用】仅作视野，这是一手求助，未提付费意向，只作痛点证据。【核心招数】小明不太懂AI（@xiaoming0110916）于 2026-11-29 提问，想把喜欢的博主内容自动抓取、翻译，推到飞书，并沉淀到飞书多维表格。原话询问这个想法是否可实现，有没有现成工具。【咱们怎么用】只保留线索，不改现有采集流程。",
+    "source": "https://x.com/xiaoming0110916/status/2126943896915866004",
+    "batch": "sync-20261227-2145",
+    "accepted_at": "2026-12-27T14:00:38Z"
+  },
+  {
+    "id": "ai-20261224-x-kari-paid-need",
+    "date": "2026-12-24",
+    "category": "商业模式",
+    "title": "小团队负责人自述 AI 落地卡点，并说也许会发有偿需求",
+    "summary": "【值不值用】仅作视野，有偿意向尚未形成具体需求，未明写单笔预算。【核心招数】今日咖啡（@ka_ri27517）于 2026-12-24 说，给定图纸的大型工程两天就跑通了原来的工作流，但让 AI 自己做设计到现在还没跑通，并写明也许会发一些需求，有偿。原话：也许我会发一些需求，有偿。【咱们怎么用】只保留线索，不联系对方。",
+    "source": "https://x.com/ka_ri27517/status/2136008710426407269",
+    "batch": "sync-20261227-2145",
+    "accepted_at": "2026-12-27T14:00:38Z"
+  },
+  {
+    "id": "ai-20261213-x-sam-scheduler-lost",
+    "date": "2026-12-27",
+    "category": "内容选题",
+    "title": "自媒体创作者吐槽平台原生排期丢稿，改试轻量排期工具",
+    "summary": "【值不值用】仅作视野，未提预算。作者已开始试用第三方排期工具 Buffer。【核心招数】SamB（@saminsolitude）于 2026-12-13 说，X 自带排期不好用，有几条帖子消失了。他的习惯是想到就写、再排期，不做大型内容日历。原话：X's own scheduler and I didn't get along. A couple of posts just… vanished.【咱们怎么用】留作内容流程痛点参考。",
+    "source": "https://x.com/saminsolitude/status/2132068141358346391",
+    "batch": "sync-20261227-2145",
+    "accepted_at": "2026-12-27T14:00:38Z"
+  },
+  {
+    "id": "ai-20261120-x-andrew-video-workflow",
+    "date": "2026-12-27",
+    "category": "内容选题",
+    "title": "视频创作者追问剪辑流程、全平台分发，以及平台限制抓取时怎么做调研",
+    "summary": "【值不值用】仅作视野，评论区追问，未提付费意向。【核心招数】Andrew McGehee（@andrewmcgehee）于 2026-11-20 连续问视频剪辑流程、如何自动发到各个平台，以及多数平台限制抓取时如何调研其他内容。原话：How do you automate posting across all the platforms? How do you research on other content when most of these platforms block scraping?【咱们怎么用】留作选题参考，不据此改采集方式。",
+    "source": "https://x.com/andrewmcgehee/status/2123817523917488280",
+    "batch": "sync-20261227-2145",
+    "accepted_at": "2026-12-27T14:00:38Z"
   }
 ]
