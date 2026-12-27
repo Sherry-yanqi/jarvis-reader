@@ -316,6 +316,10 @@
     "sync-20261226-2145": {
       "hash": "e875e758515a675135f0bcbed3bc15ca15d7469af8919d34cb1e61eb9346fe52",
       "accepted_at": "2026-12-26T14:10:21Z"
+    },
+    "sync-20261227-0945": {
+      "hash": "2510be27900776a593c92408aaedfc0e0b731617ec26a4f5c3302f9fc3eb8bb5",
+      "accepted_at": "2026-12-27T02:00:23Z"
     }
   },
   "receipts": [
@@ -2077,12 +2081,20 @@
     }
   ],
   "highlights": [
-    "res-20261226-ms-robot-almanac-v1",
-    "res-20261226-bili-rare-earth",
-    "res-20261226-bili-goldman-cn-review"
+    "ai-20261225-x-owed-reports",
+    "ai-20261226-hn-nobody-using",
+    "ai-20261225-xhs-paid-workbench"
   ],
-  "as_of": "2026-12-26T14:00:00Z",
+  "as_of": "2026-12-27T01:58:00Z",
   "market_date": "2026-12-25",
   "session": "周末休市",
-  "partial": false
+  "partial": false,
+  "sync_coverage": {
+    "window_hours": 24,
+    "expected_sources": 7,
+    "packaged_sources": 7,
+    "missing_sources": [],
+    "as_of": "2026-12-27T01:58:00Z",
+    "batch_id": "sync-20261227-0945"
+  }
 }

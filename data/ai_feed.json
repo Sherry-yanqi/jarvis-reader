@@ -1562,5 +1562,135 @@
     "source": "https://github.com/pydantic/monty",
     "batch": "sync-20261226-1330",
     "accepted_at": "2026-12-26T05:40:20Z"
+  },
+  {
+    "id": "ai-20261225-x-garrytan-fewer-threads",
+    "date": "2026-12-25",
+    "category": "系统优化",
+    "title": "同时开 165 条编程线程，不一定比 24 条多交出东西",
+    "summary": "【值不值用】仅作视野。对照说明同时在跑的数量不能代替落地的数量，但这套日常抓取本来就是单次少量，没有对应的蜂群要砍。【核心招数】@garrytan 对照：165 条同时跑与后来只留 24 条，同样 17 小时合并 87 对 86，测试运行 775 对 237。他改为活跃线程设上限、谁写出改动谁负责落地、积压时停开新活。原句：More agents felt fast. Fewer agents shipped the same, with less churn, and much cheaper. 这是作者自己两天运行的对照，不是对照实验。【咱们怎么用】无需改动。不新增并行 Agent，不改每天 08:30 的抓 X 定时，也不改 Codex 提 PR 的既有做法。出处 https://x.com/garrytan/status/2136219911873855935 ，发布时间 2026-12-25 05:58 北京时间。",
+    "source": "https://x.com/garrytan/status/2136219911873855935",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261225-x-hboon-duplicate-rules",
+    "date": "2026-12-25",
+    "category": "系统优化",
+    "title": "规则在技能里也有一份，不代表从总规则里删掉就安全",
+    "summary": "【值不值用】值得轻改。两处都有，不等于删掉全局那份之后另一处一定会被读到。适合以后真要精简说明时当作检查项，不适合现在就让 Agent 自动删规则。【核心招数】@hboon 把全局 AGENTS.md 从 667 行剪到 549 行后，Agent 没有把要批准的事项写进 TODO。被删规则当时在技能和全局文件里各有一份，剪枝时以为重复可去掉，真正执行时那份技能并没有被用上。原句：The rules were in both a skill and the global AGENTS.md so they looked safe to remove. 帖子没有给出修复后的成功率。【咱们怎么用】若宪睿同意精简说明，只做只读核对：准备删掉的句子，先确认接手的那份在实际运行时会被读到。本次未改任何提示词、记忆或定时任务。出处 https://x.com/hboon/status/2136446863888801935 ，发布时间 2026-12-25 21:00 北京时间。",
+    "source": "https://x.com/hboon/status/2136446863888801935",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261222-x-foundmod-correction-to-check",
+    "date": "2026-12-22",
+    "category": "系统优化",
+    "title": "同一句纠正说了第二次，就不要再写进技能里指望模型自觉遵守",
+    "summary": "【值不值用】值得轻改。把反复出现的纠正改成每次都会执行的检查，比继续加文字更稳。不应为此新装工具，也不应让定时任务自己改规则。【核心招数】@foundmod 最近几周把技能从 30 个减到 16 个，有些是在教模型本来就会的事。他发现自己再次纠正 Claude Code 或 Codex 时，把纠正变成测试、类型检查或钩子，因为检查每次都会跑，而模型仍可能跳过一个技能。原句：I know the check will run every time and the model can still skip a skill. 没有给出删减前后的错误率。【咱们怎么用】若宪睿同意，可只在每天 08:30 抓 X 写完 Markdown 之后，核对条数、作者是否与最近 7 天重复、每条是否有链接和发布时间、同步邮件主题是否正确。不新增依赖，不改 crontab。本次未改提示词或脚本。出处 https://x.com/foundmod/status/2135293623382245883 ，发布时间 2026-12-22 16:37 北京时间。",
+    "source": "https://x.com/foundmod/status/2135293623382245883",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261225-x-owed-reports",
+    "date": "2026-12-25",
+    "category": "系统优化",
+    "title": "定时任务每次都显示成功，仍可能少交了一份该交的日报",
+    "summary": "【值不值用】值得轻改。用应交付的日期当核对标准，能发现根本没启动的那天。但不把触发改到 17 分，也不新增独立巡检任务。【核心招数】@zheng_nyx 指出：研究 Agent 若 30 天里启动了 29 次且每次成功，面板会显示全部成功，收件箱却可能少一份，因为没启动的那次不会出现在失败列表里。建议另做独立检查，在截止前查找当天带日期的报告是否已经出现。原句：The metric I'd put on the dashboard is on-time reports divided by reports owed. 30 天 29 次是作者的假设例子，不是某次实测事故。【咱们怎么用】若宪睿同意，只沿用现有完成确认。若要查漏，只在下一次已经会运行的抓 X 开头，顺手看前一天的日报文件和对应同步邮件是否存在，不另开定时，不改调度分钟。本次未改任何定时任务。出处 https://x.com/zheng_nyx/status/2136409116411146428 ，发布时间 2026-12-25 18:30 北京时间。",
+    "source": "https://x.com/zheng_nyx/status/2136409116411146428",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261226-hn-nobody-using",
+    "date": "2026-12-26",
+    "category": "内容选题",
+    "title": "所有人都在造东西，没人用东西",
+    "summary": "【值不值用】仅作视野，适合做内容选题。Muse 前沿雷达写明主雷达今日无 8 分以上条目，本条在海外先进理念。【核心招数】Hacker News 热帖 Tell HN: Everyone is building something and no one is using anything，2026-12-26 发布，抓取时 1167 分、856 条评论。作者说软件供给已经过剩，原来的用户现在都在造自己的版本，没人有空装别人的东西。【咱们怎么用】原文架构落点写的是不动现有架构，产出先问谁每天用，没人用就不进排期。选题钩子：我用 4 个 AI 造了 20 个工具，最后只留 1 个。",
+    "source": "https://news.ycombinator.com/item?id=51061881",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261226-sholto-rule-cleanup",
+    "date": "2026-12-26",
+    "category": "系统优化",
+    "title": "模型太守规矩，要定期清它自己立的规矩",
+    "summary": "【值不值用】值得轻改，作为定期清理旧规矩的视野。Muse 将其放在海外先进理念，不是主雷达入选。【核心招数】Simon Willison 2026-12-26 转引 Anthropic 的 Sholto Douglas：新模型很聪明，但对规矩过度敏感。随口提的一句限制，它会当成铁律长期执行，要定期清掉它给自己立的规矩。【咱们怎么用】原文架构落点是给 Muse 监督岗的周度体检加一条规矩清理检查，过期规矩和互相冲突的规矩列出来。本次转包未改监督岗、指挥或执行分工。",
+    "source": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261227-open-code-review",
+    "date": "2026-12-27",
+    "category": "系统优化",
+    "title": "代码审查先用死规矩卡住，再让 Agent 判断",
+    "summary": "【值不值用】值得轻改，先不换工具。Muse 写明该项目最新小版本只是补丁级更新，基准是项目自建的 AACR-Bench，评 7.8 分，放海外理念，不进主雷达。【核心招数】alibaba/open-code-review 于 2026-12-27 出现在 GitHub Trending。选哪些文件、按什么规则查，由确定性流水线定死，模型只做判断，针对改动一大就挑着看、行号对不上的问题。【咱们怎么用】原文建议在现有 PR 审核环节把文件覆盖清单和行号校验做成确定性检查，Muse 盲审只看判断部分。本次转包未改 GitHub Actions 或审核流程。",
+    "source": "https://github.com/alibaba/open-code-review",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261225-xhs-paid-workbench",
+    "date": "2026-12-25",
+    "category": "商业模式",
+    "title": "小红书求助：想用 AI 搭小红书工作台，并标明有偿",
+    "summary": "【值不值用】仅作视野，这是社媒雷达正式只读试跑里的高意向求助，不是已成交需求。【核心招数】作者 lilili（浙江），发布日期 2026-12-25。希望用 AI 搭建小红书运营工作台，把平台授权与合规前置页面的达人、小组、团队数据拉出来，与自己笔记数据对比，并自动标记点赞高但收藏低的笔记，明确表示有偿。互动为 8 赞、1 收藏、28 评论。评论区多为接单拉客或泛泛提问，尚未出现扎实落地的完整方案。【咱们怎么用】原始线索原样保留，供后续清洗分级。本次不联系对方，不改现有采集流程。",
+    "source": "https://www.xiaohongshu.com/explore/6b2dc9880000000029013113?xsec_token=AB06lcGPJGVxkMtZvmgANAgotWOomN29Tb2ow18kGYLVY=&xsec_source=pc_search&source=web_search_result_notes",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261224-xhs-comfyui-lora-paid",
+    "date": "2026-12-24",
+    "category": "商业模式",
+    "title": "小红书求助：能否把 LoRA 接入 ComfyUI 的 API 工作流，愿意付费定制",
+    "summary": "【值不值用】仅作视野，属于社媒雷达近 7 天高意向求助，尚未有明确接单落地人选。【核心招数】作者慕颜（江西），发布日期 2026-12-24。咨询能否在 ComfyUI 中将 LoRA 接入 API 工作流以提升产品出图或视频质量，并询问能否做成从文案、配音、视频生成到剪辑的一键定制工作流，明确表示愿意付费定制，评论补充主要是视频这块。互动为 13 评论，页面未显示点赞与收藏数字。已有回复提及 ComfyUI 加 MiniMaxH3，以及提示词出图文后人工审核再自动流转。【咱们怎么用】只保留线索，不接单、不外联。",
+    "source": "https://www.xiaohongshu.com/explore/6b2cbcd7000000000d0055f4?xsec_token=ABYCooj9PaxoHZgm7j8XaUMZO9POcPQBW7XVQLjnI5jWk=&xsec_source=pc_search&source=web_search_result_notes",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261225-zhihu-shopify-automation-ref",
+    "date": "2026-12-25",
+    "category": "商业模式",
+    "title": "知乎老问题近期活跃参考：Shopify 卖家最希望自动化哪些日常工作",
+    "summary": "【值不值用】仅作视野。社媒雷达写明：知乎近 7 天内未见严格新建的高匹配真实求助帖，本条是老问题近期新回答，不计入严格 7 天新帖。【核心招数】问题为 Shopify 卖家在日常运营中哪些工作最希望被自动化。提问者 Ann_and_Li，问题创建于 2026-07-29，最新回答时间为 2026-12-25。互动为 2 关注、44 浏览、2 回答、0 评论。回答指出物流追踪与货到付款回复每天耗约半小时，客服重复提问可用自动模板与意图识别挡掉基础问题；另一条回答提到物流提醒、人工库存预警、经营报表重复制作，但偏带外链软广。【咱们怎么用】只作参考，不当作近 7 天新线索。",
+    "source": "https://www.zhihu.com/question/2065828827159343585",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20260504-xhs-claude-file-system",
+    "date": "2026-12-26",
+    "category": "内容选题",
+    "title": "小红书爆款：把 AI 当个人文件系统用，而不是聊天机器人",
+    "summary": "【值不值用】仅作视野，属于社媒雷达对标爆款，不是近 7 天新帖。【核心招数】笔记《和Claude一起过日子的第2个月》，作者一只烤梨Carrie，发布日期 2026-05-04。互动为 2851 赞、2992 收藏、283 评论。封面用系统架构图，开篇定位是把 AI 当个人文件系统用，随后拆解目录结构、记忆分层、三种工作模式、任务模式去情绪化、个人区与 AI 区隔离，并落到 Obsidian 同步与语音日记。高赞评论追问个人文件夹和 AI 文件夹能否持续增量积累，权限边界是不是只靠目录隔离。【咱们怎么用】留作内容结构参考，不改现有知识库目录。",
+    "source": "https://www.xiaohongshu.com/explore/69e9e7460000000020003807?xsec_token=ABEJFWQTE3POKhpgIgCnKG07F9tfG-IdtZe28OjrfGbQc=&xsec_source=pc_search&source=web_search_result_notes",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20261119-xhs-vibe-coding-flow",
+    "date": "2026-12-26",
+    "category": "内容选题",
+    "title": "小红书中腰部实战帖：新手 vibe coding 先固定工作流程",
+    "summary": "【值不值用】仅作视野，社媒雷达将其列为对标爆款中的中腰部垂直实战帖。【核心招数】笔记《给新手分享的vibe coding工作流》，作者深寻，发布日期 2026-11-19。互动为 70 赞、77 收藏、5 评论。内容给出四步：先找网页 AI 定方案，固定工作流程，依据方案让 AI 出指令，流程外强制保留项目文档，强调固化流程比自由发挥更稳。评论追问固定项目规范反复微调怎么防走样，并补充交接清单、项目文件与截止期前置。【咱们怎么用】留作选题结构参考，不据此改编码流程。",
+    "source": "https://www.xiaohongshu.com/explore/6aff04a6000000002b0359d4?xsec_token=ABus51_4QP9eXmvYRXNzKDFu-8-pQhVIE-SXd8R8_N9dI=&xsec_source=pc_search&source=web_search_result_notes",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
+  },
+  {
+    "id": "ai-20260111-zhihu-one-person-company",
+    "date": "2026-12-26",
+    "category": "内容选题",
+    "title": "知乎叙事爆款：只有一个人上班的公司，账面收入和真实小店的反差",
+    "summary": "【值不值用】仅作视野，社媒雷达标明这是叙事型爆款，不是工具教程。【核心招数】问题《在只有一个人上班的公司里工作是怎样的体验？》，回答作者宝江哥哥，页面显示编辑于 2026-01-11 08:33。互动为 1.2 万赞同、2432 评论、775 喜欢、743 收藏。开篇用跨年亲历对比，配合当年倒闭前后记录。高赞评论追问创业初期人口结构错配时如何找准目标群体，并点破账面年入百万背后是 4000 元小店，一个人身兼生产、品控与物流。【咱们怎么用】留作叙事选题参考，不作为经营数据依据。",
+    "source": "https://www.zhihu.com/question/27986261/answer/337113430",
+    "batch": "sync-20261227-0945",
+    "accepted_at": "2026-12-27T02:00:23Z"
   }
 ]
