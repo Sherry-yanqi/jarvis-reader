@@ -120,7 +120,7 @@ class ReaderV22(unittest.TestCase):
         self.assertNotIn('<svg', html)
         self.assertIn('▲+2.94%', html)
         self.assertIn('行情暂缺', price_strip({'name': '公司 300750'}, {}))
-        self.assertNotIn('line-clamp', render(load())[0].decode())
+        self.assertIn('-webkit-line-clamp:2', render(load())[0].decode())
 
     def test_mobile_labels(self):
         self.assertEqual(badge("复核通过")[0], "positive")

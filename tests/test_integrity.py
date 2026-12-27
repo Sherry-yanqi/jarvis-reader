@@ -26,8 +26,9 @@ class IntegrityTests(unittest.TestCase):
         base_count = len(data["meta"]["batches"])
         self.assertGreater(base_count, 1)
         latest_bid = list(data["meta"]["batches"])[-1]
-        # Drop the final receipt so receipts[-1] lags meta.batches by 1 batch.
-        data["meta"]["receipts"].pop()
+        # Multiple publishes may acknowledge the same batch.
+        while latest_bid in data["meta"]["receipts"][-1]["batches"]:
+            data["meta"]["receipts"].pop()
         prev_receipt_count = len(dict.fromkeys(data["meta"]["receipts"][-1]["batches"]))
         delta = base_count - prev_receipt_count
         self.assertGreaterEqual(delta, 1)

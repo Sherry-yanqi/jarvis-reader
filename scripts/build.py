@@ -1267,21 +1267,8 @@ def render(data, generated=None, prices=None):
     for r in early_signal_rows:
         targets[r["id"]] = ("r-", r["title"])
 
-    es_disclaimer = (
-        '<div class="early-signal-banner">'
-        '转述调研不是公告，原始样本、时间与条件未知，可信度打折、仓位打折；'
-        '本区与核心前五物理隔离，不改正式观察结论。'
-        '</div>'
-    )
-    if early_signal_rows:
-        early_signals_html = es_disclaimer + "".join(
-            early_signal_card(r, names, today_iso=today_iso) for r in early_signal_rows
-        )
-    else:
-        early_signals_html = (
-            es_disclaimer
-            + '<p class="ds-empty-note">当前暂无符合入池四件门槛（来源与调研类型、核心说法、价格与估值位置、验证指标/验证日期/证伪条件）的早期信号调研；信息不全的转述已自动降入线索池。</p>'
-        )
+    early_signals_html = "".join(early_signal_card(r, names, today_iso=today_iso)
+                                 for r in early_signal_rows)
 
     all_core = [r for r in recent_research_50 if core_research(r) and r["id"] not in early_signal_ids]
     deduped_core = dedup_research_rows(all_core)
@@ -1338,13 +1325,6 @@ def render(data, generated=None, prices=None):
             f'<h3>核心前五（仅已证实 / 分段标注部分证实 · 未证实为零）</h3>'
             f'{cards(core_top5)}</div>'
         )
-    else:
-        research_parts.append(
-            '<div class="core-top5 core-empty" id="core-top5">'
-            '<h3>核心前五（仅已证实 / 分段标注部分证实 · 未证实为零）</h3>'
-            '<p class="ds-empty-note">今日暂无新增已证实核心结论（历史批次与缺证实状态条目禁入核心前五，已归入下方线索池与历史投研）。</p>'
-            '</div>'
-        )
     if len(core_rows) > 5:
         research_parts.append(
             f'<div class="core-more">{cards(core_rows[5:20])}</div>'
@@ -1377,49 +1357,11 @@ def render(data, generated=None, prices=None):
         )
     research = "".join(research_parts)
 
-    # P1-6 + P0-2: Deduplicate & prioritize Overseas AI BEFORE applying [:60] window,
-    # sinking explicit no-change cards to archive and exposing explicit truncation counts.
-    ai_window_limit = 60
     ai_recent_all = recent("ai_feed", 7)
     ai_archive = [r for r in ai_recent_all if "change_type" in r and not is_active_change(r)]
     ai_active = [r for r in ai_recent_all if not ("change_type" in r and not is_active_change(r))]
-    tier0_all, tier1_all, tier2_all = dedup_and_prioritize_ai(ai_active)
-    ai_prioritized = (
-        [(0, r) for r in tier0_all]
-        + [(1, r) for r in tier1_all]
-        + [(2, r) for r in tier2_all]
-    )
-    ai_deduped_total = len(ai_prioritized)
-    ai_kept = ai_prioritized[:ai_window_limit]
-    ai_truncated = max(0, ai_deduped_total - len(ai_kept))
-    tier0 = [r for t, r in ai_kept if t == 0]
-    tier1 = [r for t, r in ai_kept if t == 1]
-    tier2 = [r for t, r in ai_kept if t == 2]
+    tier0, tier1, tier2 = dedup_and_prioritize_ai(ai_active)
     ai_blocks = []
-    if ai_recent_all:
-        archive_suffix = f"；另归档 {len(ai_archive)} 条无变化" if ai_archive else ""
-        if ai_truncated > 0:
-            merge_note = (
-                f"原始 {len(ai_active)} 条去重合并为 {ai_deduped_total} 条，按优先级排序后截断"
-                if len(ai_active) != ai_deduped_total
-                else "按去重与优先级排序后截断"
-            )
-            window_text = (
-                f"近 7 天共 {ai_deduped_total} 条，已展示 {len(ai_kept)} 条，截断 {ai_truncated} 条"
-                f"（{merge_note}{archive_suffix}）"
-            )
-            ai_blocks.append(f'<div class="ai-window-note truncated" id="ai-window-note">{escape(window_text)}</div>')
-        elif ai_deduped_total > 0:
-            if len(ai_active) != ai_deduped_total:
-                window_text = (
-                    f"近 7 天共 {len(ai_active)} 条（去重合并后 {ai_deduped_total} 条），"
-                    f"已全部展示 {len(ai_kept)} 条，截断 0 条{archive_suffix}"
-                )
-            else:
-                window_text = (
-                    f"近 7 天共 {ai_deduped_total} 条，已全部展示 {len(ai_kept)} 条，截断 0 条{archive_suffix}"
-                )
-            ai_blocks.append(f'<div class="ai-window-note" id="ai-window-note">{escape(window_text)}</div>')
     if tier0:
         ai_blocks.append(f'<div class="ai-group-title">主攻项目（优先推进 · {len(tier0)} 条）</div>' + cards(tier0, True, extra_class="ai-priority"))
     if tier1:
@@ -1435,43 +1377,45 @@ def render(data, generated=None, prices=None):
         ai_blocks.append(f'<details class="ai-skip-group"><summary>明确不做 / 排除项（{len(tier2)} 条）</summary>{cards(tier2, True)}</details>')
     if ai_archive:
         ai_blocks.append(f'<details class="archive-pool"><summary>资料库 / 归档区 · 无四类变化（{len(ai_archive)} 条）</summary>{cards(ai_archive, True, extra_class="archive-card")}</details>')
-    ai = "".join(ai_blocks) or "<p>近七天暂无条目</p>"
+    ai = "".join(ai_blocks)
+    # Preserve older records without duplicating full cards or their anchors.
+    def archive(kind):
+        items = []
+        last_day = previous = None
+        for row in recent(kind):
+            if row["id"] in targets:
+                continue
+            if row["date"] != last_day:
+                previous = None
+                last_day = row["date"]
+                items.append(f'<time>{last_day}</time>')
+            body = " ".join(display(row[k]) for k in ("summary", "solution", "fact", "meaning", "condition")
+                            if row.get(k))
+            href = f' href="{escape(url(row["source"]))}"' if row.get("source") else ""
+            entry = (href, heading(row["title"]), body)
+            anchor = f'r-{escape(row["id"])}'
+            if entry == previous:
+                items.insert(-1, f'<span id="{anchor}"></span>')
+            else:
+                items.append(f'<a id="{anchor}"{href}>{entry[1]} {body}</a>')
+                previous = entry
+        return '<div class="archive">' + "".join(items) + '</div>' if items else ""
 
-    changes = ""
-    for key in meta["highlights"]:
-        # Retained highlights can outlive both feeds. Keep their full cards accessible.
-        if key not in targets:
-            match = next(((r, kind == "ai_feed") for kind in ("research", "ai_feed")
-                          for r in data[kind] if r["id"] == key), None)
-            require(match is not None, "unknown highlight")
-            row, is_ai = match
-            changes += (f'<details><summary>{heading(row["title"])}</summary>'
-                        f'{card(row, names, is_ai)}</details>')
-            continue
-        prefix, title = targets[key]
-        changes += f'<div><a href="#{prefix}{escape(key)}">{heading(title)}</a></div>'
-    if meta["partial"]:
-        reason = meta.get("partial_reason") or (meta.get("receipts", [{}])[-1].get("partial_reason") if meta.get("receipts") else None) or "最新同步批次仍有部分内容未更新，待后续批次补齐"
-        changes += f'<p>部分未更新：{display(reason)}</p>'
-    if not changes:
-        changes = "今日无重要变化" if meta["partial"] is False else "暂无确认的变化摘要"
+    research += archive("research")
+    older_ai = archive("ai_feed")
+    require(set(meta["highlights"]) <= set(names) | {r["id"] for k in ("research", "ai_feed")
+                                                   for r in data[k]}, "unknown highlight")
     visible = []
     market = max((q["date"] for c in companies for code in symbols(c)
                   if valid_quote(q := prices.get(code))), default=None)
     market = market or meta.get("market_date")
-    session = meta.get("session") or ("周末休市" if today.weekday() >= 5 else "交易状态待核")
-    latest = max((r.get("accepted_at") or r["date"] for r in data["research"]), default="")
-    if "T" in latest:
-        latest = datetime.fromisoformat(latest.replace("Z", "+00:00")).astimezone(
-            timezone(timedelta(hours=8))).strftime("%m-%d %H:%M")
-
     integrity_info = summarize_integrity(meta, reference_time=generated, market_date=market)
     batch_pill = integrity_info["pill_text"]
     batch_pill_cls = f' {integrity_info["severity"]}' if integrity_info["severity"] != "ok" else ""
     status_cls = f'batch-status {integrity_info["severity"]}' if integrity_info["severity"] != "ok" else "batch-status"
     tech_status = (
-        f'<details class="tech-status"><summary>系统与同步状态 '
-        f'<span class="batch-pill{batch_pill_cls}">{escape(batch_pill)}</span></summary>'
+        f'<details class="tech-status"><summary>更新详情</summary>'
+        f'<span class="batch-pill{batch_pill_cls}">{escape(batch_pill)}</span>'
         f'<p class="{status_cls}">{escape(integrity_info["status_text"])}</p></details>'
     )
 
@@ -1497,23 +1441,80 @@ def render(data, generated=None, prices=None):
         pool_parts.append(f'<details class="pending-pool"><summary>待补观察池清单（{len(empty_cards)}）</summary>' + ''.join(empty_cards) + '</details>')
     timeline = ''.join(f'<p><time>{day}</time> <a href="#c-{escape(cid)}">{heading(short_name(names[cid]))}</a> {display(text)}</p>'
                        for day, cid, text in sorted(events))
+
+    def fold(label, content, key):
+        return f'<details id="{key}"><summary>{label}</summary>{content}</details>' if content else ""
+
+    actions, watch, picks = [], [], []
+    seen = set()
+
+    def add(group, limit, target, title, note, ids=()):
+        title = re.sub(r"（已合并 \d+ 条）| · 已合并 \d+ 条", "", clean(title))
+        if not title or re.search(r"https?://|审批|原件待核|原发日期待补|去重合并|截断|三道门|四件门槛|物理隔离|未证实为零", title):
+            return
+        keys = set(ids) | {title} | {cid for cid, name in names.items() if short_name(name) and short_name(name) in title}
+        if len(group) >= limit or keys & seen:
+            return
+        seen.update(keys)
+        group.append(f'<a class="brief" href="#{escape(target)}"><strong>{heading(title)}</strong>'
+                     f'<small>{display(note)}</small></a>')
+
+    candidates = []
+    for c in companies:
+        d = effective(c, data, prices, decision_day)
+        red, gap, near = signals(d)
+        changed = d["date"] == today_iso and d.get("category") in ("结论变更", "新入选或剔除", "红线临近或冲突暂缓")
+        if red or d["blocked"]:
+            rank, note = 0, "当前判断 · 暂缓，需复核风险"
+        elif d["triggered"]:
+            rank, note = 1, "已到关注价格 · 复核当前判断"
+        elif changed:
+            rank, note = 2, "当前判断有变化"
+        elif near:
+            rank, note = 3, f"接近观察价 · 高于关注价格 {gap:.2f}%"
+        else:
+            continue
+        fresh = changed or (d["quote"] and d["quote"]["date"] == today_iso)
+        candidates.append((rank, c, note, fresh))
+
+    for rank, c, note, fresh in sorted(candidates, key=lambda item: item[0]):
+        action = rank < 3 and fresh and decision_day.weekday() < 5 and len(actions) < 3
+        add(actions if action else watch, 3 if action else 5, "c-" + c["id"],
+            short_name(c["name"]), note, [c["id"]])
+
+    company_news = [r for r in recent_research_50 if not core_research(r)
+                    and r["id"] not in early_signal_ids and is_core_admissible(r)]
+    for rows, label in ((falsified_rows, "已证伪"), (core_rows + company_news, "当前判断"),
+                        (early_signal_rows, "早期信号 · 尚未证实")):
+        for r in rows:
+            if 0 <= (decision_day - date.fromisoformat(r["date"])).days < 7 and (rows is falsified_rows or is_active_change(r)):
+                add(watch, 5, "r-" + r["id"], r["title"], label, r.get("companies", []))
+    for r in tier0 + tier1:
+        add(picks, 2, "r-" + r["id"], r["title"], r["date"], r.get("companies", []))
+
+    status = "行情截至 " + escape(market) if market else "行情暂缺"
+    if not actions:
+        status = "今日无需新增动作 · " + status
+    if meta["partial"] or integrity_info["severity"] == "alert":
+        status += " · 更新不完整，最近更新 " + escape(meta["as_of"])
+    for r in pending_rows + ai_active:
+        due = r.get("next_check_date") or resolve_verification(r)["verification_date"]
+        if due and today_iso <= due <= (decision_day + timedelta(days=7)).isoformat():
+            timeline += f'<p><time>{escape(due)}</time> <a href="#r-{escape(r["id"])}">{heading(r["title"])}</a></p>'
+    if early_signals_html:
+        early_signals_html = "<p>转述调研不是公告，仍需验证。</p>" + early_signals_html
+    investment = (fold("早期信号", early_signals_html, "early-signals")
+                  + fold("未来 30 天催化剂", timeline, "timeline")
+                  + fold("历史研报", research, "research"))
+    ai_detail = fold("全部 AI 记录", ai + fold("更早记录", older_ai, "older-ai"), "ai-list")
+    ai_section = ('<section id="ai"><h2>AI机会</h2>' + "".join(picks) + ai_detail + "</section>"
+                  if picks else "")
+    if not picks:
+        tech_status = tech_status.replace("</details>", fold("历史记录", ai + older_ai, "ai-history") + "</details>")
     page = Template((ROOT / "templates/index.html.tmpl").read_text()).substitute(
-        generated=escape(generated),
-        changes=approvals(
-            companies, data, prices, decision_day,
-            integrity_info=integrity_info, include_integrity=False,
-            active_research=core_rows,
-            pending_research=pending_rows,
-            falsified_research=falsified_rows,
-        ) + (changes if "<details>" in changes else ""),
-        early_signals=early_signals_html,
-        research=research, ai=ai,
-        market=f"行情截至 {market[5:]} 收盘" if market else "行情暂缺",
-        freshness=f"价格截至 {escape(market or '待补')}；结论截至 {escape(latest or '待补')}；{escape(session)}。",
-        tech_status=tech_status,
-        research_time=escape(latest or "未知"),
-        notice=notice, shown=len(selected), timeline=timeline or '<small>暂无明确日期的催化剂</small>',
-        pool_count=len(companies), companies="".join(pool_parts))
+        generated=escape(generated), status=status, actions="".join(actions), watch="".join(watch),
+        investment=investment, ai_section=ai_section, tech_status=tech_status,
+        notice=notice, shown=len(selected), pool_count=len(companies), companies="".join(pool_parts))
     raw = bounded(page.encode())
     return raw, visible
 

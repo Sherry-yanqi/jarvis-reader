@@ -66,25 +66,12 @@ class ContentP0Tests(unittest.TestCase):
         today_sec = page.split('<section id="today">', 1)[1].split("</section>", 1)[0]
         header_sec = page.split("<header>", 1)[1].split("</header>", 1)[0]
         footer_sec = page.split("<footer>", 1)[1].split("</footer>", 1)[0]
-        pool_sec = page.split('<section id="pool">', 1)[1].split("</section>", 1)[0]
-        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
+        pool_sec = page.split('<details id="pool">', 1)[1].split("</section>", 1)[0]
+        res_sec = page.split('<details id="research">', 1)[1].split("</section>", 1)[0]
 
-        # Five fixed blocks in exact order
-        blocks = re.findall(r'data-block="([^"]+)"', today_sec)
-        self.assertEqual(
-            blocks,
-            ["must-read", "actionable", "do-not-touch", "conclusion-changes", "catalysts-7d"],
-        )
-        # On historical batches without verification_status:
-        # front screen clearly states 今日无新增已证实结论变更 while mechanical floor stays visible
-        self.assertIn("今日无新增已证实结论变更", today_sec)
-        self.assertIn("机械行情近触发", today_sec)
-        self.assertIn("红线临近", today_sec)
-        self.assertIn("无新动作：", today_sec)
-
-        # Historical batches NEVER enter core top 5 (0 articles in core-top5)
-        core_top5 = _extract_div(res_sec, "core-top5")
-        self.assertEqual(core_top5.count("<article"), 0)
+        self.assertIn("今日无需新增动作", today_sec)
+        self.assertNotIn('class="brief"', today_sec)
+        self.assertNotIn('id="core-top5"', res_sec)
         self.assertIn("核心前五未证实 <b>0</b>", res_sec)
 
         # Watchlist long-term effective conclusions preserved & marked 历史结论待复核 + 复核日期
@@ -260,8 +247,8 @@ class ContentP0Tests(unittest.TestCase):
         page = render(merged)[0].decode()
         check_content(page)
 
-        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
-        core_top5 = _extract_div(res_sec, "core-top5")
+        res_sec = page.split('<details id="research">', 1)[1].split("</section>", 1)[0]
+        core_top5 = _extract_div(res_sec, "core-top5") if 'id="core-top5"' in res_sec else ""
         pending_box = _extract_div(res_sec, "pending-verification")
         falsified_box = _extract_div(res_sec, "falsified-corrections")
         clue_part = res_sec.split('<details class="clue-pool">', 1)[1]
@@ -329,7 +316,7 @@ class ContentP0Tests(unittest.TestCase):
         # Complete 待验证 enters pending-verification & catalysts-7d
         self.assertIn('id="r-gate-pending-complete"', pending_box)
         today_sec = page.split('<section id="today">', 1)[1].split("</section>", 1)[0]
-        cat_block = today_sec.split('data-block="catalysts-7d"', 1)[1].split('<details class="approval-drawer">', 1)[0]
+        cat_block = page.split('<details id="timeline">')[1].split('</details>')[0]
         self.assertIn('href="#r-gate-pending-complete"', cat_block)
 
         # 已证伪 rendered red with back-link to falsifies_id
@@ -399,8 +386,8 @@ class ContentP0Tests(unittest.TestCase):
             at,
         )
         page = render(merged)[0].decode()
-        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
-        core_top5 = _extract_div(res_sec, "core-top5")
+        res_sec = page.split('<details id="research">', 1)[1].split("</section>", 1)[0]
+        core_top5 = _extract_div(res_sec, "core-top5") if 'id="core-top5"' in res_sec else ""
         clue_part = res_sec.split('<details class="clue-pool">', 1)[1]
 
         self.assertNotIn('id="r-sh-kw-attack"', core_top5)
@@ -608,15 +595,15 @@ class ContentP0Tests(unittest.TestCase):
         page = render(merged)[0].decode()
         check_content(page)
 
-        es_sec = page.split('<section id="early-signals">', 1)[1].split("</section>", 1)[0]
-        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
-        core_top5 = _extract_div(res_sec, "core-top5")
+        es_sec = page.split('<details id="early-signals">', 1)[1].split('<details id="research">', 1)[0]
+        res_sec = page.split('<details id="research">', 1)[1].split("</section>", 1)[0]
+        core_top5 = _extract_div(res_sec, "core-top5") if 'id="core-top5"' in res_sec else ""
         today_sec = page.split('<section id="today">', 1)[1].split("</section>", 1)[0]
         ds = today_sec.split('<details class="approval-drawer">', 1)[0]
 
         # Mandatory disclaimer + physical isolation from core-top5 and today's confirmed conclusion changes
         self.assertIn("转述调研不是公告", es_sec)
-        self.assertIn("与核心前五物理隔离", es_sec)
+        self.assertNotIn("与核心前五物理隔离", es_sec)
         for in_es in ("es-trial-ok", "es-trial-down", "es-trial-no-floor", "es-trial-no-corr"):
             self.assertIn(f'id="r-{in_es}"', es_sec, in_es)
         for out_es in ("es-missing-vdate", "es-gossip"):
@@ -703,7 +690,8 @@ class ContentP0Tests(unittest.TestCase):
 
         # At static build time (2026-12-27): due-tomorrow is still pending, NOT yet 到期需验收
         today_sec = page.split('<section id="today">', 1)[1].split("</section>", 1)[0]
-        self.assertIn('data-verification-date="2026-12-28" data-due-state="pending"', today_sec)
+        self.assertIn('data-verification-date="2026-12-28" data-due-state="pending"', page)
+        self.assertNotIn('data-verification-date', today_sec)
         self.assertNotIn("到期需验收（2026-12-28）", today_sec)
 
         # Extract the real inline <script> from the generated static HTML and execute it in Node
@@ -894,23 +882,12 @@ console.log(JSON.stringify({ day1, day2 }));
         merged = merge(data, batch("sync-dedup-yday", as_of=at, research=today_cards), at)
         page = render(merged, generated=at)[0].decode()
         today_sec = page.split('<section id="today">', 1)[1].split("</section>", 1)[0]
-        ds = today_sec.split('<details class="approval-drawer">', 1)[0]
-
-        # Every data-item-href across the entire decision sheet appears AT MOST ONCE (strict cross-block dedup)
-        hrefs = re.findall(r'data-item-href="([^"]+)"', ds)
-        self.assertGreaterEqual(len(hrefs), 4)
-        self.assertEqual(len(hrefs), len(set(hrefs)), f"Duplicate hrefs across decision blocks: {hrefs}")
-
-        # Must-read capped at <= 3
-        must_block = ds.split('data-block="must-read"', 1)[1].split('data-block="actionable"', 1)[0]
-        self.assertEqual(len(re.findall(r'<div class="ds-item(?:\s|")', must_block)), 3)
-
-        # Yesterday confirmed card is NOT mixed into today's 5 blocks; lives in yesterday-carryover
-        five_blocks = ds.split('data-block="yesterday-carryover"', 1)[0]
-        yday_block = ds.split('data-block="yesterday-carryover"', 1)[1]
-        self.assertNotIn("yday-confirmed", five_blocks)
-        self.assertIn("yday-confirmed", yday_block)
-        self.assertIn("昨日遗留（2026-12-26", yday_block)
+        hrefs = re.findall(r'class="brief" href="([^"]+)"', page)
+        self.assertTrue(hrefs)
+        self.assertEqual(len(hrefs), len(set(hrefs)))
+        self.assertNotIn("yday-confirmed", today_sec)
+        self.assertIn('id="r-yday-confirmed"', page)
+        self.assertIn("今日无需新增动作", today_sec)
 
     def test_strict_validation_for_verification_and_early_signal_and_legacy_compat(self):
         day = "2026-12-27"
@@ -1141,11 +1118,11 @@ console.log(JSON.stringify({ day1, day2 }));
         ds = today_sec.split('<details class="approval-drawer">', 1)[0]
         self.assertNotIn("常规周度综述无变化", ds)
         self.assertNotIn("空变化归档条目", ds)
-        cat_block = ds.split('data-block="catalysts-7d"', 1)[1]
+        cat_block = page.split('<details id="timeline">')[1].split('</details>')[0]
         self.assertIn("2026-12-30", cat_block)
         self.assertNotIn("2027-01-20", cat_block)
 
-        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
+        res_sec = page.split('<details id="research">', 1)[1].split("</section>", 1)[0]
         archive_part = res_sec.split('<details class="archive-pool">', 1)[1]
         self.assertIn("p0-chg-none", archive_part)
         self.assertIn("p0-chg-null", archive_part)
@@ -1271,8 +1248,8 @@ console.log(JSON.stringify({ day1, day2 }));
         page = render(merged, generated=at)[0].decode()
         check_content(page)
 
-        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
-        core_top5 = _extract_div(res_sec, "core-top5")
+        res_sec = page.split('<details id="research">', 1)[1].split("</section>", 1)[0]
+        core_top5 = _extract_div(res_sec, "core-top5") if 'id="core-top5"' in res_sec else ""
         clue_part = res_sec.split('<details class="clue-pool">', 1)[1]
 
         self.assertIn('id="r-bypass-control-valid"', core_top5)
@@ -1287,22 +1264,18 @@ console.log(JSON.stringify({ day1, day2 }));
             self.assertIn(f'id="r-{blocked_id}"', clue_part, blocked_id)
         self.assertIn("核心前五未证实 <b>0</b>", res_sec)
 
-    def test_blocker2_ai_feed_window_60_dedup_priority_before_truncate_and_notice(self):
-        """Blocker 2: ai_feed restores [:60] window AFTER deduplication and priority sorting,
-        displays explicit truncation count when > 60, and leaves core & early-signal zones intact."""
-        # 1. Real 45-batch baseline: 68 raw recent-7-day items dedup to 59 <= 60 -> 0 silent drops
+    def test_ai_priority_and_complete_folded_feed(self):
         raw_base, _ = render(self.data)
         self.assertLessEqual(len(raw_base), 600_000)
         page_base = raw_base.decode()
         ai_base = page_base.split('<section id="ai">', 1)[1].split("</section>", 1)[0]
-        self.assertIn("近 7 天共 68 条（去重合并后 59 条），已全部展示 59 条，截断 0 条", ai_base)
+        self.assertNotIn("ai-window-note", ai_base)
         self.assertEqual(ai_base.count("<article "), 59)
         # 12-21 & 12-22 items are preserved instead of being silently cut at [:45]
         self.assertIn("Avoca（唯一主攻 · 已合并 3 条）", ai_base)
         self.assertIn("EliseAI（已合并 3 条）", ai_base)
 
-        # 2. Synthetic >60 dataset: verify dedup & priority sorting happen BEFORE [:60] truncation,
-        #    explicit notice '近 7 天共 N 条，已展示 60 条，截断 M 条' renders, and core/early-signal unaffected.
+        # All distinct entries remain accessible beyond the old limit of 60.
         data = copy.deepcopy(self.data)
         data["ai_feed"] = []
         data["meta"]["highlights"] = []
@@ -1346,7 +1319,7 @@ console.log(JSON.stringify({ day1, day2 }));
                     source=f"https://example.org/ai-t1-{i:02d}",
                 )
             )
-        # 3 newest-date Tier-2 明确不做 items — MUST be truncated first (lowest priority) despite newest date!
+        # 3 newest-date Tier-2 明确不做 items — remain in details only.
         for j in range(1, 4):
             synth_ai.append(
                 dict(
@@ -1359,7 +1332,7 @@ console.log(JSON.stringify({ day1, day2 }));
                 )
             )
 
-        # Total raw active = 1 + 2 + 61 + 3 = 67; after dedup (2 -> 1) = 66; shown = 60; truncated = 6
+        # Total raw active = 1 + 2 + 61 + 3 = 67; after dedup (2 -> 1) = 66; all 66 in details
         # Also include 1 verified core card + 1 qualified early signal to confirm both zones stay unaffected
         core_card = _verified_card("b2-core-ok", day, title="行业专题：ai截断不影响核心前五")
         es_card = dict(
@@ -1389,23 +1362,17 @@ console.log(JSON.stringify({ day1, day2 }));
         check_content(page)
 
         ai_sec = page.split('<section id="ai">', 1)[1].split("</section>", 1)[0]
-        res_sec = page.split('<section id="research">', 1)[1].split("</section>", 1)[0]
-        es_sec = page.split('<section id="early-signals">', 1)[1].split("</section>", 1)[0]
-        core_top5 = _extract_div(res_sec, "core-top5")
+        res_sec = page.split('<details id="research">', 1)[1].split("</section>", 1)[0]
+        es_sec = page.split('<details id="early-signals">', 1)[1].split('<details id="research">', 1)[0]
+        core_top5 = _extract_div(res_sec, "core-top5") if 'id="core-top5"' in res_sec else ""
 
-        # Exact truncation notice required by Blocker 2
-        self.assertIn('class="ai-window-note truncated"', ai_sec)
-        self.assertIn("近 7 天共 66 条，已展示 60 条，截断 6 条", ai_sec)
-        self.assertEqual(ai_sec.count("<article "), 60)
-
-        # Priority-0 oldest-date item survived truncation; deduped pair merged before counting;
-        # all 3 newest-date Tier-2 items were truncated because priority sort precedes truncation!
+        self.assertNotIn("ai-window-note", ai_sec)
+        self.assertEqual(ai_sec.count("<article "), 66)
+        self.assertEqual(ai_sec.split('<details id="ai-list">')[0].count('class="brief"'), 2)
         self.assertIn('id="r-ai-prio0-oldest"', ai_sec)
         self.assertIn("已合并 2 条", ai_sec)
         for j in range(1, 4):
-            self.assertNotIn(f'id="r-ai-t2-skip-{j}"', ai_sec)
-
-        # Core top 5 and Early Signal Zone are completely unaffected
+            self.assertIn(f'id="r-ai-t2-skip-{j}"', ai_sec)
         self.assertIn('id="r-b2-core-ok"', core_top5)
         self.assertIn("核心前五未证实 <b>0</b>", res_sec)
         self.assertIn('id="r-b2-es-ok"', es_sec)

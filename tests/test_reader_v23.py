@@ -51,7 +51,7 @@ class DecisionLoop(unittest.TestCase):
 
     def test_shared_decisions_and_history(self):
         page=render(self.data,prices=self.prices)[0].decode()
-        for label in ('价格触发（待买入）','距击球上限 5% 内','距击球上限 10% 内','结论变更','红线临近或冲突暂缓','新入选或剔除','48h 只看变化','净值待补','已被 2026-12-18 结论取代','价格截至 2026-12-18','周末休市','原发日期'):
+        for label in ('今日决策','投资观察','48h 只看变化','净值待补','已被 2026-12-18 结论取代','行情截至 2026-12-18','原发日期'):
             self.assertIn(label,page)
         self.assertLessEqual(page.count(self.c['decision']['empty']),3)  # +1: PR #10 shows conclusion in collapsed summary
         active_names = {
@@ -136,7 +136,7 @@ class DecisionLoop(unittest.TestCase):
 
     def test_new_sections_and_collapsible_approval_and_sources(self):
         page = render(self.data, prices=self.prices)[0].decode()
-        for label in ('个股观察池', '核心研报', '海外 AI', '今日审批单', '同步批次完整性'):
+        for label in ('全部标的', '历史研报', 'AI机会', '历史战绩', '同步批次完整性'):
             self.assertIn(label, page)
         self.assertNotIn('MI净息差AX', page)
         self.assertIn('MiniMax', page)
@@ -195,8 +195,8 @@ class DecisionLoop(unittest.TestCase):
         self.assertIn(' open>', nodes[1])
         self.assertNotIn(' open>', ''.join(nodes[2:]))
         page = render(self.data, prices=self.prices)[0].decode()
-        self.assertIn('<section id="pool"><h2>个股观察池', page)
-        self.assertIn('<section id="research"><h2>核心研报', page)
+        self.assertIn('<details id="pool"><summary>全部标的', page)
+        self.assertIn('<details id="research"><summary>历史研报', page)
         self.assertNotIn('离门槛还差多少：无明确门槛价', page)
 
     def test_conclusion_uses_related_sources_and_calendar_dates(self):

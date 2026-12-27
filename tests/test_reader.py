@@ -15,13 +15,13 @@ class Reader(unittest.TestCase):
             self.assertEqual(updated["meta"]["highlights"], ["news-0"])
             page = render(updated)[0].decode()
             self.assertEqual(page.count('id="r-news-0"'), 1)
-            feed = page.split('<section id="research">')[1].split("</section>")[0]
+            feed = page.split('<details id="research">')[1].split("</section>")[0]
             latest, archive = feed.split("<details><summary>查看更多历史投研（其余 30 条）</summary>")
             self.assertEqual(latest.count("<article "), 20)
             self.assertEqual(archive.count("<article "), 30)
             self.assertIn('id="r-news-31"', latest)
             self.assertIn('id="r-news-30"', archive)
-            self.assertNotIn('id="r-news-0"', feed)
+            self.assertIn('id="r-news-0"', archive)
 
     def test_full_text_and_labels(self):
         long = "长文" * 250 + "&结尾"
