@@ -328,6 +328,10 @@
     "sync-20261228-0945": {
       "hash": "a5a9272d7fba181d135092a8abbe51d3bfd25fc188988716bdb386f248094961",
       "accepted_at": "2026-12-28T02:10:20Z"
+    },
+    "sync-20261228-2145": {
+      "hash": "d472a694c41c5019a33bdfe983362e9c4016a8f2a619c3b890346670841a2436",
+      "accepted_at": "2026-12-28T14:10:25Z"
     }
   },
   "receipts": [
@@ -2431,20 +2435,20 @@
     }
   ],
   "highlights": [
-    "res-20261228-bili-dexterous-hand",
-    "res-20261228-bili-dollar-turn",
-    "ai-20261226-x-breunig-context-inertia"
+    "res-20261228-bili-goldman-2027",
+    "res-20261228-nasdaq-qdii-premium",
+    "ai-20261227-xhs-crossborder-paid-workflow"
   ],
-  "as_of": "2026-12-28T01:59:39Z",
+  "as_of": "2026-12-28T14:05:40Z",
   "market_date": "2026-12-28",
   "session": "交易日",
   "partial": false,
   "sync_coverage": {
     "window_hours": 24,
-    "expected_sources": 7,
-    "packaged_sources": 7,
+    "expected_sources": 8,
+    "packaged_sources": 8,
     "missing_sources": [],
-    "as_of": "2026-12-28T01:59:39Z",
-    "batch_id": "sync-20261228-0945"
+    "as_of": "2026-12-28T14:05:40Z",
+    "batch_id": "sync-20261228-2145"
   }
 }
