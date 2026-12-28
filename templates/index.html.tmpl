@@ -7,137 +7,44 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>贾维斯 · 研究日报</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#182f32;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
-main{max-width:720px;margin:auto;padding:16px}header{background:#143b3c;color:white;padding:22px;border-radius:20px}
-header small{color:#afe3d5;letter-spacing:.1em}h1{font:600 32px/1.25 Georgia,serif;margin:8px 0 14px}
-header .header-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:#deebe7}
-.batch-pill{display:inline-block;background:rgba(175,227,213,.18);color:#d9f7ee;border:1px solid rgba(175,227,213,.38);padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.batch-pill.warn{background:rgba(255,225,172,.24);color:#ffe8bf;border-color:rgba(255,225,172,.55)}
-.batch-pill.alert{background:rgba(255,155,155,.24);color:#ffd5d5;border-color:rgba(255,155,155,.6)}
-mark{display:inline-block;background:#ffe1ac;color:#643d11;padding:2px 10px;border-radius:6px;margin-top:8px}
-nav{display:flex;justify-content:space-around;position:sticky;top:0;background:#f3f4ef;border-bottom:1px solid #cedbd6;z-index:2}
-a{color:#126760;text-underline-offset:4px;display:inline-block;padding:6px 4px}nav a{font-weight:650;text-decoration:none;font-size:14px;padding:13px 6px}
-h2{font-size:21px;margin:12px 0}h2 small{float:right;font:14px/2 monospace;color:#526763}
-section,details,article{scroll-margin-top:62px}details,article{background:white;margin:12px 0;padding:16px;border-radius:14px;border:1px solid #e0e6df}
-summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:before{content:"▾";float:right;color:#62728a}details[open]>summary:before{content:"▴"}
-summary span,small{display:block;color:#506869;font-size:13px}
-p{margin:10px 0}h3{margin:6px 0;font-size:17px}em{font-style:normal;color:#126760;font-weight:600}
-aside{padding:12px;background:#edf6f3;border-radius:10px;margin:12px 0}footer{padding:25px 0;font-size:13px;color:#35464e}
-
-.ai-part{font-size:15px;line-height:1.75;margin:12px 0}
-.ai-part strong{display:block;color:#126760;margin-bottom:3px}
-.ai-group-title{font-size:14px;font-weight:700;color:#143b3c;margin:14px 0 6px;padding-left:8px;border-left:3px solid #126760}
-.ai-priority{border-left:4px solid #12714e}
-.ai-window-note{font-size:12px;color:#506869;background:#fff;border:1px solid #e0e6df;border-radius:10px;padding:7px 11px;margin:8px 0}
-.ai-window-note.truncated{background:#fff8eb;border-color:#ecd4a8;border-left:3px solid #ce720d;color:#6f3e08;font-weight:600}
-.company-heading{display:flex;align-items:center;gap:8px;margin-right:20px;font-size:15px;color:inherit}
-.company-heading>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.check{font-size:14px}
-.decision-summary,.research-conclusion{display:block;font-size:16px;font-weight:700;color:#182f32;margin:6px 0;line-height:1.5}
-.decision,.background,article,.node p,.node summary span{font-size:14px;color:#526167}
-.sell-rule{margin-top:10px;padding-top:8px;border-top:1px dashed #cedbd6}
-.company:has(.expired)>summary{color:#606b72}
-.table-scroll{max-width:100%;overflow-x:auto}.metric-table{min-width:400px}
-.pending-pool:not(:has(.company:not([hidden]))){display:none}
-.overview{margin:8px 0 10px}
-.overview-head{font-size:14px;font-weight:700;color:#143b3c;margin:6px 0 8px}
-.approval-row{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #d7e2dc;border-left:4px solid #126760;border-radius:12px;padding:12px 14px;margin:8px 0;transition:background .15s}
-.approval-row:hover,.approval-row:active{background:#f5faf8}
-.approval-row-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin-bottom:4px}
-.approval-row-top strong{font-size:16px;color:#126760}
-.approval-price{font-size:13px;font-weight:600;color:#182f32;font-variant-numeric:tabular-nums}
-.approval-cond{display:block;font-size:14px;color:#182f32;margin:3px 0}
-.approval-confirm{display:block;font-size:13px;color:#506869;margin-top:2px}
-.signal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:#506869;padding:8px 12px;background:#eef3f0;border-radius:10px;margin-top:8px}
-.signal-bar a{padding:4px 2px;font-weight:600;color:#3d5552}
-.signal-bar a.urgent{color:#b41d2c;font-weight:700}
-.meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:#506869;margin-bottom:4px}
-.tag-cat{background:#edf6f3;color:#126760;padding:1px 7px;border-radius:999px;font-weight:600}
-.tag-src{background:#f1f3f6;color:#465467;padding:1px 7px;border-radius:999px;font-weight:600}
-.tag-src.oral{background:#fff4e4;color:#894000}
-.tag-date{color:#506869}
-.tag-ver{padding:1px 6px;border-radius:999px;font-weight:600}.tag-ver.verified{background:#e7f6ee;color:#12714e}.tag-ver.partial{background:#e8f1fb;color:#155397}.tag-ver.pending{background:#fff8e1;color:#805d00}.tag-ver.unverifiable,.tag-ver.unverified{background:#fff4e4;color:#894000}.tag-ver.falsified{background:#fde9e7;color:#b41d2c}
-.tag-chg{background:#e8f1fb;color:#155397;padding:1px 7px;border-radius:999px;font-weight:600}.tag-chg.archive{background:#eef1f3;color:#606b72}
-.decision-sheet{margin:8px 0 12px}.mechanical-floor{background:#fff;border:1px solid #c6d8d2;border-left:4px solid #143b3c;border-radius:12px;padding:10px 13px;margin:8px 0 10px;font-size:13px}.floor-banner{display:inline-block;background:#eef5f2;color:#143b3c;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px}.floor-metrics{display:grid;gap:4px;color:#34484b}.floor-metrics a{padding:1px 2px;font-weight:600}
-.ds-block{background:#fff;border:1px solid #d7e2dc;border-radius:14px;padding:12px 14px;margin:10px 0}.ds-block.ds-empty{background:#f7faf8;padding:10px 14px}.ds-block h3{margin:0 0 8px;font-size:15px;color:#143b3c;display:flex;align-items:baseline;justify-content:space-between}.ds-block h3 small{font-size:12px;color:#526763;font-weight:600}.ds-empty-note{margin:0;font-size:13px;color:#506869}
-.ds-item{border-left:3px solid #126760;background:#fafcfa;border-radius:8px;padding:9px 11px;margin:7px 0}.ds-item.urgent-item,.ds-item.is-due{border-left-color:#b41d2c;background:#fff8f7}.ds-item-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-bottom:4px}.ds-item-head strong{min-width:140px;flex:1 1 180px}.ds-item-head a{padding:0;font-weight:700}.ds-head-tags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;flex-shrink:0}.ds-date{font-size:11px;color:#526763;white-space:nowrap}
-.ds-tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#edf6f3;color:#126760;white-space:nowrap}.urgent-item .ds-tag,.due-alert{background:#fde9e7;color:#b41d2c;padding:1px 7px;border-radius:999px;font-weight:700}
-.ds-grid,.es-grid{display:grid;gap:3px;font-size:13px;color:#34484b}.ds-grid span,.es-grid span{display:block;line-height:1.5}
-.verification-counts{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:#506869;background:#fff;border:1px solid #e0e6df;border-radius:10px;padding:8px 12px;margin:8px 0}.verification-counts b{color:#143b3c}.core-zero-badge{background:#e7f6ee;color:#12714e;padding:1px 7px;border-radius:999px;font-weight:700}
-.core-top5,.pending-ver-box,.falsified-box{margin:10px 0}.core-top5 h3,.pending-ver-box h3,.falsified-box h3{font-size:14px;color:#143b3c;margin:8px 0 6px;padding-left:8px;border-left:3px solid #126760}.falsified-box h3{color:#b41d2c;border-left-color:#b41d2c}.card-falsified{border-left:4px solid #b41d2c;background:#fffafa}.falsified-banner{background:#fde9e7;color:#8e1824;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px}.falsified-banner span{display:block;font-size:12px;margin-top:2px}
-.downgrade-note{background:#fff4e4;color:#894000;border-left:3px solid #ce720d;border-radius:6px;padding:6px 9px;margin:6px 0;font-size:12px;font-weight:600}.ver-evidence{font-size:13px;background:#edf6f3;border-radius:8px;padding:6px 10px;margin:6px 0}.ver-seg{font-size:13px;border-radius:8px;padding:7px 10px;margin:6px 0}.ver-seg ul{margin:4px 0 0;padding-left:18px}.verified-seg{background:#edf7f1;border-left:3px solid #12714e}.unverified-seg{background:#fff8ec;border-left:3px solid #ce720d}
-.early-signal-banner{background:#fff8eb;border:1px solid #ecd4a8;border-left:4px solid #ce720d;color:#6f3e08;border-radius:10px;padding:9px 12px;font-size:13px;margin:8px 0 10px}.early-signal-card{border-left:4px solid #ce720d}.early-signal-card.is-due{border-left-color:#b41d2c}.es-action-pill{padding:1px 7px;border-radius:999px;font-weight:700;font-size:12px}.es-action-pill.observe{background:#eef1f3;color:#465467}.es-action-pill.trial{background:#fff4e4;color:#894000}.es-action-pill.wait{background:#e8f1fb;color:#155397}
-.legacy-review-tag{display:inline-block;background:#fff4e4;color:#894000;border:1px solid #ecd4a8;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:600;margin-bottom:6px}.is-expired-ver{outline:2px dashed #ce720d}
-.card-contract{display:grid;gap:3px;font-size:13px;background:#f5f9f7;border:1px solid #dce7e2;border-radius:8px;padding:8px 10px;margin:8px 0;color:#2c4245}
-.evidence-chain,.card-footnotes{font-size:13px;background:#f8faf9;border-left:3px solid #238477;border-radius:6px;padding:8px 10px;margin:8px 0}
-.card-footnotes{border-left-color:#894000;background:#fffbf5}
-.evidence-chain ul,.card-footnotes ul,.conclusion-history ul{margin:4px 0 0;padding-left:18px}
-.fn-status{display:inline-block;font-size:11px;font-weight:700;padding:0 5px;border-radius:4px;background:#fff0dc;color:#894000}
-.clue-pool,.archive-pool{border-style:dashed;border-color:#c6d4ce}
-.tech-status{margin-top:12px;padding:10px 14px;background:#f7f9f8;border-color:#d7e2dc;font-size:13px}
-.tech-status summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:#506869;font-weight:600}
-.tech-status .batch-pill{background:#e7f2ee;color:#143b3c;border-color:#b8d8cf}
-.tech-status .batch-pill.warn{background:#fff4e4;color:#894000;border-color:#e5b878}
-.tech-status .batch-pill.alert{background:#fde9e7;color:#b41d2c;border-color:#e89b9b}
-.urgent{color:#b41d2c;font-weight:700}
-.return-bar{display:inline-flex;align-items:center;gap:6px;margin:8px 0 4px;padding:7px 12px;font-size:13px;font-weight:600;background:#edf6f3;color:#126760;border:1px solid #b8d8cf;border-radius:8px;cursor:pointer}
-#changes-only{cursor:pointer;font:inherit;font-size:14px}#changes-only[aria-pressed=true]{background:#145b54;color:white}
-#notice{margin-top:6px}#shown{margin-left:10px;font-size:14px}
-.quotes{display:block;margin:8px 0;border-top:1px solid #8796a444}
-.quote{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:2px 8px;padding:6px 0;border-bottom:1px solid #8796a444;font-size:12px;font-variant-numeric:tabular-nums}
-.quote span{margin-right:auto;font-size:inherit}.quote strong,.quote time,code{white-space:nowrap}
-.quote time,.quote span,.flat{color:#485869}code{font:inherit}
-.latest{margin-top:6px}.status{padding:7px 9px;border-radius:8px;border-left:3px solid;line-height:1.7}
-.badge{display:inline-flex;align-items:center;gap:5px;font-weight:650;white-space:nowrap;font-size:13px}
-.company-heading .badge:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
-.valid{color:#12714e}.near{color:#805d00}.company-heading .near:before{background:#e6b312}.red{color:#b41d2c}.expired{color:#606b72}
-.positive{color:#155397;background:#edf5ff;border-color:#337cc2}
-.neutral{color:#465467;background:#f1f3f6;border-color:#788598}
-.negative,.caution{color:#894000;background:#fff4e4;border-color:#ce720d}
-.node{border-left-width:4px}.node b,.node p{font-size:14px}.node small,.node summary:before{color:inherit}.history-note{color:#526763;font-size:12px}
-.up{color:#b91c1c}.down{color:#137038}
-nav a[aria-current]{box-shadow:inset 0 -3px currentColor;color:#155397}
-@media(max-width:540px){
- main{padding:10px}details,article{padding:12px}header{padding:14px}
- header .header-meta{font-size:12px}
- nav a{font-size:13px;padding:12px 4px}
- .approval-row{padding:12px}
- .quote{gap:2px 5px}.quote strong{font-size:12px}
-}
-@media(max-width:370px){.quote span{width:100%}.quote{padding:4px 0}}
-@media(prefers-color-scheme:dark){
- body,nav{background:#122024;color:#e7eeeb}details,article,.approval-row{background:#1c2c30;border-color:#526763}aside{background:#213d3b}
- .approval-row:hover,.approval-row:active{background:#22373b}
- .approval-cond,.decision-summary,.research-conclusion,.approval-price,.ai-group-title,.overview-head{color:#e7eeeb}
- .signal-bar{background:#1c2e32;color:#c0cbd0}.signal-bar a{color:#a8d5ce}
- .tag-cat{background:#1f3d39;color:#80ded0}.tag-src{background:#2a373f;color:#c8d6df}.tag-src.oral{background:#402a16;color:#ffd59c}
- .tag-ver.verified{background:#193d2d;color:#85e8a9}.tag-ver.partial{background:#172f51;color:#aed6ff}.tag-ver.pending{background:#3b3116;color:#ffda72}.tag-ver.unverifiable,.tag-ver.unverified{background:#402a16;color:#ffd59c}.tag-ver.falsified{background:#421c20;color:#ffb4b4}.tag-chg{background:#172f51;color:#aed6ff}.tag-chg.archive{background:#2a333b;color:#b0bcc4}
- .ds-block,.verification-counts,.tech-status,.mechanical-floor,.ai-window-note{background:#1c2c30;border-color:#526763;color:#c0cbd0}.ai-window-note.truncated{background:#332615;color:#ffd59c;border-color:#895520}.ds-block.ds-empty{background:#18262a}.ds-block h3,.verification-counts b,.core-top5 h3,.pending-ver-box h3{color:#e7eeeb}.floor-banner{background:#213d3b;color:#d9f7ee}.ds-item{background:#18262a}.ds-item.urgent-item,.ds-item.is-due{background:#2d1d20}.ds-grid,.es-grid,.ds-empty-note,.card-contract,.floor-metrics{color:#c0cbd0}.card-contract,.evidence-chain,.ver-evidence{background:#1a2d2e;border-color:#3b5c58}.verified-seg{background:#193028}.unverified-seg,.downgrade-note,.early-signal-banner,.legacy-review-tag{background:#332615;color:#ffd59c;border-color:#895520}.card-falsified,.falsified-banner{background:#301a1d;color:#ffb4b4}.card-footnotes{background:#2a241b;border-left-color:#ffaf56}.fn-status{background:#402a16;color:#ffd59c}
- .tech-status .batch-pill{background:#213d3b;color:#d9f7ee;border-color:#3f6d67}.tech-status .batch-pill.warn{background:#402a16;color:#ffd59c;border-color:#895520}.tech-status .batch-pill.alert{background:#421c20;color:#ffb4b4;border-color:#8a3038}
- .return-bar{background:#213d3b;color:#80ded0;border-color:#3f6d67}
- small,summary span,.history-note,.quote time,.quote span,.flat,footer,h2 small,.approval-confirm,.meta-row{color:#d1dce6}a,em,.ai-part strong,.approval-row-top strong{color:#80ded0}
- .positive,nav a[aria-current]{background:#172f51;color:#aed6ff;border-color:#76baff}
- .neutral{background:#303945;color:#e1e6ed;border-color:#aabaCC}
- .negative,.caution{background:#402a16;color:#ffd59c;border-color:#ffaf56}
- .up,.urgent,.red,.signal-bar a.urgent{color:#ff9b9b}.down,.valid{color:#85e8a9}.near{color:#ffda72}
- .decision,.background,article,.node p,.node summary span,.expired,.company:has(.expired)>summary{color:#c0cbd0}
-}
-.batch-status{font-weight:700;color:#155397}.batch-status.warn{color:#894000}.batch-status.alert{color:#b41d2c}@media(prefers-color-scheme:dark){.batch-status{color:#aed6ff}.batch-status.warn{color:#ffda72}.batch-status.alert{color:#ff9b9b}}.premium-warning{color:#a32222;font-weight:750;background:#fff0ee;padding:2px 5px;border-radius:5px}.metric-table{width:100%;border-collapse:collapse}.metric-table td,.metric-table th{padding:3px 6px;border-bottom:1px solid #cedbd6;text-align:left}.stale{opacity:.55}.track{height:6px;background:#dde6e0;border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:#238477}.approval{border-bottom:1px solid #cedbd6;padding:8px 0}.approval p{font-size:14px}button{padding:10px 14px;border:1px solid #788598;border-radius:10px;background:#fff;color:#143b3c}.changed{outline:2px solid #238477}</style>
-</head>
+*{box-sizing:border-box}
+body{margin:0;color:#202727;background:#fff;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:680px;margin:auto;padding:24px 16px}
+header,small,time,footer,#shown{font-size:13px;color:#586362}
+header{letter-spacing:2px;font-weight:600}
+section{padding:20px 0;border-bottom:1px solid #e1e5e4}
+h2{font-size:19px;margin:0 0 8px}h3{font-size:16px}
+a,button{color:inherit;text-underline-offset:3px}
+button,summary{cursor:pointer}
+button{background:none;border:0;text-decoration:underline;font:inherit}
+.brief{display:block;text-decoration:none;padding:8px 20px 8px 0;position:relative}
+.brief:after{content:"›";position:absolute;right:2px;top:10px}
+.brief strong{font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.brief small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+summary{padding:9px 0;font-size:15px}
+details[open]>summary{font-weight:650}
+article,.company,.quote,.company-heading,.meta-row{display:block;padding:10px 0}
+[hidden]{display:none!important}
+article,.company{border-top:1px solid #e1e5e4}
+article span,.quote span,.badge{margin-right:6px}
+.red,.urgent,.due-alert,.alert,.falsified{color:#aa3027}
+.archive a{display:block;padding:6px 0;text-decoration:none}.archive a[href]:after{content:" ↗"}
+.ai-part strong{display:block}
+footer{margin-top:16px}
+:target{scroll-margin-top:16px}
+</style></head>
 <body><main>
-<header><small>JARVIS　 /　 RESEARCH　 2.4</small><h1>研究日报</h1>
-<div class="header-meta"><span>$freshness</span></div>
-<time hidden id="stamp">$generated</time><div id="age"></div></header>
-<nav><a href="#today">今日</a><a href="#early-signals">早期信号</a><a href="#pool">观察池</a><a href="#research">核心研报</a><a href="#ai">海外 AI</a></nav>
-<section id="today"><h2>今日决策单</h2><small>30 秒决策首屏：已证实结论与机械行情 / 7 日催化剂分开标注，核心区未证实为零</small>$changes</section>
-<section id="early-signals"><h2>早期信号区 <small>三道门分层 · 与核心前五物理隔离</small></h2>$early_signals</section>
-<section id="timeline"><h2>未来 30 天催化剂</h2>$timeline</section>
-<section id="pool"><h2>个股观察池 <small>共 $pool_count 个观察对象</small></h2>
+<header>JARVIS　/　RESEARCH 3.0</header>
+<section id="today"><h2>今日决策</h2>$status$actions
+<time hidden id="stamp">$generated</time><div id="age"></div></section>
+<section id="invest"><h2>投资观察</h2>$watch
+<details id="pool"><summary>全部标的（共 $pool_count 个观察对象）</summary>
 <button id="changes-only" type="button" aria-pressed="true">48h 只看变化 · 查看全部</button><span id="shown" aria-live="polite">显示 $shown 张</span>
-<small id="notice">$notice</small>$companies</section>
-<section id="research"><h2>核心研报</h2>$research</section>
-<section id="ai"><h2>海外 AI <small>近 7 天</small></h2>$ai</section>
-<footer>运营说明 · 原判时间以 UTC 记录。历史观点保留原判，不代表已验证。来源以原文为准，验真仅比较指定指标，不构成交易建议。$tech_status</footer>
+<small id="notice">$notice</small>$companies</details>
+$investment</section>
+$ai_section
+<section id="history"><h2>历史战绩</h2>尚无已验收结论</section>
+<footer>$tech_status</footer>
 </main>
 <script>
 const toggle=document.querySelector('#changes-only');
@@ -216,6 +123,7 @@ function reveal(hash,fromClick){
   return;
  }
  openAncestors(target);
+ if(target.tagName==="DETAILS") target.open=true;
  target.scrollIntoView({behavior:fromClick?'smooth':'auto',block:'start'});
 }
 document.addEventListener('click',event=>{
@@ -228,27 +136,6 @@ document.addEventListener('click',event=>{
 });
 addEventListener('hashchange',()=>reveal(location.hash,false));
 reveal(location.hash,false);
-const tabs=Array.from(document.querySelectorAll('nav a'));
-document.querySelectorAll('.source-toggle').forEach(button=>button.addEventListener('click',event=>{
- event.preventDefault();event.stopPropagation();
- const source=document.getElementById(button.dataset.target);
- source.open=!source.open;
-}));
-function highlight(){
- let active=tabs[0];
- for(const tab of tabs){
-  const el=document.querySelector(tab.hash);
-  if(el && el.getBoundingClientRect().top<=80) active=tab;
- }
- if(innerHeight+scrollY>=document.documentElement.scrollHeight-2) active=tabs[tabs.length-1];
- for(const tab of tabs){
-  if(tab===active) tab.setAttribute('aria-current','location');
-  else tab.removeAttribute('aria-current');
- }
-}
-addEventListener('scroll',highlight,{passive:true});
-addEventListener('resize',highlight);
-highlight();
 function beijingTodayIso(nowMs){
  const d=new Date((typeof nowMs==='number'?nowMs:Date.now())+8*3600000);
  return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');

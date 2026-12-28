@@ -664,7 +664,19 @@ def _extract_metric_clause(row):
     fact = _clean_text(row.get("fact") or row.get("summary") or "")
     title = _clean_text(row.get("title") or "")
     txt = f"{fact} {title}"
-    m_code = re.search(r"(?<!\d)(\d{6})(?!\d)", txt)
+    code_pattern = re.compile(r"(?<!\d)\d{6}(?!\d)")
+    codes = set(code_pattern.findall(txt))
+
+    def owner(match):
+        # Commas can separate metrics for one ETF. Never carry a code
+        # across a security list separator in a multi-security report.
+        before = match.string[:match.start()]
+        clause = re.split(r"[｜|；;。！？\n]", before)[-1]
+        local = code_pattern.findall(clause)
+        if local:
+            return local[-1]
+        return next(iter(codes)) if len(codes) == 1 else ""
+
     m_prem = (
         re.search(r"溢价(?:率)?(?:约|超|为|达)?\s*(-?\d+\.\d+%)", fact)
         or re.search(r"溢价(?:率)?(?:约|超|为|达)?\s*(-?\d+(?:\.\d+)?%)", fact)
@@ -674,13 +686,17 @@ def _extract_metric_clause(row):
         re.search(r"(?:官方)?净值(?:约|为)?\s*(\d+(?:\.\d+)?)\s*元?", fact)
         or re.search(r"(?:官方)?净值(?:约|为)?\s*(\d+(?:\.\d+)?)\s*元?", title)
     )
+    premium_code = owner(m_prem) if m_prem else ""
+    nav_code = owner(m_nav) if m_nav else ""
     bits = []
     if m_prem:
-        prefix = f"{m_code.group(1)} " if m_code else ""
-        bits.append(f"{prefix}溢价约 {m_prem.group(1)}")
-    if m_nav:
-        bits.append(f"净值 {m_nav.group(1)} 元")
-    return "，".join(bits)
+        bits.append(f"{premium_code} 溢价约 {m_prem.group(1)}".strip())
+    if m_nav and (nav_code or len(codes) <= 1):
+        nav = f"净值 {m_nav.group(1)} 元"
+        if nav_code and nav_code != premium_code:
+            nav = f"{nav_code} {nav}"
+        bits.append(nav)
+    return ("；" if nav_code != premium_code else "，").join(bits)
 
 
 def _build_metric_conflict_resolution(winner, others):
