@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from scripts.build import card, company, render
@@ -22,6 +23,12 @@ class Reader(unittest.TestCase):
             self.assertIn('id="r-news-31"', latest)
             self.assertIn('id="r-news-30"', archive)
             self.assertIn('id="r-news-0"', archive)
+            # All 51 retained rows have exactly one destination across cards and archive.
+            ids = re.findall(r'id="r-(news-\d+)"', page)
+            self.assertEqual(len(ids), 51)
+            self.assertEqual(len(set(ids)), 51)
+            self.assertEqual(set(ids), {r["id"] for r in rows})
+            self.assertEqual(feed.count("<article "), 50)
 
     def test_full_text_and_labels(self):
         long = "长文" * 250 + "&结尾"

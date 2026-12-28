@@ -284,9 +284,13 @@ def presentation(c, data):
             break
     if is_etf(c):
         for _, fact, *_ in nodes:
-            nav = re.search(r"(\d\d-\d\d) 净值 (\d+\.\d+) 元", fact)
-            if nav and any(code in fact for code in codes):
-                result["nav_label"] = f"净值 {float(nav[2]):.4f}（实际净值日期 {nav[1]}）"
+            # Bind NAV to its security's clause, never another ETF in the report.
+            clauses = re.split(r"[｜|；。]", fact)
+            clause = next((part for part in clauses if any(code in part for code in codes)), "")
+            nav = re.search(r"(?:(\d{2}-\d{2})|(?:(\d{1,2})月(\d{1,2})日))\s*(?:官方)?净值\s*(\d+\.\d+)\s*元", clause)
+            if nav:
+                nav_day = nav[1] or f"{int(nav[2]):02d}-{int(nav[3]):02d}"
+                result["nav_label"] = f"净值 {float(nav[4]):.4f}（实际净值日期 {nav_day}）"
                 break
         d["buy"] = re.sub(r"(?<![\d.])\d+\.\d+(?=\s*(?:[-–]|元))",
                           lambda m: price(c, float(m[0])), d.get("buy", ""))
@@ -310,7 +314,8 @@ def price_strip(c, prices):
         threshold = c.get("high_premium_threshold")
         warning = premium is not None and threshold is not None and float(premium) > float(threshold)
         nav_text = c.get("nav_label", "净值待补（实际净值日期待补）") + " · " + detail
-        nav = f'<small class="{"premium-warning" if warning else ""}">{display(nav_text)}{" · ⚠ 高溢价" if warning else ""}</small>'
+        warning_attr = ' class="premium-warning"' if warning else ""
+        nav = f'<small{warning_attr}>{display(nav_text)}{" · ⚠ 高溢价" if warning else ""}</small>'
     for symbol in tracked:
         code = symbol[2:]
         market = "H股" if symbol.startswith("hk") else "A股"
@@ -456,7 +461,7 @@ def decision_panel(c, data, prices, today, decision=None):
             rev_day = (today + timedelta(days=7)).isoformat()
         legacy_review_note = f'<small class="legacy-review-tag">历史结论待复核 · 复核日期 {escape(rev_day)}</small>'
 
-    return (f'<div class="decision {"stale" if d["blocked"] else ""}">'
+    return (f'<div class="decision{" stale" if d["blocked"] else ""}">'
             + legacy_review_note
             + action_block
             + (f'<p>离门槛还差多少：{display(distance)}</p>' if upper else '')
@@ -561,11 +566,12 @@ def approvals(companies, data, prices, today, integrity_info=None, include_integ
     approval_html = ''.join(approval_cards) or '<p class="approval-confirm">今日无待审批标的</p>'
     near_text = '、'.join(near_items[:3]) + (f' 等 {len(near_items)} 项' if len(near_items) > 3 else '') if near_items else '暂无'
     red_text = '、'.join(red_items[:3]) + (f' 等 {len(red_items)} 项' if len(red_items) > 3 else '') if red_items else '暂无'
+    red_items_attr = ' class="urgent"' if red_items else ""
     signal_bar = (
         f'<div class="signal-bar">'
         f'<span>近触发 · {len(near_items)}：{near_text}</span>'
         f'<span>·</span>'
-        f'<span class="{"urgent" if red_items else ""}">红线触发 · {len(red_items)}：{red_text}</span>'
+        f'<span{red_items_attr}>红线触发 · {len(red_items)}：{red_text}</span>'
         f'</div>'
     )
     overview_html = f'<div class="overview"><div class="overview-head">今日审批单 · {len(approval_cards)}</div>{approval_html}{signal_bar}</div>'
@@ -657,9 +663,10 @@ def card_header(company, data, decision, cutoff, changed, facts, states):
             rev_day = (cutoff.date() + timedelta(days=7)).isoformat()
         legacy_hint = f' · 历史结论待复核（{escape(rev_day)}）'
     # P0-1: Only actual redline triggers get .urgent red highlight, never untriggered near-trigger
+    red_attr = ' class="urgent"' if red else ""
     return (f'<span class="company-heading"><b>{heading(title)}</b><span class="badge {kind}">{label}</span></span>'
             f'<b class="decision-summary">{display(conclusion)}</b>'
-            f'<span class="check"><strong class="{"urgent" if red else ""}">{distance}</strong> · 下次检查：{display(check)}{legacy_hint}</span>')
+            f'<span class="check"><strong{red_attr}>{distance}</strong> · 下次检查：{display(check)}{legacy_hint}</span>')
 
 
 def company(c, data, visible, prices=None, today=None, changed=None, hidden=False):
@@ -825,6 +832,9 @@ def strip_oral_duplication(text, is_title=False):
 def normalize_ai_row(row):
     """P2-7: Clarify 30% net margin fee scope on cross-border weekly report."""
     r = dict(row)
+    if r.get("id") == "ai-20261222-cn-bid-review":
+        r["title"] = "标书审查（已暂停，仅供历史参考）"
+        r["summary"] = "【当前定位】30 天 AI 流程改造；标书审查已暂停，不再列为主攻。历史记录：" + r.get("summary", "")
     if r.get("id") == "ai-20261222-crossborder-weekly" or "跨境选品周报" in r.get("title", ""):
         r["title"] = r.get("title", "").replace("30% 毛利线", "30% 净毛利线（扣约20%佣金税费运费）")
         if r.get("summary"):
@@ -835,6 +845,8 @@ def normalize_ai_row(row):
 def ai_priority_tier(row):
     """P1-6: 0 = 主攻项目, 1 = 暂缓/借鉴/精选, 2 = 明确不做/排除项."""
     text = clean(row.get("title", "") + " " + (row.get("summary") or row.get("solution") or ""))
+    if row.get("id") == "ai-20261222-cn-bid-review":
+        return 2
     # Explicitly "不做" / skip items go to Tier 2
     if re.search(r"结论[：: ]*不做|我们不做|大客户版不做|模式不做", text):
         return 2
@@ -1068,8 +1080,8 @@ def early_signal_card(row, names, today_iso=""):
     return (
         f'<article id="r-{escape(row["id"])}" class="{cls_str}"{attrs}>'
         f'<div class="meta-row">'
-        f'<span class="tag-src oral">早期信号 · 转述调研</span>'
-        f'<span class="tag-date">原发日期 {escape(pub_date)}</span>'
+        f'<span>早期信号 · 转述调研</span>'
+        f'<span>原发日期 {escape(pub_date)}</span>'
         f'<span class="{action_cls}">行动：{escape(es["effective_action"])}</span>'
         f'{due_badge_html}'
         f'</div>'
@@ -1133,7 +1145,7 @@ def card(row, names, ai, extra_class="", targets=None, today_iso=""):
         for cid in sorted(related & names.keys()):
             body += f'<a href="#c-{escape(cid)}">引用观察池结论：{heading(names[cid])} ↓</a>'
         concl_label = "生效结论" if row.get("active_conclusion") else "本文结论"
-        current = f'<p class="research-conclusion"><em>{concl_label}</em>　{display(delta_text)}</p>'
+        current = f'<p><em>{concl_label}</em>　{display(delta_text)}</p>'
         # P1-5: Keep concise delta OUTSIDE the fold; fold the remaining full details inside <details class="long-node">
         paragraphs = len(re.findall(r"<p(?:\s|>)", body + current))
         if paragraphs >= 3:
@@ -1142,7 +1154,6 @@ def card(row, names, ai, extra_class="", targets=None, today_iso=""):
         delta_html = ""
     extras = _composite_extras(row, targets=targets, today_iso=today_iso)
     fallback = "原创选题" if ai and category == "内容选题" else "来源未知"
-    src_cls = "tag-src oral" if is_oral else "tag-src"
     eff_status = ver["effective_status"]
     ver_cls_map = {
         "已证实": "tag-ver verified",
@@ -1174,25 +1185,24 @@ def card(row, names, ai, extra_class="", targets=None, today_iso=""):
         due_attrs += f' data-valid-until="{escape(ver["valid_until"])}"'
     chg_html = ""
     if not ai or "change_type" in row:
-        chg_cls = "tag-chg archive" if chg_type == "无变化" else "tag-chg"
         chg_label = "待核结论变更线索" if (is_oral and not is_verified and chg_type == "结论变更") else chg_type
-        chg_html = f'<span class="{chg_cls}">{escape(chg_label)}</span>'
+        chg_html = f'<span>{escape(chg_label)}</span>'
     ver_html = (
         f'<span class="{ver_cls}">{escape(ver_txt)}</span>'
         if (not ai or ver["raw_status"] is not None) else ""
     )
     meta_html = (
         f'<div class="meta-row">'
-        f'<span class="{src_cls}">来源：{escape(tier)}</span>'
-        f'<span class="tag-date">原发日期 {escape(pub_date)}</span>'
+        f'<span>来源：{escape(tier)}</span>'
+        f'<span>原发日期 {escape(pub_date)}</span>'
         f'{ver_html}'
         f'{chg_html}'
-        f'<span class="tag-cat">{display(category)}</span>'
+        f'<span>{display(category)}</span>'
         f'</div>'
     )
     cls_attr = f' class="{" ".join(card_classes)}"' if card_classes else ""
     return (f'<article id="r-{escape(row["id"])}"{cls_attr}{due_attrs}>{aliases}{meta_html}'
-            f'<h3>{heading(title)}</h3>{delta_html}{current}{superseded}{body}{extras}<div>{links(row, fallback)}</div></article>')
+            f'<h3>{heading(title)}</h3>{delta_html}{current}{superseded}{body}{extras}{links(row, fallback)}</article>')
 
 
 def core_research(row):
@@ -1313,6 +1323,13 @@ def render(data, generated=None, prices=None):
     ) if deduped_core else ""
 
     research_parts = [ver_bar] if ver_bar else []
+    if deduped_core:
+        unverified_clues = sum(resolve_verification(r)["effective_status"] == "未证实" for r in clue_rows)
+        unverified_archive = sum(resolve_verification(r)["effective_status"] == "未证实" for r in archive_rows)
+        research_parts.append(
+            f'<small class="count-note">未证实 {ver_counts["未证实"]} 条含线索池 {unverified_clues} 条、'
+            f'无新变化归档 {unverified_archive} 条；线索池共 {len(clue_rows)} 条，按有无新变化分组。</small>'
+        )
     if falsified_rows:
         research_parts.append(
             f'<div class="falsified-box" id="falsified-corrections">'
@@ -1497,12 +1514,22 @@ def render(data, generated=None, prices=None):
         status = "今日无需新增动作 · " + status
     if meta["partial"] or integrity_info["severity"] == "alert":
         status += " · 更新不完整，最近更新 " + escape(meta["as_of"])
+    # Surface the latest explicitly reported premium with its original date and risk.
+    # This is a historical report quote, not a live quote or a recomputed premium.
+    for r in recent("research"):
+        match = re.search(r"513100[^；。｜]*?溢价(?:率)?(?:约|为|高达)?\s*(\d+(?:\.\d+)?)%", r.get("fact", ""))
+        if match:
+            if Decimal(match[1]) > 8:
+                status += (f'<p class="premium-warning"><a href="#r-{escape(r["id"])}">'
+                           f'高溢价别碰：纳指 513100 报告溢价 {escape(match[1])}%'
+                           f'（{escape(r["date"])}，历史数据，买前重查）。</a></p>')
+            break
     for r in pending_rows + ai_active:
         due = r.get("next_check_date") or resolve_verification(r)["verification_date"]
         if due and today_iso <= due <= (decision_day + timedelta(days=7)).isoformat():
             timeline += f'<p><time>{escape(due)}</time> <a href="#r-{escape(r["id"])}">{heading(r["title"])}</a></p>'
     if early_signals_html:
-        early_signals_html = "<p>转述调研不是公告，仍需验证。</p>" + early_signals_html
+        early_signals_html = "<p>转述调研不是公告，可信度要打折，仓位也要打折，等验证后再决定。</p>" + early_signals_html
     investment = (fold("早期信号", early_signals_html, "early-signals")
                   + fold("未来 30 天催化剂", timeline, "timeline")
                   + fold("历史研报", research, "research"))

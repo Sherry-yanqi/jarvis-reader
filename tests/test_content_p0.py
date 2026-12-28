@@ -88,6 +88,15 @@ class ContentP0Tests(unittest.TestCase):
         # Zero old boilerplate invalidation text anywhere on page
         self.assertNotIn("若核心事实证伪或触发风控阈值则作废", page)
 
+    def test_phase1_module_order_and_core_zero(self):
+        page = render(self.data)[0].decode()
+        self.assertEqual(re.findall(r'<section id="([^"]+)">', page),
+                         ["today", "invest", "ai", "history"])
+        research = page.split('<details id="research">', 1)[1].split("</section>", 1)[0]
+        self.assertIn("核心前五未证实 <b>0</b>", research)
+        core = _extract_div(research, "core-top5") if 'id="core-top5"' in research else ""
+        self.assertNotRegex(core, r'class="tag-ver (?:unverified|pending|unverifiable|falsified)"')
+
     def test_core_admission_five_tiers_and_hard_downgrade_gates(self):
         data = copy.deepcopy(self.data)
         day = "2026-12-27"
