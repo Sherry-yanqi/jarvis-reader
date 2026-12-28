@@ -1762,5 +1762,85 @@
     "source": "https://x.com/andrewmcgehee/status/2123817523917488280",
     "batch": "sync-20261227-2145",
     "accepted_at": "2026-12-27T14:00:38Z"
+  },
+  {
+    "id": "ai-20261227-muse-verify-speed",
+    "date": "2026-12-27",
+    "category": "内容选题",
+    "title": "瓶颈不在人，也不在模型，在验证速度",
+    "summary": "【值不值用】仅作视野。Muse 2026-12-28 前沿雷达写明今日主雷达无 8 分以上条目，本条来自海外先进理念素材，不是主雷达入选。【核心招数】Armin Ronacher《Endings and Beginnings》，2026-12-27，Simon Willison 同日转引。他说年初以为人是瓶颈，年末发现人正在退出回路，真正卡住的是系统太慢。验证要几分钟，理想是几毫秒。素材建议先量每批工单从提交到验收通过的时长，不加新模型。【咱们怎么用】留作选题参考，本次不改监督层或 GitHub Actions。出处 https://lucumr.pocoo.org/2026/12/27/endings-and-beginnings/ 。",
+    "source": "https://lucumr.pocoo.org/2026/12/27/endings-and-beginnings/",
+    "batch": "sync-20261228-0945",
+    "accepted_at": "2026-12-28T02:10:20Z"
+  },
+  {
+    "id": "ai-20261226-muse-definition-done",
+    "date": "2026-12-26",
+    "category": "系统优化",
+    "title": "AI 说做完了，不算做完",
+    "summary": "【值不值用】仅作视野。同属 Muse 前沿雷达的海外先进理念素材，主雷达今日无 8 分以上条目。【核心招数】Reggie Escobar《No, your AI coding agent isn't done just because it says so》，2026-12-26，Hacker News 12-27 上榜。完成标准要开工前定好。验收条目先编号，每个任务标明覆盖哪几条。没覆盖的条目，代码直接拦下，不靠模型自觉。素材建议工单里验收条目编号，交付回执逐条对编号报证据，缺号不销账。【咱们怎么用】现有回执已要求批次号和测试原始输出。本次不新增规则，也不改工单流程。出处 https://reggieescobar.com/posts/ai-agent-definition-of-done/ 。",
+    "source": "https://reggieescobar.com/posts/ai-agent-definition-of-done/",
+    "batch": "sync-20261228-0945",
+    "accepted_at": "2026-12-28T02:10:20Z"
+  },
+  {
+    "id": "ai-20261224-muse-horizon-profiles",
+    "date": "2026-12-24",
+    "category": "系统优化",
+    "title": "新闻雷达的灵魂不是源，是每类内容的评分规矩",
+    "summary": "【值不值用】仅作视野。同属 Muse 前沿雷达的海外先进理念素材。【核心招数】Thysrael/Horizon，GitHub Trending 本周上榜，周增约 2691 星，仓库现约 21001 星，v2.0.0 自定义 Profiles 为 2026-12-24 发布。它把每类内容配一套评分标准和输出结构。科技新闻看为什么重要，工程长文看能用什么，金融看市场背景。素材建议前沿、研报、商机各用各的评分尺，先对照现有规则查缺，不急着换工具。【咱们怎么用】不换雷达工具，本次不改分类规则。出处 https://github.com/Thysrael/Horizon 。",
+    "source": "https://github.com/Thysrael/Horizon",
+    "batch": "sync-20261228-0945",
+    "accepted_at": "2026-12-28T02:10:20Z"
+  },
+  {
+    "id": "ai-20261226-x-huntley-watch-agent",
+    "date": "2026-12-26",
+    "category": "系统优化",
+    "title": "主 Agent 干活时，另配一个巡检角色盯轨迹防跑偏",
+    "summary": "【值不值用】值得轻改。不照搬每 15 分钟常驻大模型轮询，可把中途轨迹自检改成按事件或阶段触发的低频检查点。【核心招数】@GeoffreyHuntley 把干活和看路拆开：主 Agent 按目标推进，旁路自动化每 15 分钟看主线程轨迹，汇报做了什么、方向对不对、下一步是什么、卡在哪里，必要时回注纠偏。原句：main agent = /goal build something。限制是高频轮询会放大用量，巡检也可能误判。原帖未给出实测成功率。【咱们怎么用】长脚本可在阶段节点输出已处理数、跳过数和失败原因。不新增高频定时任务。出处 https://x.com/GeoffreyHuntley/status/2136603389522001983 ，发布时间 2026-12-26 07:21 北京时间。",
+    "source": "https://x.com/GeoffreyHuntley/status/2136603389522001983",
+    "batch": "sync-20261228-0945",
+    "accepted_at": "2026-12-28T02:10:20Z"
+  },
+  {
+    "id": "ai-20261226-x-breunig-context-inertia",
+    "date": "2026-12-26",
+    "category": "系统优化",
+    "title": "AI 不是故意唱反调，而是被随口一句旧规则锁住了上下文",
+    "summary": "【值不值用】建议采用。零成本、不加依赖、不改代码，但清理旧口径要等宪睿确认。【核心招数】@dbreunig 指出问题在上下文惯性和过度服从。要定期清理 Agent 自己攒下的规则，并在跑偏时让它检查是否死守早期随口提到的限制。原句：Managing your context is managing your environment. Context inertia and hyperfocus is a pain given the proactivity and instruction following. 删除前要分清安全红线和过期流程。源邮件指出人设里仍写着只抓免费有字幕视频，而后续已改为带字幕和无字幕都要能抓。【咱们怎么用】若宪睿确认，再盘点人设、长期记忆和定时任务提示词里已废弃的旧口径。本次未改。出处 https://x.com/dbreunig/status/2136553356680372623 ，发布时间 2026-12-26 04:03 北京时间。",
+    "source": "https://x.com/dbreunig/status/2136553356680372623",
+    "batch": "sync-20261228-0945",
+    "accepted_at": "2026-12-28T02:10:20Z"
+  },
+  {
+    "id": "ai-20261228-x-limgangrui-basic-workflow",
+    "date": "2026-12-28",
+    "category": "系统优化",
+    "title": "整理目录、写短说明、关掉不用的工具，比花哨工作流更管用",
+    "summary": "【值不值用】值得轻改。不必大改目录，可给关键工作目录留短说明，并停用长期不用的插件。【核心招数】@limgangrui 说自己的 Agent 工作流很基础，真正较真的是目录和仓库。目录按主题分，需要独立规矩的子目录放一份极短 README，并关掉不用的工具和技能。原句：In Claude Code I've switched off 13 tools and 20 skills, including the tools for plan mode. 限制是大型遗留代码库重命名成本高。【咱们怎么用】可按需给 /workspace/jarvis-gmail-bus/ 补极短说明，不改现有脚本。停用插件须宪睿决定。本次未改。出处 https://x.com/limgangrui/status/2137330209288564981 ，发布时间 2026-12-28 07:30 北京时间。",
+    "source": "https://x.com/limgangrui/status/2137330209288564981",
+    "batch": "sync-20261228-0945",
+    "accepted_at": "2026-12-28T02:10:20Z"
+  },
+  {
+    "id": "ai-20261221-x-akshay-uhp",
+    "date": "2026-12-21",
+    "category": "系统优化",
+    "title": "用统一协议把多个编程助手串成自动软件工厂，现在别碰自动合并",
+    "summary": "【值不值用】暂不采用。自动解冲突并合并会碰到未经确认不合并的边界，也会增加中间层。【核心招数】@akshay_pachaar 介绍 Unified Harness Protocol，用一套公共接口对接不同编程助手，从而按步骤挑选背后的工具而不重写工作流。原句：So I can independently choose which harness powers each step of my software factory without rewriting the workflow. 演示是搜索功能和深色模式两个小工单，缺少真实仓库的回归、权限隔离和回滚验证。【咱们怎么用】无需改动。继续用 Gmail 直连、Codex 提 PR、Muse 盲审、宪睿拍板。出处 https://x.com/akshay_pachaar/status/2134990929958518884 ，发布时间 2026-12-21 20:34 北京时间。",
+    "source": "https://x.com/akshay_pachaar/status/2134990929958518884",
+    "batch": "sync-20261228-0945",
+    "accepted_at": "2026-12-28T02:10:20Z"
+  },
+  {
+    "id": "ai-20261227-x-freza-funes",
+    "date": "2026-12-27",
+    "category": "系统优化",
+    "title": "跨编程助手的可溯源记忆层，思路可看，现阶段不必接入",
+    "summary": "【值不值用】仅作视野。只增不改、召回必须带原始会话出处，值得记住，但现在接入收益覆盖不了算力和脱敏成本。【核心招数】@FReza1984 实测 Hugging Face 开源工具 funes。它把不同编程助手的对话转成标准轮次，本地混合检索再重排，记忆只追加不覆盖，召回附带日期、工具来源和下钻命令。原句：Your coding agent does not have a memory problem. It has a continuity problem. 作者也指出旧的错误决策可能被高置信度召回，聊天记录可能含敏感信息，本地模型还要额外磁盘和算力。【咱们怎么用】无需改动。继续沿用 Git PR 落痕和反馈邮件归档。出处 https://x.com/FReza1984/status/2137197987466285522 ，发布时间 2026-12-27 22:44 北京时间。",
+    "source": "https://x.com/FReza1984/status/2137197987466285522",
+    "batch": "sync-20261228-0945",
+    "accepted_at": "2026-12-28T02:10:20Z"
   }
 ]
