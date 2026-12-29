@@ -336,6 +336,10 @@
     "sync-20261229-0945": {
       "hash": "1e0c92667cc8abc175fe18b2699bca5ef7d1ba1f00faeb1cfa52b16442a30896",
       "accepted_at": "2026-12-29T02:10:26Z"
+    },
+    "sync-20261229-2145": {
+      "hash": "5987c57fe3d79d1137203462c65356217090ff791ea114fadc36182b619efee5",
+      "accepted_at": "2026-12-29T14:10:21Z"
     }
   },
   "receipts": [
@@ -2619,20 +2623,20 @@
     }
   ],
   "highlights": [
-    "ai-20261227-fastapi-mcp",
-    "res-20261229-bili-embodied-ai-robots",
-    "ai-20261227-x-robortdog-test-claims"
+    "res-20261229-nasdaq-qdii-premium",
+    "res-20261221-evercore-semiconductor-2027",
+    "ai-20261229-xhs-amazon-variant-agent"
   ],
-  "as_of": "2026-12-29T02:04:16Z",
+  "as_of": "2026-12-29T14:03:44Z",
   "market_date": "2026-12-29",
   "session": "交易日",
   "partial": false,
   "sync_coverage": {
     "window_hours": 24,
-    "expected_sources": 9,
-    "packaged_sources": 9,
+    "expected_sources": 8,
+    "packaged_sources": 8,
     "missing_sources": [],
-    "as_of": "2026-12-29T02:04:16Z",
-    "batch_id": "sync-20261229-0945"
+    "as_of": "2026-12-29T14:03:44Z",
+    "batch_id": "sync-20261229-2145"
   }
 }
