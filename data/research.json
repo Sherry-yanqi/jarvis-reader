@@ -2520,5 +2520,65 @@
     "companies": [],
     "batch": "sync-20261230-0945",
     "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "res-1230-robots",
+    "date": "2026-12-30",
+    "title": "B站二手线索：机器人",
+    "fact": "讲述者称GPT-ADA仿真家务成功率60.8%。",
+    "meaning": "讲述者认为业绩尚未兑现。",
+    "condition": "核对官方评测。",
+    "source": "https://www.bilibili.com/video/BV1Tk26zfEWM",
+    "companies": [],
+    "batch": "sync-20261230-2145",
+    "accepted_at": "2026-12-30T14:10:33Z"
+  },
+  {
+    "id": "res-1230-appliances",
+    "date": "2026-12-30",
+    "title": "B站二手线索：家电国补",
+    "fact": "讲述者预计2027年取消大家电普惠补贴。",
+    "meaning": "若无地方承接，讲述者预计内销双位数下滑。",
+    "condition": "核对正式政策。",
+    "source": "https://www.bilibili.com/video/BV1qp26zkE5Z",
+    "companies": [],
+    "batch": "sync-20261230-2145",
+    "accepted_at": "2026-12-30T14:10:33Z"
+  },
+  {
+    "id": "res-1230-phones",
+    "date": "2026-12-30",
+    "title": "B站二手线索：手机国补",
+    "fact": "视频转述花旗观点：2027年或取消手机等补贴。",
+    "meaning": "视频称补贴将转向新能源汽车等。",
+    "condition": "核对报告和政策原文。",
+    "source": "https://www.bilibili.com/video/BV1jb2kzjEKt",
+    "companies": [],
+    "batch": "sync-20261230-2145",
+    "accepted_at": "2026-12-30T14:10:33Z"
+  },
+  {
+    "id": "res-1230-etf-premium",
+    "date": "2026-12-30",
+    "title": "513100估算溢价19.19%",
+    "fact": "按12月30日收盘价及12月28日净值估算，513100、513500溢价为19.19%、10.16%。",
+    "meaning": "指数不变且溢价降至5%，测算分别跌11.9%、4.7%。",
+    "condition": "核对正式净值。",
+    "source": "https://muse.51vipai.com/etf/premium/",
+    "companies": [],
+    "batch": "sync-20261230-2145",
+    "accepted_at": "2026-12-30T14:10:33Z"
+  },
+  {
+    "id": "res-1224-citic-chips",
+    "date": "2026-12-24",
+    "title": "早期信号：中信谈美股半导体",
+    "fact": "转载节选称中信证券认为半导体风险集中在2028年。",
+    "meaning": "节选指出AI投资增速放缓或使盈利预期下调。",
+    "condition": "未找到原报告。",
+    "source": "https://dxpress.gelonghui.com/p/7844253",
+    "companies": [],
+    "batch": "sync-20261230-2145",
+    "accepted_at": "2026-12-30T14:10:33Z"
   }
 ]

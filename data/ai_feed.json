@@ -2152,5 +2152,15 @@
     "source": "https://github.com/anomalyco/opencode/releases",
     "batch": "sync-20261230-0945",
     "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "ai-20261230-buyout",
+    "date": "2026-12-12",
+    "category": "商业模式",
+    "title": "买断AI系统：先定验收",
+    "summary": "12月12日帖称公司想一次性买断短剧AI系统，未给金额；待选成稿建议先定验收和维护。【咱们怎么用】待本人选发。",
+    "source": "https://www.xiaohongshu.com/explore/6b1cadba000000000a03fe7e",
+    "batch": "sync-20261230-2145",
+    "accepted_at": "2026-12-30T14:10:33Z"
   }
 ]

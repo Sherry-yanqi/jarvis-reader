@@ -344,6 +344,10 @@
     "sync-20261230-0945": {
       "hash": "26a484e413979460de687ea5ca455d8e330cb3bfce6260248e36b861ffe1b742",
       "accepted_at": "2026-12-30T02:10:22Z"
+    },
+    "sync-20261230-2145": {
+      "hash": "ec4eb5938bd92076ca5e5ba3533d637c63312781ee725e15f1118e0a4ac3a880",
+      "accepted_at": "2026-12-30T14:10:33Z"
     }
   },
   "receipts": [
@@ -2813,11 +2817,11 @@
     }
   ],
   "highlights": [
-    "ai-20261226-x-neil-verify-source",
-    "res-20261230-bili-us-chip-export-controls",
-    "ai-20261229-opencode-wait-background"
+    "res-1230-etf-premium",
+    "res-1230-appliances",
+    "ai-20261230-buyout"
   ],
-  "as_of": "2026-12-30T02:04:08Z",
+  "as_of": "2026-12-30T14:02:00Z",
   "market_date": "2026-12-30",
   "session": "交易日",
   "partial": false,
@@ -2826,7 +2830,7 @@
     "expected_sources": 8,
     "packaged_sources": 8,
     "missing_sources": [],
-    "as_of": "2026-12-30T02:04:08Z",
-    "batch_id": "sync-20261230-0945"
+    "as_of": "2026-12-30T14:02:00Z",
+    "batch_id": "sync-20261230-2145"
   }
 }
