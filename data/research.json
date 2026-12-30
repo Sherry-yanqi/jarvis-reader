@@ -2472,5 +2472,53 @@
     "companies": [],
     "batch": "sync-20261229-2145",
     "accepted_at": "2026-12-29T14:10:21Z"
+  },
+  {
+    "id": "res-20261230-bili-refrigerant-2027",
+    "date": "2026-12-30",
+    "title": "B站二手线索：制冷剂2027",
+    "fact": "讲述者预计2027年外需好转、制冷剂价格上行；2026年R32毛利率却下降，1至10月空调产量同比降7.26%。",
+    "meaning": "国内配额被看作供给限制；部分出口数据存疑。",
+    "condition": "核实配额和出口原件前不作仓位依据。",
+    "source": "https://www.bilibili.com/video/BV15e2gzXE5a",
+    "companies": [],
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "res-20261230-bili-us-chip-export-controls",
+    "date": "2026-12-30",
+    "title": "B站二手线索：美国芯片出口管制",
+    "fact": "讲述者称S6088法案对芯片厂商的新增冲击有限，对半导体设备及备件、维护的影响更大。",
+    "meaning": "法案还针对转运和境外云算力，效果取决于盟友配合。",
+    "condition": "先核对法案原文和生效记录。",
+    "source": "https://www.bilibili.com/video/BV1782gzxE5n",
+    "companies": [],
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "res-20261230-bili-ai-industry-2027",
+    "date": "2026-12-30",
+    "title": "B站二手线索：AI全产业链2027",
+    "fact": "讲述者预计2027年GPU、光模块和PCB仍供不应求，2至3月应用订单可能带动算力行情。",
+    "meaning": "应用表现一般时，算力环节可能只有业绩反弹。",
+    "condition": "视频夹杂多个年份；订单和价格须核实原件。",
+    "source": "https://www.bilibili.com/video/BV1LY2gzWE21",
+    "companies": [],
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "res-20261230-bili-housing-fund-rates",
+    "date": "2026-12-30",
+    "title": "B站二手线索：公积金如何稳楼市",
+    "fact": "专家预计公积金贷款利率会逐步下降，可能在2027年第一季度出台政策。",
+    "meaning": "增值收益更多用于保障房，被专家认为限制了降息。",
+    "condition": "等待正式政策；视频中的贷款余额前后不一致。",
+    "source": "https://www.bilibili.com/video/BV1q82gzxEkH",
+    "companies": [],
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
   }
 ]

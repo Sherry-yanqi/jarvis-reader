@@ -2092,5 +2092,65 @@
     "source": "https://www.xiaohongshu.com/explore/6addb05f000000002b00fa24",
     "batch": "sync-20261229-2145",
     "accepted_at": "2026-12-29T14:10:21Z"
+  },
+  {
+    "id": "ai-20261226-x-neil-verify-source",
+    "date": "2026-12-26",
+    "category": "系统优化",
+    "title": "任务成功不代表结果正确",
+    "summary": "作者的检查只确认数据行存在，漏掉一周错误用电数据；后改用脚本回读比对来源。【咱们怎么用】值得轻改：交付时另核对条数、链接和去重。",
+    "source": "https://x.com/neil__27/status/2136813444233900237",
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "ai-20261228-x-joezhou-runtime-audit",
+    "date": "2026-12-28",
+    "category": "系统优化",
+    "title": "搜索失败后无声切换后端",
+    "summary": "配置指定的搜索工具未安装，Agent悄悄改用另一后端。作者每14天只读检查请求和日志。【咱们怎么用】值得轻改：以实际文件和日志确认结果。",
+    "source": "https://x.com/jzarkcn_sg/status/2137451167000956976",
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "ai-20261225-x-ken-recovered-errors",
+    "date": "2026-12-25",
+    "category": "系统优化",
+    "title": "成功任务也可能隐藏重复故障",
+    "summary": "Agent每周绕过缺失的jq工具并完成任务，问题未被发现；作者改为每周查恢复过的错误。【咱们怎么用】值得轻改：同步稿记录跳过、重试和回退。",
+    "source": "https://x.com/KenMazaika/status/2136146153620001018",
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "ai-20261230-resale-smzdm",
+    "date": "2026-12-30",
+    "category": "商业模式",
+    "title": "转卖扫描：值得买18条价格，缺少二手价",
+    "summary": "采集18条，5条需用券，如索尼Slim数字版主机3559元。23次采集中18次详情请求失败，闲鱼和Mercari无数据。【咱们怎么用】仅作比价线索，需查二手成交价。",
+    "source": "https://www.smzdm.com/p/188633829/",
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "ai-20261229-poteto-three-skills",
+    "date": "2026-12-29",
+    "category": "系统优化",
+    "title": "三项Agent技能加入强制检查",
+    "summary": "开源项目规定取舍原则、可测目标和实测的输出，目标缺少防护条件即报错。【咱们怎么用】可小范围试用；尚未证明能改善判断。",
+    "source": "https://dev.to/frankchu/i-built-potetos-3-elemental-agent-skills-2j4h",
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
+  },
+  {
+    "id": "ai-20261229-opencode-wait-background",
+    "date": "2026-12-29",
+    "category": "系统优化",
+    "title": "OpenCode要求子Agent等后台任务结束",
+    "summary": "v2.7.0要求子Agent等后台任务完成再汇报，压缩会话时保留未完任务。【咱们怎么用】可借鉴到转包验收，需防范互相等待和重复执行。",
+    "source": "https://github.com/anomalyco/opencode/releases",
+    "batch": "sync-20261230-0945",
+    "accepted_at": "2026-12-30T02:10:22Z"
   }
 ]

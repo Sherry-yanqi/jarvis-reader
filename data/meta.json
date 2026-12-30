@@ -340,6 +340,10 @@
     "sync-20261229-2145": {
       "hash": "5987c57fe3d79d1137203462c65356217090ff791ea114fadc36182b619efee5",
       "accepted_at": "2026-12-29T14:10:21Z"
+    },
+    "sync-20261230-0945": {
+      "hash": "26a484e413979460de687ea5ca455d8e330cb3bfce6260248e36b861ffe1b742",
+      "accepted_at": "2026-12-30T02:10:22Z"
     }
   },
   "receipts": [
@@ -2685,12 +2689,12 @@
     }
   ],
   "highlights": [
-    "res-20261229-nasdaq-qdii-premium",
-    "res-20261221-evercore-semiconductor-2027",
-    "ai-20261229-xhs-amazon-variant-agent"
+    "ai-20261226-x-neil-verify-source",
+    "res-20261230-bili-us-chip-export-controls",
+    "ai-20261229-opencode-wait-background"
   ],
-  "as_of": "2026-12-29T14:03:44Z",
-  "market_date": "2026-12-29",
+  "as_of": "2026-12-30T02:04:08Z",
+  "market_date": "2026-12-30",
   "session": "交易日",
   "partial": false,
   "sync_coverage": {
@@ -2698,7 +2702,7 @@
     "expected_sources": 8,
     "packaged_sources": 8,
     "missing_sources": [],
-    "as_of": "2026-12-29T14:03:44Z",
-    "batch_id": "sync-20261229-2145"
+    "as_of": "2026-12-30T02:04:08Z",
+    "batch_id": "sync-20261230-0945"
   }
 }
