@@ -348,6 +348,10 @@
     "sync-20261230-2145": {
       "hash": "ec4eb5938bd92076ca5e5ba3533d637c63312781ee725e15f1118e0a4ac3a880",
       "accepted_at": "2026-12-30T14:10:33Z"
+    },
+    "sync-20261231-0945": {
+      "hash": "3625b40db0c8f31a1bc09edd5eb4e63ec5485947e92eadf859cb64925bf4fc0a",
+      "accepted_at": "2026-12-31T02:10:19Z"
     }
   },
   "receipts": [
@@ -2881,20 +2885,20 @@
     }
   ],
   "highlights": [
-    "res-1230-etf-premium",
-    "res-1230-appliances",
-    "ai-20261230-buyout"
+    "res-1231-ev-subsidy",
+    "ai-20261231-principles",
+    "ai-20261231-slopbench"
   ],
-  "as_of": "2026-12-30T14:02:00Z",
-  "market_date": "2026-12-30",
+  "as_of": "2026-12-31T01:59:50Z",
+  "market_date": "2026-12-31",
   "session": "交易日",
   "partial": false,
   "sync_coverage": {
     "window_hours": 24,
-    "expected_sources": 8,
-    "packaged_sources": 8,
+    "expected_sources": 7,
+    "packaged_sources": 7,
     "missing_sources": [],
-    "as_of": "2026-12-30T14:02:00Z",
-    "batch_id": "sync-20261230-2145"
+    "as_of": "2026-12-31T01:59:50Z",
+    "batch_id": "sync-20261231-0945"
   }
 }

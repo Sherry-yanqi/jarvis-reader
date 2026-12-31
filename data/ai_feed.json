@@ -2162,5 +2162,35 @@
     "source": "https://www.xiaohongshu.com/explore/6b1cadba000000000a03fe7e",
     "batch": "sync-20261230-2145",
     "accepted_at": "2026-12-30T14:10:33Z"
+  },
+  {
+    "id": "ai-20261231-principles",
+    "date": "2026-12-29",
+    "category": "系统优化",
+    "title": "让Agent自主决策先定三项原则",
+    "summary": "Lauren Tan建议给出长期原则和成功标准，并用证据核对新想法。",
+    "source": "https://x.com/poteto/status/2137630422595231887",
+    "batch": "sync-20261231-0945",
+    "accepted_at": "2026-12-31T02:10:19Z"
+  },
+  {
+    "id": "ai-20261231-slopbench",
+    "date": "2026-12-24",
+    "category": "内容选题",
+    "title": "AI反复改稿，真人只偏好8%",
+    "summary": "SlopBench：AI改写16轮后，真人仅8.0%偏好改后版。",
+    "source": "https://arxiv.org/abs/2612.40127",
+    "batch": "sync-20261231-0945",
+    "accepted_at": "2026-12-31T02:10:19Z"
+  },
+  {
+    "id": "ai-20261231-eve",
+    "date": "2026-12-30",
+    "category": "系统优化",
+    "title": "Vercel eve改进多模型委派",
+    "summary": "eve 1.31.0统一了可恢复的委派工具；被拒绝的自改进发现会进入冷却期。",
+    "source": "https://github.com/vercel/eve/releases",
+    "batch": "sync-20261231-0945",
+    "accepted_at": "2026-12-31T02:10:19Z"
   }
 ]

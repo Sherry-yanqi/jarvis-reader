@@ -2580,5 +2580,41 @@
     "companies": [],
     "batch": "sync-20261230-2145",
     "accepted_at": "2026-12-30T14:10:33Z"
+  },
+  {
+    "id": "res-1231-robot-data",
+    "date": "2026-12-31",
+    "title": "B站二手线索：机器人数采",
+    "fact": "讲述者预计大模型进步不会减少机器人数据需求。",
+    "meaning": "数据来源预计更依赖仿真。",
+    "condition": "核对独立仿真迁移测试。",
+    "source": "https://www.bilibili.com/video/BV1z22CzXEKC",
+    "companies": [],
+    "batch": "sync-20261231-0945",
+    "accepted_at": "2026-12-31T02:10:19Z"
+  },
+  {
+    "id": "res-1231-ms-backtest",
+    "date": "2026-12-31",
+    "title": "B站二手线索：大摩策略回测",
+    "fact": "视频模拟显示：跟随大摩的期末资产为121.78万美元，持有不动为111.62万美元。",
+    "meaning": "初始资金为100万美元。",
+    "condition": "视频自建模拟，不代表大摩实际业绩。",
+    "source": "https://www.bilibili.com/video/BV1KX2yzBEbj",
+    "companies": [],
+    "batch": "sync-20261231-0945",
+    "accepted_at": "2026-12-31T02:10:19Z"
+  },
+  {
+    "id": "res-1231-ev-subsidy",
+    "date": "2026-12-31",
+    "title": "B站二手线索：2027年汽车补贴",
+    "fact": "视频转述花旗预测：2027年或取消燃油车补贴。",
+    "meaning": "车价6%、最高1.3万元的新能源车直购补贴也仅为预测。",
+    "condition": "并非已发布政策，需核对正式文件。",
+    "source": "https://www.bilibili.com/video/BV1KR2yzTEa4",
+    "companies": [],
+    "batch": "sync-20261231-0945",
+    "accepted_at": "2026-12-31T02:10:19Z"
   }
 ]
